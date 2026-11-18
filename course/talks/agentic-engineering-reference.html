@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agentic Engineering — Optional Reference</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+<!--
+  PLAYLIST SOURCE for agentic-engineering-reference-ivory.html. Slides marked data-include come from the
+  course module decks (course-*.html); the others belong to this talk only.
+  Rebuild with `python3 course/build.py`. See course/README.md.
+-->
+
+<!--
+  ============================================================
+  Agentic Engineering — optional reference deck.
+  Supporting material for agentic-engineering.html: cost
+  derivations, a workflow sketch, the invoice-check skill and
+  further links. Not part of the spoken path.
+  Ivory design system (DESIGN.md, ivory_design_system/).
+  Runs on the deck-stage component: ←/→, Space, Home/End,
+  number keys; R resets; N notes, P presenter window, F fullscreen;
+  speaker notes live on each section.
+  ============================================================
+-->
+
+<deck-stage width="1920" height="1080">
+
+<section class="slide" data-label="Reference guide" data-speaker-notes="Optional reference, not a continuation required for the main talk. Original material remains recoverable from the recorded baseline commit.">
+  <div class="slide-head"><span class="crumb">Optional reference</span><span class="snum"></span></div>
+  <h2>Engineering reference</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><h3>Use selectively</h3><p>Cost derivations, a workflow sketch and the invoice-check skill.</p></div>
+      <div class="tile"><h3>Check before use</h3><p>Product recipes reflect documentation checked 3 October 2026.</p></div>
+    </div>
+  </div>
+  <p class="note"><a href="agentic-engineering.html">Return to the main talk</a></p>
+</section>
+
+<section data-include="explore-a-transformer"></section>
+
+<section data-include="request-anatomy"></section>
+
+<section data-include="growth-arithmetic"></section>
+
+<section data-include="cache-break-even"></section>
+
+<section data-include="workflow-sketch"></section>
+
+<section data-include="skill-file-example"></section>
+
+<section data-include="further-skill-systems"></section>
+
+<section data-include="plugin-publication-recipe"></section>
+
+<section data-origin-slide="60" class="slide" data-label="Sources" data-speaker-notes="Sources support the mechanisms and implementation qualifications. No paid provider experiments were performed for this revision. The old benchmark and model-price grids are omitted; their original text remains in Git. Reference material contains additional links for publication and learning.">
+  <div class="slide-head"><span class="crumb">Sources · Optional reference · <a href="agentic-engineering.html">Back to the talk</a></span><span class="snum"></span></div>
+  <h2>Questions? Check the evidence.</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Mechanisms</h3>
+        <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need<span class="u">arxiv.org/abs/1706.03762</span></a>
+        <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Context engineering<span class="u">anthropic.com/engineering</span></a>
+        <a href="https://www.trychroma.com/research/context-rot">Context-length experiments<span class="u">trychroma.com/research/context-rot</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Implementation details</h3>
+        <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching and usage<span class="u">platform.claude.com/docs</span></a>
+        <a href="https://code.claude.com/docs/en/sub-agents">Subagents and forks<span class="u">code.claude.com/docs/en/sub-agents</span></a>
+        <a href="https://code.claude.com/docs/en/skills">Skills<span class="u">code.claude.com/docs/en/skills</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Primary sources checked 3 October 2026. Worked examples are illustrative. <a href="https://github.com/davidbudac/agentic-talks">All decks</a>.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

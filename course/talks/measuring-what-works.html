@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Measuring What Works</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+<!--
+  PLAYLIST SOURCE for measuring-what-works-ivory.html. Slides marked data-include come from the
+  course module decks (course-*.html); the others belong to this talk only.
+  Rebuild with `python3 course/build.py`. See course/README.md.
+-->
+
+<!--
+  Measuring What Works — Ivory conversion of measuring-what-works.html (19 slides).
+  Design-only port: wording, slide order, data-label, data-origin-slide and
+  data-speaker-notes are unchanged. Revised clarity teaching path; see
+  reviews/2026-10-03-clarity/.
+  Ivory design system (DESIGN.md, ivory_design_system/).
+  Runs on the deck-stage component: ←/→, Space, Home/End,
+  number keys; R resets; N notes, P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<section data-origin-slide="1" class="slide title-slide" data-label="Title" data-speaker-notes="Deep dive · developers Revised October 2026. Worked examples are illustrative; no live run is required.">
+  <div class="slide-head"><span class="crumb">Deep dive · developers</span><span class="snum"></span></div>
+  <h1>Measuring<br>What Works</h1>
+  <p class="sub">Compare outcomes, inspect failures,<br>then change the configuration.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span>David&nbsp;Budáč</div>
+    <div><span class="lab">Revised</span>October 2026</div>
+  </div>
+</section>
+
+<section data-origin-slide="2" class="slide" data-label="Agenda" data-speaker-notes="The spoken path prioritizes evaluation. Product catalogues become an optional selection worksheet.">
+  <div class="slide-head"><span class="crumb">In practice</span><span class="snum"></span></div>
+  <h2>Evaluate one invoice-export task</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Define</b><span>Inputs, expected outcomes and graders.</span></li>
+      <li><b>Observe</b><span>Repeated trials, tool traces and actual artifacts.</span></li>
+      <li><b>Decide</b><span>Quality first, then cost, latency and operating constraints.</span></li>
+    </ol>
+  </div>
+  <p class="note">You can complete the static grading exercise without a model account.</p>
+</section>
+
+<section data-include="what-an-eval-measures"></section>
+
+<section data-include="acceptance-cases"></section>
+
+<section data-include="grading-methods"></section>
+
+<section data-include="repeated-trials"></section>
+
+<section data-include="trace-evidence"></section>
+
+<section data-include="annotated-trace"></section>
+
+<section data-include="telemetry-versus-transcripts"></section>
+
+<section data-include="results-worksheet"></section>
+
+<section data-include="grading-exercise"></section>
+
+<section data-include="exercise-debrief"></section>
+
+<section data-include="cost-per-accepted-task"></section>
+
+<section data-include="local-model-memory"></section>
+
+<section data-include="hardware-experiment"></section>
+
+<section data-include="local-or-hosted"></section>
+
+<section data-include="voice-input"></section>
+
+<section data-origin-slide="30" class="slide" data-label="Next experiment" data-speaker-notes="The practical takeaway is an evaluation action, not allegiance to a model tier.">
+  <div class="slide-head"><span class="crumb">In practice</span><span class="snum"></span></div>
+  <h2>Change one thing and keep the acceptance bar</h2>
+  <div class="zone">
+    <ol class="bul">
+      <li>Choose representative cases and calibrate the grader.</li>
+      <li>Compare variants on repeated, isolated trials.</li>
+      <li>Inspect failures, then keep the change only if the complete result improves.</li>
+    </ol>
+  </div>
+  <p class="note">Keep separate cases for the final check so prompt tuning does not simply memorize the test set.</p>
+  <p class="src"><a href="measuring-what-works-reference.html">Optional reference material</a></p>
+</section>
+
+<section data-origin-slide="31" class="slide" data-label="Sources" data-speaker-notes="Leave the sources visible for questions. These links support the mechanisms and qualifications; the examples are teaching material, not benchmark measurements.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Agent evaluation structure</a></li>
+      <li><a href="https://code.claude.com/docs/en/monitoring-usage">Claude Code telemetry</a></li>
+      <li><a href="https://huggingface.co/docs/accelerate/usage_guides/big_modeling">Model loading and offloading</a></li>
+    </ul>
+  </div>
+  <p class="note">Primary documentation checked 3 October 2026. Examples are illustrative unless explicitly attributed.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

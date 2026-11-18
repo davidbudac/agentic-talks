@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tools &amp; MCP · Module 7</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Tools & MCP: module 7 of the Agentic Development course (part II, 30 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m07-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 7, thirty minutes. Builds on module 1b (CLI, API and MCP access) and module 3 (a tool call is generated output). Backbone: Anthropic&#x27;s Writing effective tools for agents, Advanced tool use and Code execution with MCP.">
+  <div class="slide-head"><span class="crumb">Agentic development · part II · module 7</span><span class="snum"></span></div>
+  <h1>Tools &amp;<br>MCP</h1>
+  <p class="sub">Design the tools the agent calls, and connect them without flooding the context.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>30 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · Agenda -->
+<section data-slide-id="m07-agenda" class="slide" data-label="Agenda" data-speaker-notes="The middle section is where most of the gain is: tool design is prompt design.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Give the agent tools worth calling</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Connect</b><span>MCP and CLI, and what each one costs.</span></li>
+      <li><b>Design</b><span>Fewer tools, useful responses, gated actions.</span></li>
+      <li><b>Scale and test</b><span>Load definitions on demand; evaluate with real tasks.</span></li>
+    </ol>
+  </div>
+  <p class="note">Same invoice task: read the ticket, look up the order, run the checks.</p>
+</section>
+
+<!-- 03 · MCP and CLI -->
+<section data-slide-id="mcp-and-cli" data-origin="OA#15" class="slide" data-label="MCP and CLI" data-speaker-notes="Do not equate MCP with remote and CLI with local. A CLI can call a remote service, and an MCP server can run locally.">
+  <div class="slide-head"><span class="crumb">Tools · interfaces</span><span class="snum"></span></div>
+  <h2>Compare the complete interaction</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">MCP</span><p>Tools exposed through a client/server protocol, with structured inputs and supported authentication paths.</p></div>
+      <div class="tile"><span class="lab">CLI</span><p>Commands executed by a shell tool, with help, arguments, output and error handling.</p></div>
+    </div>
+  </div>
+  <p class="note">Both can reach local or remote services. Both need appropriate credentials, permissions and review.</p>
+</section>
+
+<!-- 04 · Tool overhead -->
+<section data-slide-id="tool-overhead" data-origin="OA#16" class="slide" data-label="Tool overhead" data-speaker-notes="Deferred tool loading can change the comparison substantially. Do not claim it is universally opt-in or always enabled.">
+  <div class="slide-head"><span class="crumb">Tools · cost</span><span class="snum"></span></div>
+  <h2>Definitions are only one part of the cost</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>MCP schemas may be loaded eagerly or discovered on demand, depending on the client.</li>
+      <li>CLI use also consumes shell definitions, help text, command output and repair attempts.</li>
+      <li>Compare successful completion, tool failures, total usage and latency.</li>
+    </ul>
+  </div>
+  <p class="note">Measure the actual client configuration. There is no universal cheaper interface.</p>
+</section>
+
+<!-- 05 · Choose tools -->
+<section class="slide" data-slide-id="choose-tools" data-label="Choose tools" data-speaker-notes="From Anthropic's post on writing tools for agents: more tools are not better. An API wrapper that mirrors every endpoint makes the agent page through data and chain calls it always makes together. Anthropic's examples: prefer search_contacts over list_contacts, and a single schedule_event tool over separate list_users, list_events and create_event. The same applies to the invoice tools. Namespace related tools by service or resource, such as invoice_lookup and invoice_export, so the agent can tell them apart when there are many.">
+  <div class="slide-head"><span class="crumb">Tools · design</span><span class="snum"></span></div>
+  <h2>Build fewer, more useful tools</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile was"><span class="lab">One tool per endpoint</span><h3>list_orders, get_order, get_vat_rate</h3><p>The agent pages through orders and chains three calls to price one invoice.</p></div>
+      <div class="tile key"><span class="lab">One tool per job</span><h3>invoice_lookup(order_id)</h3><p>Returns net, VAT rate and gross for one order, in one call.</p></div>
+    </div>
+  </div>
+  <p class="note">Anthropic’s advice: prefer search over list, consolidate common chains, namespace related tools.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Anthropic · Writing effective tools for agents</a></p>
+</section>
+
+<!-- 06 · Tool responses -->
+<section class="slide" data-slide-id="tool-responses" data-label="Tool responses" data-speaker-notes="What a tool returns becomes context, so design it like a prompt. Return readable names and fields rather than opaque IDs. Keep responses small by default with pagination, filtering and truncation; Anthropic notes that Claude Code restricts a tool response to 25,000 tokens by default. Offer a concise and a detailed format: in Anthropic's example the concise response used 72 tokens against 206 for the detailed one. And make errors actionable: say what went wrong and what input would work, rather than returning a stack trace.">
+  <div class="slide-head"><span class="crumb">Tools · design</span><span class="snum"></span></div>
+  <h2>Return what the next decision needs</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Meaning</b><span>Names and readable fields, not opaque IDs the agent must look up again.</span></li>
+      <li><b>Size</b><span>Paginate, filter and truncate by default. Claude Code caps a tool response at 25,000 tokens.</span></li>
+      <li><b>Detail</b><span>Offer concise and detailed formats: 72 versus 206 tokens in Anthropic’s example.</span></li>
+      <li><b>Errors</b><span>Say what went wrong and which input would work instead.</span></li>
+    </ol>
+  </div>
+  <p class="note">Tool descriptions are prompts too: name parameters clearly and say when to use the tool.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Anthropic · Writing effective tools for agents</a></p>
+</section>
+
+<!-- 07 · Tool interface -->
+<section data-slide-id="tool-interface" data-origin="BP#26" class="slide" data-label="Tool interface" data-speaker-notes="This replaces a history of tool redesigns with a concrete interface. Structured fields make interpretation easier but do not guarantee correct model reasoning.">
+  <div class="slide-head"><span class="crumb">Tools · design</span><span class="snum"></span></div>
+  <h2>Make tool outcomes easy to interpret</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>verify_invoice → result</span><span>JSON</span></div>
+      <div class="snip-body">
+        <span class="l">{</span>
+        <span class="l">  <span class="tp">"status"</span>: <span class="tk">"failed"</span>,</span>
+        <span class="l">  <span class="tp">"case"</span>: <span class="ts">"zero VAT"</span>,</span>
+        <span class="l">  <span class="tp">"expected_gross"</span>: <span class="tn">100.00</span>,</span>
+        <span class="l">  <span class="tp">"actual_gross"</span>: <span class="tn">121.00</span>,</span>
+        <span class="l">  <span class="tp">"evidence"</span>: <span class="ts">"test output and fixture path"</span></span>
+        <span class="l">}</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Use clear inputs, bounded outputs and explicit errors. Improve the tool from observed failure traces.</p>
+  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">supporting documentation</a></p>
+</section>
+
+<!-- 08 · Dedicated tools -->
+<section class="slide" data-slide-id="dedicated-tools" data-label="Dedicated tools" data-speaker-notes="A bash tool gives the agent broad reach, but the harness sees only an opaque command string, the same shape for every action. A dedicated tool gives the harness typed arguments it can intercept: gate it behind approval, render it in the interface, log it, or mark it safe to run in parallel. A send_invoice tool is easy to gate; a curl command inside bash is not. Rule of thumb from Anthropic's API guidance on agent design: start with bash for breadth, and promote an action to its own tool when you need to gate, render, audit or parallelize it.">
+  <div class="slide-head"><span class="crumb">Tools · design</span><span class="snum"></span></div>
+  <h2>Give risky actions their own tool</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Bash</span><h3>Broad reach</h3><p>The harness sees one opaque command string for every action.</p></div>
+      <div class="tile key"><span class="lab">Dedicated tool</span><h3>send_invoice(id)</h3><p>Typed arguments the harness can gate, show, log or run in parallel.</p></div>
+    </div>
+  </div>
+  <p class="note">Start with bash for breadth; promote send, delete and publish actions to tools you can gate.</p>
+</section>
+
+<!-- 09 · Load tools on demand -->
+<section class="slide" data-slide-id="load-tools-on-demand" data-label="Load tools on demand" data-speaker-notes="Loading every tool definition up front, and passing every intermediate result back through the model, both consume context. Anthropic reports three ways around it, each measured on its own examples. Tool search marks tools with defer_loading so only the relevant definitions are loaded: about 77 thousand tokens of definitions fell to about 8.7 thousand. Code execution with MCP presents servers as code APIs, so the agent filters data in code: one example fell from 150,000 to 2,000 tokens. Programmatic tool calling lets Claude call tools from code so intermediate results stay out of its context: 37 percent fewer tokens on complex research tasks. These are reported figures for those examples, not guarantees for your tools.">
+  <div class="slide-head"><span class="crumb">Tools · scale</span><span class="snum"></span></div>
+  <h2>Load tool definitions when they are needed</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Technique</th><th scope="col">What changes</th><th scope="col" class="key">Anthropic’s reported example</th></tr></thead>
+      <tbody>
+        <tr><td>Tool search</td><td>Definitions marked <code>defer_loading</code> load only when found</td><td>~77K → ~8.7K tokens of definitions</td></tr>
+        <tr><td>Code execution with MCP</td><td>Servers appear as code; data is filtered before it reaches the model</td><td>150,000 → 2,000 tokens (−98.7%)</td></tr>
+        <tr><td>Programmatic tool calling</td><td>Claude calls tools from code; intermediate results stay out of context</td><td>−37% tokens on complex research</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Measured on Anthropic’s own examples. Measure your own tools before relying on a number.</p>
+  <p class="src">Sources: <a href="https://www.anthropic.com/engineering/advanced-tool-use">Advanced tool use</a> · <a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Code execution with MCP</a></p>
+</section>
+
+<!-- 10 · Evaluate tools -->
+<section class="slide" data-slide-id="evaluate-tools" data-label="Evaluate tools" data-speaker-notes="Anthropic's method for improving tools is evaluation-driven. Write realistic tasks that need several tool calls, potentially dozens, and pair each with a verifiable outcome. Run them programmatically with a simple agent loop and record runtime, tool calls, token consumption and tool errors. Read the transcripts to see where the agent misused or skipped a tool, and revise names, descriptions and responses. They also had Claude Code analyse the transcripts and refactor the tools, then checked against held-out tasks so the tools were not tuned to the test set.">
+  <div class="slide-head"><span class="crumb">Tools · evaluation</span><span class="snum"></span></div>
+  <h2>Test tools on realistic tasks</h2>
+  <div class="zone">
+    <ol class="bul">
+      <li>Write realistic tasks that need several calls, each with a verifiable outcome.</li>
+      <li>Run them through a simple agent loop; record calls, errors, tokens and time.</li>
+      <li>Read the transcripts: where did the agent misuse or skip a tool?</li>
+      <li>Revise names, descriptions and responses, then recheck on held-out tasks.</li>
+    </ol>
+  </div>
+  <p class="note">Anthropic also had Claude read the transcripts and propose the tool changes.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Anthropic · Writing effective tools for agents</a></p>
+</section>
+
+<!-- 11 · Interface comparison exercise -->
+<section data-slide-id="interface-comparison-exercise" data-origin="OA#17" class="slide" data-label="Interface comparison exercise" data-speaker-notes="Do not manufacture a winning result. If one route lacks the same capability, record that as a capability difference before comparing costs.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>Run the same read through both interfaces</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Exercise</span><span>CLI vs MCP</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tp">Task:</span> retrieve the invoice ticket and its acceptance cases.</span>
+        <span class="l">Hold data, access scope and requested output constant.</span>
+        <span class="l"><span class="tp">For CLI and MCP, record:</span></span>
+        <span class="l">  correctness; calls; failures; tokens; elapsed time</span>
+        <span class="l">Repeat after warm-up; report missing measurements.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">This is an experiment design, not a completed case study.</p>
+</section>
+
+<!-- 12 · Close -->
+<section data-slide-id="m07-close" class="slide" data-label="Close" data-speaker-notes="This is the evaluation loop from the previous slide, at the scale of one tool.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Improve one tool this week</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Read</b><span>Find one tool call in a transcript that failed or returned too much.</span></li>
+      <li><b>Fix</b><span>Rename it, trim the response or make the error actionable.</span></li>
+      <li><b>Recheck</b><span>Rerun the same task and compare calls, tokens and result.</span></li>
+    </ol>
+  </div>
+  <p class="note"><a href="course-08-delegation-and-orchestration.html">Next: module 8 · Delegation &amp; orchestration</a></p>
+</section>
+
+<!-- 13 · Sources -->
+<section data-slide-id="m07-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Anthropic engineering</h3>
+        <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing effective tools for agents<span class="u">anthropic.com/engineering/writing-tools-for-agents</span></a>
+        <a href="https://www.anthropic.com/engineering/advanced-tool-use">Introducing advanced tool use<span class="u">anthropic.com/engineering/advanced-tool-use</span></a>
+        <a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Code execution with MCP<span class="u">anthropic.com/engineering/code-execution-with-mcp</span></a>
+        <a href="https://claude.dev/blog/seeing-like-an-agent/">Seeing like an agent<span class="u">claude.dev/blog/seeing-like-an-agent</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Specs and docs</h3>
+        <a href="https://modelcontextprotocol.io">Model Context Protocol · spec and SDKs<span class="u">modelcontextprotocol.io</span></a>
+        <a href="https://www.anthropic.com/news/model-context-protocol">Introducing the Model Context Protocol<span class="u">anthropic.com/news/model-context-protocol</span></a>
+        <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Claude API · tool use overview<span class="u">platform.claude.com/docs/en/agents-and-tools/tool-use/o…</span></a>
+        <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">Claude API · tool search tool<span class="u">platform.claude.com/docs/en/agents-and-tools/tool-use/t…</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sources checked October–November 2026. Examples are illustrative unless attributed. <a href="new/">Course overview</a>.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

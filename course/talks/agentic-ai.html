@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agentic AI — How Claude Code, Codex &amp; co. actually work</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+<!--
+  PLAYLIST SOURCE for agentic-ai-ivory.html. Slides marked data-include come from the
+  course module decks (course-*.html); the others belong to this talk only.
+  Rebuild with `python3 course/build.py`. See course/README.md.
+-->
+
+<!-- OPTIONAL DEMO: use a disposable local project with scoped permissions.
+  Show one test failure, a bounded fix and the final test/diff. If unavailable,
+  use the explicitly illustrative invoice trace in the next slides.
+  Later callbacks can use the finished transcript; no live timing dependency. -->
+
+<!--
+  Agentic AI (beginner deck), Ivory conversion of agentic-ai.html.
+  Ivory design system: ivory_design_system/DESIGN.md. deck.js numbers the
+  slides and provides notes (N), presenter window (P) and fullscreen (F).
+-->
+
+<deck-stage width="1920" height="1080">
+
+<section data-origin-slide="1" class="slide title-slide" data-label="Title"
+    data-speaker-notes="Introduce the beginner outcome: give one bounded task and verify it. The invoice example runs throughout. A live demonstration is optional; the illustrative trace is sufficient. Product detail is in the dated reference deck.">
+  <div class="slide-head"><span class="crumb">A beginner's introduction to agentic AI</span><span class="snum"></span></div>
+  <h1>Agentic<br>AI</h1>
+  <p class="sub">How <b>Claude&nbsp;Code</b>, <b>Codex</b> &amp; co. actually work</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>October 2026</div>
+  </div>
+</section>
+
+<section data-include="hook-one-line"></section>
+
+<section data-include="chatbot-vs-agent"></section>
+
+<section data-origin-slide="5" class="slide" data-label="Agenda" data-speaker-notes="Keep this agenda to twenty seconds. The outcome is confidence giving a bounded task and checking it. Product comparisons are in the separate reference deck.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Give an agent a task you can check</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Understand the loop</b><span>Who chooses an action, who runs it, and how the result comes back.</span></li>
+      <li><b>Guide the work</b><span>Supply relevant context, useful project rules and scoped permissions.</span></li>
+      <li><b>Check the result</b><span>Inspect the changed files and run the check that defines done.</span></li>
+    </ol>
+  </div>
+  <p class="note">One example throughout: an invoice total that is missing VAT.</p>
+</section>
+
+<section data-include="model-in-the-cloud"></section>
+
+<section data-include="no-memory-in-practice"></section>
+
+<section data-include="what-one-turn-sends"></section>
+
+<section data-include="optional-demo"></section>
+
+<section data-include="the-agent-loop"></section>
+
+<section data-include="the-loop-worked-example"></section>
+
+<section data-include="thinking"></section>
+
+<section data-include="choose-an-interface"></section>
+
+<section data-include="choose-a-billing-route"></section>
+
+<section data-include="what-context-is"></section>
+
+<section data-include="context-quality"></section>
+
+<section data-include="keep-context-useful"></section>
+
+<section data-include="caching-and-compaction"></section>
+
+<section data-include="sub-agents"></section>
+
+<section data-include="permissions"></section>
+
+<section data-include="project-rules"></section>
+
+<section data-include="skills-and-plugins"></section>
+
+<section data-include="tools-for-the-invoice-task"></section>
+
+<section data-include="mcp"></section>
+
+<section data-include="your-first-agent-task"></section>
+
+<section data-origin-slide="42" class="slide" data-label="Sources 1 of 2"
+    data-speaker-notes="Leave this up while questions run rather than reading it. Point out the two most useful starting places for a beginner — the Claude models overview and the pricing page — and say the rest are there for anyone who wants the primary source. Mention the deck lives in the repo, so nobody needs to photograph the links.">
+  <div class="slide-head"><span class="crumb">Sources · further reading</span><span class="snum"></span></div>
+  <h2>Sources &amp; links (1/2)</h2>
+  <div class="zone">
+    <table class="tbl num">
+      <thead><tr><th scope="col">Models &amp; pricing</th><th scope="col"></th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">Anthropic — Claude models overview</a></td><td><span class="mut">platform.claude.com/docs · models</span></td></tr>
+        <tr><td><a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude — plans &amp; pricing</a></td><td><span class="mut">claude.com/pricing</span></td></tr>
+        <tr><td><a href="https://www.anthropic.com/news/claude-opus-5" target="_blank" rel="noopener">Anthropic — Claude Opus 5 (benchmarks)</a></td><td><span class="mut">anthropic.com/news · claude-opus-5</span></td></tr>
+        <tr><td><a href="https://www.anthropic.com/news/claude-opus-4-5" target="_blank" rel="noopener">Anthropic — Opus 4.5: effort &amp; token efficiency</a></td><td><span class="mut">anthropic.com/news · claude-opus-4-5</span></td></tr>
+        <tr><td><a href="https://openai.com/index/gpt-6-astra/" target="_blank" rel="noopener">OpenAI — GPT-6 (Astra · Sol · Luna)</a></td><td><span class="mut">openai.com/index/gpt-6-astra</span></td></tr>
+        <tr><td><a href="https://arcprize.org/leaderboard" target="_blank" rel="noopener">ARC Prize — ARC-AGI-3 leaderboard</a></td><td><span class="mut">arcprize.org/leaderboard</span></td></tr>
+        <tr><td><a href="https://chatgpt.com/pricing/" target="_blank" rel="noopener">ChatGPT — pricing tiers</a></td><td><span class="mut">chatgpt.com/pricing</span></td></tr>
+        <tr><td><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/" target="_blank" rel="noopener">Google — Gemini 3.8 Flash</a></td><td><span class="mut">blog.google · 3-8-flash</span></td></tr>
+        <tr><th scope="rowgroup">Harnesses</th><th></th></tr>
+        <tr><td><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Claude Code — memory &amp; CLAUDE.md</a></td><td><span class="mut">code.claude.com/docs · memory</span></td></tr>
+        <tr><td><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Claude Code — sub-agents</a></td><td><span class="mut">code.claude.com/docs · sub-agents</span></td></tr>
+        <tr><td><a href="https://openai.com/codex/" target="_blank" rel="noopener">OpenAI — Codex</a></td><td><span class="mut">openai.com/codex</span></td></tr>
+        <tr><td><a href="https://github.com/openai/codex" target="_blank" rel="noopener">Codex CLI — source</a></td><td><span class="mut">github.com/openai/codex</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section data-origin-slide="43" class="slide" data-label="Sources 2 of 2"
+    data-speaker-notes="These are the papers behind the claims made earlier — context rot, lost in the middle, and the reasoning-faithfulness research from the thinking section. Point at them if anyone challenges a number. Repeat the closing caveat: everything here was verified in September 2026 and moves fast, so re-check before quoting.">
+  <div class="slide-head"><span class="crumb">Sources · context, memory &amp; MCP</span><span class="snum"></span></div>
+  <h2>Sources &amp; links (2/2)</h2>
+  <div class="zone">
+    <table class="tbl num">
+      <thead><tr><th scope="col">Context, caching &amp; reasoning</th><th scope="col"></th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Anthropic — Effective context engineering</a></td><td><span class="mut">anthropic.com/engineering</span></td></tr>
+        <tr><td><a href="https://www.trychroma.com/research/context-rot" target="_blank" rel="noopener">Chroma — Context Rot (18-model study)</a></td><td><span class="mut">trychroma.com/research/context-rot</span></td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener">Liu et al. — Lost in the Middle</a></td><td><span class="mut">arxiv.org/abs/2307.03172</span></td></tr>
+        <tr><td><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic — Prompt caching</a></td><td><span class="mut">platform.claude.com/docs · prompt-caching</span></td></tr>
+        <tr><td><a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Anthropic — Extended / adaptive thinking</a></td><td><span class="mut">platform.claude.com/docs · thinking</span></td></tr>
+        <tr><td><a href="https://www.anthropic.com/research/reasoning-models-dont-say-think" target="_blank" rel="noopener">Anthropic — Reasoning models don't always say what they think</a></td><td><span class="mut">anthropic.com/research · cot-faithfulness</span></td></tr>
+        <tr><th scope="rowgroup">Skills, plugins &amp; MCP</th><th></th></tr>
+        <tr><td><a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills" target="_blank" rel="noopener">Anthropic — Agent Skills</a></td><td><span class="mut">anthropic.com/engineering · agent-skills</span></td></tr>
+        <tr><td><a href="https://github.com/anthropics/skills" target="_blank" rel="noopener">Anthropic — Skills repo (SKILL.md)</a></td><td><span class="mut">github.com/anthropics/skills</span></td></tr>
+        <tr><td><a href="https://www.anthropic.com/news/model-context-protocol" target="_blank" rel="noopener">Anthropic — Introducing MCP</a></td><td><span class="mut">anthropic.com/news · model-context-protocol</span></td></tr>
+        <tr><td><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">Model Context Protocol — spec &amp; docs</a></td><td><span class="mut">modelcontextprotocol.io</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">All figures verified September 2026. Models &amp; prices move fast — re-check the primary sources before quoting.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

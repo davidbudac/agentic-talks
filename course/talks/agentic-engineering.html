@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agentic Engineering — basics for developers</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+<!--
+  PLAYLIST SOURCE for agentic-engineering-ivory.html. Slides marked data-include come from the
+  course module decks (course-*.html); the others belong to this talk only.
+  Rebuild with `python3 course/build.py`. See course/README.md.
+-->
+
+<!--
+  ============================================================
+  Agentic Engineering — basics for developers.
+  Developer follow-up to agentic-ai.html. Told as an evolution
+  story — each chapter fixes the previous one's limitation:
+  01 the predictor (chat-only, can only guess) → 02 thinking
+  (scratchpad + effort dial) → 03 hands (tool calls, harness,
+  statelessness) → 04 the loop (agents, verifiers) → 05 the bill
+  (cost growth, KV cache, context rot) → 06 split the work
+  (routing, subagents, workflows) → 07 make it stick (CLAUDE.md,
+  MEMORY.md, skills, plugins). One thread throughout: the CONTEXT WINDOW.
+  No live demos; skill/plugin sections are static walkthroughs.
+  Ivory design system (DESIGN.md, ivory_design_system/).
+  Runs on the deck-stage component: ←/→, Space, Home/End,
+  number keys; R resets; N notes, P presenter window, F fullscreen;
+  speaker notes live on each section.
+  ============================================================
+-->
+
+<deck-stage width="1920" height="1080">
+
+<section data-origin-slide="1" class="slide title-slide" data-label="Title"
+    data-speaker-notes="Developer follow-up. One invoice task ties the talk together. No live demo needed. We will explain the machinery, set a finish line, count cost and make the useful practices repeatable.">
+  <div class="slide-head"><span class="crumb">A developer's guide to coding agents</span><span class="snum"></span></div>
+  <h1>Agentic<br>Engineering</h1>
+  <p class="sub">From <b>token prediction</b> to <b>bounded, verified work</b></p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>October 2026</div>
+    <div><span class="lab">Length</span>{{SLIDE_COUNT}} slides</div>
+  </div>
+</section>
+
+<section data-include="hook-finish-line"></section>
+
+<section data-origin-slide="3" class="slide" data-label="Agenda" data-speaker-notes="The invoice calculation and export are two parts of the same example project. Use this route instead of seven chapter dividers. Supporting recipes are in the reference deck.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Build a loop you can trust enough to use</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Understand the machinery</b><span>Model → harness → tool result.</span></li>
+      <li><b>Define and check done</b><span>Acceptance cases, limits and evidence.</span></li>
+      <li><b>Control the workload</b><span>Useful context, measured cost and reusable checks.</span></li>
+    </ol>
+  </div>
+  <p class="note">One task throughout: correct the invoice total, then verify its CSV export.</p>
+</section>
+
+<section data-include="next-token-prediction"></section>
+
+<section data-include="attention"></section>
+
+<section data-include="reasoning-and-effort"></section>
+
+<section data-include="model-harness-client"></section>
+
+<section data-include="anatomy-of-a-tool-call"></section>
+
+<section data-include="the-inner-loop"></section>
+
+<section data-include="verifiers"></section>
+
+<section data-include="loop-failure-controls"></section>
+
+<section data-include="a-bounded-task-contract"></section>
+
+<section data-include="a-conversation"></section>
+
+<section data-include="client-and-server"></section>
+
+<section data-include="context-growth"></section>
+
+<section data-include="token-volume-and-cost"></section>
+
+<section data-include="worked-cost-example"></section>
+
+<section data-include="kv-caching"></section>
+
+<section data-include="useful-context"></section>
+
+<section data-include="subagents"></section>
+
+<section data-include="cost-per-accepted-task"></section>
+
+<section data-include="routing-and-escalation"></section>
+
+<section data-include="worker-and-reviewer"></section>
+
+<section data-include="workflows"></section>
+
+<section data-include="choose-the-workflow"></section>
+
+<section data-include="reusable-prompts"></section>
+
+<section data-include="claude-md"></section>
+
+<section data-include="memory-md"></section>
+
+<section data-include="a-skill"></section>
+
+<section data-include="a-plugin"></section>
+
+<section data-origin-slide="59" class="slide" data-label="Next task" data-speaker-notes="Ask the audience to apply the contract to their next real task. The durable practice is bounded work with useful context and evidence, not a fixed vendor hierarchy.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Give the next task a checkable finish</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Define done:</b> name the behavior, scope, acceptance cases and stop limit.</li>
+      <li><b>Keep evidence:</b> inspect the diff and actual check results; report what remains unverified.</li>
+      <li><b>Measure and reuse:</b> record total task cost, then save the check you repeat.</li>
+    </ol>
+  </div>
+  <p class="note"><a href="agentic-engineering-reference.html">Optional reference: arithmetic, workflow sketch and skill publication</a></p>
+</section>
+
+<section data-origin-slide="60" class="slide" data-label="Sources" data-speaker-notes="Sources support the mechanisms and implementation qualifications. No paid provider experiments were performed for this revision. The old benchmark and model-price grids are omitted; their original text remains in Git. Reference material contains additional links for publication and learning.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Questions? Check the evidence.</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Mechanisms</h3>
+        <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need<span class="u">arxiv.org/abs/1706.03762</span></a>
+        <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Context engineering<span class="u">anthropic.com/engineering</span></a>
+        <a href="https://www.trychroma.com/research/context-rot">Context-length experiments<span class="u">trychroma.com/research/context-rot</span></a>
+        <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching and pricing<span class="u">platform.claude.com/docs</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Claude Code</h3>
+        <a href="https://code.claude.com/docs/en/memory">CLAUDE.md and auto memory<span class="u">code.claude.com/docs/en/memory</span></a>
+        <a href="https://code.claude.com/docs/en/skills">Skills<span class="u">code.claude.com/docs/en/skills</span></a>
+        <a href="https://code.claude.com/docs/en/plugins-reference">Plugins<span class="u">code.claude.com/docs/en/plugins-reference</span></a>
+        <a href="https://code.claude.com/docs/en/sub-agents">Subagents and forks<span class="u">code.claude.com/docs/en/sub-agents</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Primary sources checked 8 October 2026. Prices are Anthropic API list prices. <a href="https://github.com/davidbudac/agentic-talks">All decks</a>.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

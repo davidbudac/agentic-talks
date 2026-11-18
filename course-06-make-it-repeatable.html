@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Make it repeatable · Module 6</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Make it repeatable: module 6 of the Agentic Development course (part II, 60 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m06-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 6, sixty minutes, with two ten-minute exercises. Builds on modules 2 and 4. Everything here ends up as text in the context window or code the harness runs; the difference is who writes it, when it loads and what it guarantees.">
+  <div class="slide-head"><span class="crumb">Agentic development · part II · module 6</span><span class="snum"></span></div>
+  <h1>Make it<br>repeatable</h1>
+  <p class="sub">Instructions, memory, skills, hooks and plugins: write it once, check it, share it.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>60 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · Agenda -->
+<section data-slide-id="m06-agenda" class="slide" data-label="Agenda" data-speaker-notes="Sixty minutes: roughly twenty per section including the exercises.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Write it once, check it, share it</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Instructions</b><span>CLAUDE.md, and trimming and auditing rules.</span></li>
+      <li><b>Memory and skills</b><span>Notes Claude keeps; procedures that load when needed.</span></li>
+      <li><b>Hooks and plugins</b><span>Enforce a check; share the toolkit.</span></li>
+    </ol>
+  </div>
+  <p class="note">Two exercises: compare instruction variants, then write a verification skill.</p>
+</section>
+
+<!-- 03 · Reusable prompts -->
+<section data-slide-id="reusable-prompts" data-origin="AE#26" class="slide" data-label="Reusable prompts" data-speaker-notes="Change of topic. So far every instruction lived in the prompt you typed. Now: instructions you write once and reuse. There are four in Claude Code, and the key point is that all four are just text that ends up in the context window. What differs is who writes it, when it gets loaded, and what it is for. CLAUDE.md is yours and loads every session. MEMORY.md is Claude's own notebook, also loaded every session. A skill loads only when the task needs it. A plugin is the package that ships skills and friends to other people. We take them one at a time.">
+  <div class="slide-head"><span class="crumb">Make it repeatable · reusable prompts</span><span class="snum"></span></div>
+  <h2>Stop retyping the same instructions</h2>
+  <div class="zone">
+    <table class="tbl c4">
+      <thead><tr><th scope="col">Reusable prompt</th><th scope="col">Who writes it</th><th scope="col">When it's in context</th><th scope="col">Use it for</th></tr></thead>
+      <tbody>
+        <tr><td><b>CLAUDE.md</b></td><td>You and your team</td><td>Every session</td><td>Commands and rules for every task</td></tr>
+        <tr><td><b>MEMORY.md</b></td><td>Claude</td><td>Every session</td><td>Things it learned working with you</td></tr>
+        <tr><td><b>Skill</b></td><td>You, or a teammate</td><td>Only when relevant</td><td>A procedure for some tasks</td></tr>
+        <tr><td><b>Plugin</b></td><td>Whoever packages it</td><td>Once installed</td><td>Sharing skills, hooks and tools</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">All four end up as text in the context window. They differ in who writes them and when they load.</p>
+</section>
+
+<!-- 04 · CLAUDE.md -->
+<section data-slide-id="claude-md" data-origin="AE#27" class="slide" data-label="CLAUDE.md" data-speaker-notes="CLAUDE.md is the file you write. Claude Code loads it at the start of every session: the one in your project, the one in your home directory, and any in parent folders; ones in subfolders load when Claude works there. Because it loads every time, every line costs context on every task, so keep it to the commands and rules that matter on most tasks. The at-sign line imports another file. Other harnesses use AGENTS.md for the same idea, and Claude Code can read that too. It is guidance, not enforcement: to hard-block something, use a permission rule or a hook.">
+  <div class="slide-head"><span class="crumb">Make it repeatable · CLAUDE.md</span><span class="snum"></span></div>
+  <h2>CLAUDE.md: the rules for every session</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>CLAUDE.md</span><span>~/invoice-app · loaded every session</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tp"># invoice-app</span></span>
+        <span class="l"><span class="tp">## Commands</span></span>
+        <span class="l"><span class="tk">-</span> Test: <span class="ts">`pytest tests/ -q`</span>  (quick: <span class="ts">`pytest tests/test_invoice.py -q`</span>)</span>
+        <span class="l"><span class="tk">-</span> Lint: <span class="ts">`ruff check src/`</span></span>
+        <span class="l"><span class="tp">## Rules</span></span>
+        <span class="l"><span class="tk">-</span> VAT rates come from the order record. Never hard-code a rate.</span>
+        <span class="l"><span class="tk">-</span> Round VAT per line, half-up, to 2 decimals.</span>
+        <span class="l"><span class="tk">-</span> Don't edit existing test assertions; explain any test change.</span>
+        <span class="l"><span class="tk">-</span> Ask before changing the stored invoice schema.</span>
+        <span class="l"><span class="tf">@docs/billing-glossary.md</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Every line costs context on every task. Keep it short; move what only some tasks need into a skill.</p>
+</section>
+
+<!-- 05 · Simplifying prompts -->
+<section data-slide-id="simplifying-prompts" data-origin="BP#3" class="slide" data-label="Simplifying prompts" data-speaker-notes="This is a scoped report from Anthropic, not an instruction to delete eighty percent of every CLAUDE.md. Preserve constraints whose removal causes a meaningful failure.">
+  <div class="slide-head"><span class="crumb">Repeatable · instructions</span><span class="snum"></span></div>
+  <h2>Use the reported result as a reason to test</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Reported by Anthropic</span><p>Its team removed over 80% of a system prompt for particular models without a measured drop on its coding evals.</p></div>
+      <div class="tile key"><span class="lab">Your next step</span><p>Remove one obsolete instruction group, then rerun your own acceptance cases.</p></div>
+    </div>
+  </div>
+  <p class="note"><a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">Source: context engineering, July 2026</a></p>
+</section>
+
+<!-- 06 · Instruction file before and after -->
+<section data-slide-id="instruction-file-before-and-after" data-origin="CC#10" class="slide" data-label="Instruction file before and after" data-speaker-notes="Illustrative transformation. Some easily derived facts can still be useful navigation hints, so do not turn deletion into an absolute rule.">
+  <div class="slide-head"><span class="crumb">Repeatable · instructions</span><span class="snum"></span></div>
+  <h2>Shorten the file while preserving its constraints</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile was"><span class="lab">Before</span><p>Long project history, duplicate style advice, VAT rules, test commands and an old incident log.</p></div>
+      <div class="tile key"><span class="lab">After</span><p>Keep VAT source, rounding rule, test command and schema boundary. Link occasional procedures from a skill.</p></div>
+    </div>
+  </div>
+  <p class="note">The acceptance check is unchanged behavior on the same tasks, not the smallest file.</p>
+</section>
+
+<!-- 07 · Instruction audit -->
+<section data-slide-id="instruction-audit" data-origin="BP#5" class="slide" data-label="Instruction audit" data-speaker-notes="The example is our adaptation, not a quote. Remove stale workarounds only when the original failure is understood and covered. Do not automatically trust an audit command to determine the correct policy.">
+  <div class="slide-head"><span class="crumb">Repeatable · instructions</span><span class="snum"></span></div>
+  <h2>Find conflicts before adding another rule</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Instruction audit</span><span>ILLUSTRATIVE PROJECT</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tp">Conflict:</span></span>
+        <span class="l">  “Never add comments.”</span>
+        <span class="l">  “Document non-obvious tax rounding decisions.”</span>
+        <span class="l"></span>
+        <span class="l"><span class="tk">Replacement:</span></span>
+        <span class="l">  <span class="ts">“Explain non-obvious rounding decisions near the code.”</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Then check the task that originally required the rule.</p>
+  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">supporting documentation</a></p>
+</section>
+
+<!-- 08 · Compare instruction variants -->
+<section data-slide-id="compare-instruction-variants" data-origin="CC#14" class="slide" data-label="Compare instruction variants" data-speaker-notes="An optional live run must use disposable copies and approved credentials. With no runtime, use the next static worksheet and discuss what still needs measurement.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>Exercise · compare two versions fairly</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Exercise</span><span>10 MIN</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tp">A:</span> the long instruction file. <span class="tp">B:</span> the shorter version.</span>
+        <span class="l">Use identical task inputs, repo state, model and tools.</span>
+        <span class="l"><span class="tp">Record:</span> acceptance results, all usage, time and retries.</span>
+        <span class="l">Repeat runs if available; inspect failures before choosing.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Output: a comparison worksheet and one justified decision. A smaller prompt that drops the VAT rule loses.</p>
+</section>
+
+<!-- 09 · Static comparison worksheet -->
+<section data-slide-id="static-comparison-worksheet" data-origin="CC#15" class="slide" data-label="Static comparison worksheet" data-speaker-notes="This replaces the empty recorded-run placeholder. Ask participants to identify a measurable acceptance condition for each retained rule. Leave measured fields explicitly not run.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>No runtime? Check the proposed rewrite on paper</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Requirement</th><th scope="col">A</th><th scope="col">B</th></tr></thead>
+      <tbody>
+        <tr><td>VAT from order + rounding rule</td><td>present</td><td>verify preserved</td></tr>
+        <tr><td>Exact invoice test command</td><td>present</td><td>verify preserved</td></tr>
+        <tr><td>Schema change approval</td><td>present</td><td>verify preserved</td></tr>
+        <tr><td>Measured task usage and results</td><td>not run</td><td>not run</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Discuss what B removed and which regression case would expose a lost rule. No savings are claimed.</p>
+</section>
+
+<!-- 10 · MEMORY.md -->
+<section data-slide-id="memory-md" data-origin="AE#28" class="slide" data-label="MEMORY.md" data-speaker-notes="Auto memory is the notebook Claude keeps for itself. When you correct it, or say remember that, it writes a short topic file and adds one line to MEMORY.md, the index. The first 200 lines of the index load at the start of every session; the topic files are read only when needed. It lives in your home directory, per repository, on your machine, so it is personal rather than shared with the team. It is plain markdown: open it with /memory, fix what is wrong, delete what is stale. Rule of thumb: if the whole team needs it, promote it to CLAUDE.md.">
+  <div class="slide-head"><span class="crumb">Make it repeatable · memory</span><span class="snum"></span></div>
+  <h2>MEMORY.md: notes Claude keeps for itself</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>MEMORY.md</span><span>~/.claude/projects/invoice-app/memory/</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tc"># Written by Claude when you correct it or say “remember …”</span></span>
+        <span class="l"></span>
+        <span class="l"><span class="tk">-</span> [Test DB](<span class="ts">test-db.md</span>) — run <span class="ts">`docker compose up db`</span> before pytest</span>
+        <span class="l"><span class="tk">-</span> [VAT rounding](<span class="ts">vat-rounding.md</span>) — per line, half-up; finance confirmed</span>
+        <span class="l"><span class="tk">-</span> [Legacy export](<span class="ts">legacy-export.md</span>) — v1 CSV must keep the <span class="ts">`;`</span> separator</span>
+        <span class="l"><span class="tk">-</span> [Review style](<span class="ts">review-style.md</span>) — user wants one concern per PR</span>
+        <span class="l"><span class="tk">-</span> [Staging host](<span class="ts">staging.md</span>) — billing API mock runs on :8081</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">The index loads every session; topic files load when needed. Open it with <code>/memory</code> and fix what's wrong.</p>
+</section>
+
+<!-- 11 · A skill -->
+<section data-slide-id="a-skill" data-origin="AE#29" class="slide" data-label="A skill" data-speaker-notes="A skill is a folder with a SKILL.md file, plus optional scripts and reference files. The important line is the description: only the name and description sit in context all the time, which is cheap. When a task matches, Claude loads the body, and only then any scripts or references it points to. That is why a skill can hold a long procedure without costing you context on every unrelated task. You can also run it directly as /invoice-check. A skill describes a procedure; it does not make the agent or the tests infallible.">
+  <div class="slide-head"><span class="crumb">Make it repeatable · skills</span><span class="snum"></span></div>
+  <h2>A skill: a procedure that loads when it's needed</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>.claude/skills/invoice-check/SKILL.md</span><span>only the description is always loaded</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tc">---</span></span>
+        <span class="l"><span class="tp">name:</span> invoice-check</span>
+        <span class="l hl"><span class="tp">description:</span> Verify invoice or VAT changes. Use after editing src/invoice or src/export.</span>
+        <span class="l"><span class="tc">---</span></span>
+        <span class="l"><span class="tn">1.</span> Read the diff. Flag any changed assertion in tests/.</span>
+        <span class="l"><span class="tn">2.</span> Run <span class="ts">`pytest tests/test_invoice.py tests/test_export.py -q`</span>.</span>
+        <span class="l"><span class="tn">3.</span> Run <span class="ts">`scripts/check_totals.py fixtures/orders.csv`</span> (net + VAT = gross).</span>
+        <span class="l"><span class="tn">4.</span> Report commands, exit codes, failures, and cases nothing covered.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Until it's used, only the name and description sit in context. Then the body and its scripts load.</p>
+</section>
+
+<!-- 12 · Rules, procedure and tool -->
+<section data-slide-id="rules-procedure-and-tool" data-origin="OA#11" class="slide" data-label="Rules, procedure and tool" data-speaker-notes="Keep one example across rules, skills and tools. MCP is an interface option, not a synonym for authentication.">
+  <div class="slide-head"><span class="crumb">Repeatable · skills</span><span class="snum"></span></div>
+  <h2>Give each part of the invoice workflow one job</h2>
+  <div class="zone">
+    <table class="tbl lg">
+      <thead><tr><th scope="col">Need</th><th scope="col">Where it belongs</th></tr></thead>
+      <tbody>
+        <tr><td>VAT rate comes from the order</td><td>Short project instruction.</td></tr>
+        <tr><td>How to verify an invoice export</td><td>Skill with cases and a reporting procedure.</td></tr>
+        <tr><td>Read the invoice specification ticket</td><td>An authorized CLI, API or MCP tool.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">A procedure teaches how to use access. It does not grant that access.</p>
+</section>
+
+<!-- 13 · Skill interface -->
+<section data-slide-id="skill-interface" data-origin="BP#7" class="slide" data-label="Skill interface" data-speaker-notes="A description aids discovery but is not a deterministic dispatch contract. Include a manual invocation path for important checks.">
+  <div class="slide-head"><span class="crumb">Repeatable · skills</span><span class="snum"></span></div>
+  <h2>Make the trigger and output specific</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Trigger</span><p>“Verify changes to invoice totals or CSV export.”</p></div>
+      <div class="tile"><span class="lab">Result</span><p>Findings with file references, check output and untested cases.</p></div>
+    </div>
+  </div>
+  <p class="note">Test one matching request and one unrelated request. Revise the description if discovery is unreliable.</p>
+  <p class="src">Applied example · <a href="https://code.claude.com/docs/en/skills">supporting documentation</a></p>
+</section>
+
+<!-- 14 · Skill structure -->
+<section data-slide-id="skill-structure" data-origin="BP#8" class="slide" data-label="Skill structure" data-speaker-notes="The skill is a folder, not just a wall of text. Preserve the specific gotcha in the relevant reference. A helper script can still be wrong; inspect and validate it.">
+  <div class="slide-head"><span class="crumb">Repeatable · skills</span><span class="snum"></span></div>
+  <h2>Keep the core procedure short</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>skill folder</span><span>.claude/skills/</span></div>
+      <div class="snip-body">
+        <span class="l">invoice-check/</span>
+        <span class="l">├── SKILL.md      <span class="tc"># trigger, steps, expected report</span></span>
+        <span class="l">├── scripts/      <span class="tc"># deterministic parsing and checks</span></span>
+        <span class="l">└── references/   <span class="tc"># rounding rules and exceptional cases</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Load detail when useful. Review executable helpers and their permissions.</p>
+  <p class="src">Applied example · <a href="https://code.claude.com/docs/en/skills">supporting documentation</a></p>
+</section>
+
+<!-- 15 · Skill exercise -->
+<section data-slide-id="skill-exercise" data-origin="OA#13" class="slide" data-label="Skill exercise" data-speaker-notes="Use the static example next if no agent runtime is available. Do not claim a file was triggered merely because its YAML parses.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>Write a verification skill you can test</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Exercise</span><span>10 MIN</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tk">1.</span> Define the trigger: invoice or CSV export changes.</span>
+        <span class="l"><span class="tk">2.</span> Write four checks: VAT, zero VAT, rounding, escaping.</span>
+        <span class="l"><span class="tk">3.</span> Name the command and required evidence.</span>
+        <span class="l"><span class="tk">4.</span> Test with one matching task and one unrelated task.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Output: a small skill file and evidence that it is used when appropriate.</p>
+</section>
+
+<!-- 16 · Skill file example -->
+<section data-slide-id="skill-file-example" data-origin="OA#14" class="slide" data-label="Skill file example" data-speaker-notes="The paths and frontmatter are Claude Code examples checked against its skills documentation. Description-based discovery is not guaranteed on every phrasing. Invoke the skill explicitly if needed and test its behavior. This slide does not create or run a skill.">
+  <div class="slide-head"><span class="crumb">Repeatable · skills</span><span class="snum"></span></div>
+  <h2>An invoice-check skill for Claude Code</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>SKILL.md</span><span>.claude/skills/invoice-check/</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tc">---</span></span>
+        <span class="l"><span class="tp">name</span>: <span class="ts">invoice-check</span></span>
+        <span class="l"><span class="tp">description</span>: <span class="ts">Verify changes to invoice totals or CSV export.</span></span>
+        <span class="l"><span class="tc">---</span></span>
+        <span class="l"></span>
+        <span class="l"><span class="tn">1.</span> Read the invoice rule and inspect the proposed diff.</span>
+        <span class="l"><span class="tn">2.</span> Run the invoice and export tests; keep the actual output.</span>
+        <span class="l"><span class="tn">3.</span> Check VAT, rounding and CSV escaping coverage.</span>
+        <span class="l"><span class="tn">4.</span> Report findings, exit status and untested cases.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Example path: <code>.claude/skills/invoice-check/SKILL.md</code>. Check discovery in a fresh session.</p>
+</section>
+
+<!-- 17 · Advice vs enforcement -->
+<section class="slide" data-slide-id="advice-vs-enforcement" data-label="Advice vs enforcement" data-speaker-notes="Four places to put a rule, and they give different guarantees. CLAUDE.md and skills are text the model reads: advice it usually follows, and occasionally does not. A hook is code the harness runs on an event, every time, for example running the invoice check after each edit. A permission rule is checked before a tool call runs. Use the weakest mechanism that is good enough: most rules belong in CLAUDE.md. Promote a rule to a hook or a permission only when breaking it must be impossible, not just unlikely.">
+  <div class="slide-head"><span class="crumb">Repeatable · hooks</span><span class="snum"></span></div>
+  <h2>A skill advises. A hook runs every time.</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Mechanism</th><th scope="col">When it acts</th><th scope="col" class="key">What it guarantees</th></tr></thead>
+      <tbody>
+        <tr><td>CLAUDE.md</td><td>Loaded into every session</td><td>Advice the model usually follows</td></tr>
+        <tr><td>Skill</td><td>Loaded when the task matches</td><td>Advice, for one kind of task</td></tr>
+        <tr><td>Hook</td><td>On a harness event, such as after an edit</td><td>The script runs every time</td></tr>
+        <tr><td>Permission rule</td><td>Before each tool call</td><td>The call is allowed, asked or denied</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Move a rule into a hook or a permission only when breaking it must be impossible, not just unlikely.</p>
+  <p class="src">Source: <a href="https://code.claude.com/docs/en/hooks">Claude Code · Hooks reference</a></p>
+</section>
+
+<!-- 18 · Hooks and extensions -->
+<section data-slide-id="hooks-and-extensions" data-origin="BP#28" class="slide" data-label="Hooks and extensions" data-speaker-notes="Replace unstable mods API code with a concrete outcome and current documentation. A prompt or hook alone is not a complete sandbox.">
+  <div class="slide-head"><span class="crumb">Repeatable · hooks</span><span class="snum"></span></div>
+  <h2>Automate a specific control, then test it</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Example: require the invoice check before an authorized release step.</li>
+      <li>Verify the hook’s actual event, inputs, failure behavior and scope.</li>
+      <li>Test allowed, denied and error cases in a disposable environment.</li>
+    </ul>
+  </div>
+  <p class="note">A hook is only as strong as its placement and implementation. <a href="https://code.claude.com/docs/en/hooks">Hooks reference</a></p>
+  <p class="src">Applied example · <a href="https://code.claude.com/docs/en/hooks">supporting documentation</a></p>
+</section>
+
+<!-- 19 · A plugin -->
+<section data-slide-id="a-plugin" data-origin="AE#30" class="slide" data-label="A plugin" data-speaker-notes="A skill in your repo helps you. A plugin is how you hand it to the team, or to other repos. It is a folder with a manifest that can bundle skills, subagents, hooks and MCP servers, published through a marketplace, which is just a git repo with a catalogue file. Teammates install it with one command and get updates when you bump the version. Hooks matter here: a skill is advice the model may follow, a hook is code the harness always runs, for example running the invoice check after every edit. Installing a plugin does not bypass permissions, but read what its hooks and MCP servers do before you install it.">
+  <div class="slide-head"><span class="crumb">Make it repeatable · plugins</span><span class="snum"></span></div>
+  <h2>A plugin: ship it to the whole team</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>invoice-tools/</span><span>a plugin</span></div>
+      <div class="snip-body">
+        <span class="l">invoice-tools/</span>
+        <span class="l">├── .claude-plugin/plugin.json   <span class="tc"># name, version, description</span></span>
+        <span class="l">├── skills/invoice-check/        <span class="tc"># the invoice-check skill</span></span>
+        <span class="l">├── agents/vat-reviewer.md       <span class="tc"># a reviewer subagent</span></span>
+        <span class="l">├── hooks/hooks.json             <span class="tc"># run the check after every edit</span></span>
+        <span class="l">└── .mcp.json                    <span class="tc"># connect to the billing API</span></span>
+        <span class="l"></span>
+        <span class="l hl"><span class="tk">&gt;</span> <span class="tf">/plugin install</span> invoice-tools@acme-tools</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Version it like code. Read what its hooks and MCP servers can do before you install it.</p>
+</section>
+
+<!-- 20 · Close -->
+<section data-slide-id="m06-close" class="slide" data-label="Close" data-speaker-notes="Each action can be done in a single session and checked the same day.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Start with one repeatable improvement</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Trim</b><span>Remove one stale or conflicting instruction and rerun its cases.</span></li>
+      <li><b>Save</b><span>Turn the check you repeat into a small skill; test its trigger.</span></li>
+      <li><b>Enforce</b><span>Move one must-never rule into a hook or a permission.</span></li>
+    </ol>
+  </div>
+  <p class="note"><a href="course-07-tools-and-mcp.html">Next: module 7 · Tools &amp; MCP</a></p>
+</section>
+
+<!-- 21 · Sources -->
+<section data-slide-id="m06-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Claude Code docs</h3>
+        <a href="https://code.claude.com/docs/en/memory">Claude Code · CLAUDE.md and auto memory<span class="u">code.claude.com/docs/en/memory</span></a>
+        <a href="https://code.claude.com/docs/en/skills">Claude Code · skills<span class="u">code.claude.com/docs/en/skills</span></a>
+        <a href="https://code.claude.com/docs/en/hooks">Claude Code · hooks reference<span class="u">code.claude.com/docs/en/hooks</span></a>
+        <a href="https://code.claude.com/docs/en/plugins-reference">Claude Code · plugins reference<span class="u">code.claude.com/docs/en/plugins-reference</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Anthropic</h3>
+        <a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">Equipping agents with Agent Skills<span class="u">anthropic.com/engineering/equipping-agents-for-the-real…</span></a>
+        <a href="https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/">How we use skills<span class="u">claude.dev/blog/lessons-from-building-claude-code-how-w…</span></a>
+        <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">The new rules of context engineering<span class="u">claude.dev/blog/the-new-rules-of-context-engineering-fo…</span></a>
+        <a href="https://github.com/anthropics/skills">Anthropic skills repository<span class="u">github.com/anthropics/skills</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sources checked October–November 2026. Examples are illustrative unless attributed. <a href="new/">Course overview</a>.</p>
+</section>
+
+<!-- 22 · Plugin publication recipe -->
+<section data-slide-id="plugin-publication-recipe" data-origin="AEr#9" class="slide" data-label="Plugin publication recipe" data-speaker-notes="Claude Code example, checked 3 October 2026. This is a recipe to read; no publication is performed. A marketplace needs its own listing and valid source paths. Confirm team permissions and review hooks or integrations before distributing. Installation steps belong with the chosen channel.">
+  <div class="slide-head"><span class="crumb">Appendix · plugin publication</span><span class="snum"></span></div>
+  <h2>Package, test, then share</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Publication recipe</span><span>CLAUDE CODE PLUGIN</span></div>
+      <div class="snip-body nonum">
+        <span class="l">my-plugin/</span>
+        <span class="l">├── .claude-plugin/plugin.json</span>
+        <span class="l">└── skills/invoice-check/SKILL.md</span>
+        <span class="l"></span>
+        <span class="l"><span class="tn">1.</span> Give the manifest a name and version.</span>
+        <span class="l"><span class="tn">2.</span> Test locally: <span class="ts">claude --plugin-dir ./my-plugin</span></span>
+        <span class="l"><span class="tn">3.</span> Review contents and pin the version to distribute.</span>
+        <span class="l"><span class="tn">4.</span> Publish through your team’s approved channel.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note"><a href="https://code.claude.com/docs/en/plugins">Plugin overview</a> · <a href="https://code.claude.com/docs/en/plugin-marketplaces">Marketplace setup</a></p>
+</section>
+
+<!-- 23 · Further skill systems -->
+<section data-slide-id="further-skill-systems" data-origin="AEr#8" class="slide" data-label="Further skill systems" data-speaker-notes="Retained as links, not a current command catalogue or endorsement of every instruction. Our main talk uses the invoice example so these external systems are not a prerequisite.">
+  <div class="slide-head"><span class="crumb">Appendix · further skill systems</span><span class="snum"></span></div>
+  <h2>Read the procedures before adopting the system</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><h3>Matt Pocock’s skills</h3><p><a href="https://github.com/mattpocock/skills">Source repository</a><br>Inspect how each skill defines its trigger, procedure and output.</p></div>
+      <div class="tile"><h3>Compound Engineering</h3><p><a href="https://github.com/EveryInc/compound-engineering-plugin">Source repository</a><br>Inspect how planning, implementation and captured lessons connect.</p></div>
+    </div>
+  </div>
+  <p class="note">Optional source examples. Commands and package contents change; adapt and test the parts you choose.</p>
+</section>
+
+<!-- 24 · Command reference -->
+<section data-slide-id="command-reference" data-origin="BPr#2" class="slide" data-label="Command reference" data-speaker-notes="Avoid keeping a copied command matrix that implies every command exists in every release. This reference points to the maintained documentation.">
+  <div class="slide-head"><span class="crumb">Appendix · commands</span><span class="snum"></span></div>
+  <h2>Find the command in the installed version</h2>
+  <div class="zone">
+    <table class="tbl lg">
+      <thead><tr><th scope="col">Need</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><td>Inspect session context and usage</td><td>Installed help for context and cost/usage commands.</td></tr>
+        <tr><td>Change model or effort</td><td>Supported settings for that client and model.</td></tr>
+        <tr><td>Manage skills, hooks and plugins</td><td>Current documentation and versioned configuration.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note"><a href="https://code.claude.com/docs/en/interactive-mode">Interactive-mode reference</a></p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

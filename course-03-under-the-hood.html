@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Under the hood · Module 3</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Under the hood: module 3 of the Agentic Development course (part I, 30 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m03-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 3, thirty minutes. Builds on modules 1 and 2. The mechanics that explain why context and cost behave the way they do in modules 4 and 5. No live run required.">
+  <div class="slide-head"><span class="crumb">Agentic development · part I · module 3</span><span class="snum"></span></div>
+  <h1>Under<br>the hood</h1>
+  <p class="sub">From next-token prediction to one request on the wire.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>30 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · Agenda -->
+<section data-slide-id="m03-agenda" class="slide" data-label="Agenda" data-speaker-notes="Twenty seconds. The payoff is the last section: one message, many calls, the whole history every time.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Follow one request through the machinery</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>The predictor</b><span>Tokens, attention and reasoning.</span></li>
+      <li><b>The machinery</b><span>Model, harness, client, and one tool call.</span></li>
+      <li><b>The request</b><span>Four model calls for one message, each resending the history.</span></li>
+    </ol>
+  </div>
+  <p class="note">Same invoice task, now seen from the API.</p>
+</section>
+
+<!-- 03 · Next-token prediction -->
+<section data-slide-id="next-token-prediction" data-origin="AE#4" class="slide" data-label="Next-token prediction" data-speaker-notes="Keep the next-token animation. Do not equate a trained language model with a one-word phone keyboard or imply that next-token generation rules out learned reasoning capabilities.">
+  <div class="slide-head"><span class="crumb">The predictor · what an LLM does</span><span class="snum"></span></div>
+  <h2>The model generates one token at a time</h2>
+  <div class="zone">
+    <div class="split">
+      <ul class="bul">
+        <li>Each step produces a distribution over possible next tokens; decoding chooses one.</li>
+        <li>The prediction depends on learned patterns and the context available to that step.</li>
+        <li>Tool calls are generated output too. A separate program handles their execution.</li>
+      </ul>
+      <div class="fig">
+        <!-- Remotion animation (remotion/src/NextToken.tsx), ivory render -->
+        <video src="assets/anim/next-token-ivory.mp4" width="1200" height="750" autoplay muted loop playsinline aria-label="The prompt 'The tests are' goes into the model, candidate next tokens get probabilities, and the winner is sampled into the blank"></video>
+      </div>
+    </div>
+  </div>
+  <p class="note">The animation is a simplified decoding example. It does not describe everything learned during training.</p>
+</section>
+
+<!-- 04 · Attention -->
+<section data-slide-id="attention" data-origin="AE#5" class="slide" data-label="Attention" data-speaker-notes="Use the invoice diagram to explain why relevant earlier facts can influence a later answer. Do not derive a fixed attention budget or quality threshold from softmax weights. Architecture and task both matter. Say while the figure is up: attention layers combine information from token positions with different weights. Supply the VAT rule and relevant code; availability in context still does not guarantee correct use.">
+  <div class="slide-head"><span class="crumb">The predictor · attention</span><span class="snum"></span></div>
+  <h2>Attention connects information in context</h2>
+  <div class="zone">
+    <div class="fig">
+      <span class="lab">Earlier tokens influence the next prediction</span>
+      <svg viewBox="0 0 1680 440" role="img" aria-label="Conceptual links from the position being predicted back to earlier invoice-related tokens; not measured attention weights">
+        <!-- drawn 1:1 for a full-width figure with caption under a two-line headline: 1680 × 440.
+             Tokens sit on the bottom edge in reading order, one per two columns. Links run from
+             the predicted position back to earlier tokens as nested orthogonal arcs, the farthest
+             highest, so none cross. Strong links slate, weak links hairline; the predicted
+             position is the one clay element. The two bullets of the source slide are in the notes. -->
+        <defs>
+          <marker id="attention-s05-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker>
+          <marker id="attention-s05-d" class="dim" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker>
+        </defs>
+        <!-- legend, top right -->
+        <path class="dg-line" d="M1180,12 H1220"/><text class="dg-t mut" x="1236" y="19">stronger link</text>
+        <path class="dg-line dim" d="M1440,12 H1480"/><text class="dg-t mut" x="1496" y="19">weaker link</text>
+        <!-- links: predicted box top → lane → token top -->
+        <path class="dg-line dim" d="M1610,360 V44 H130 V359" marker-end="url(#attention-s05-d)"/>
+        <path class="dg-line" d="M1570,360 V104 H414 V359" marker-end="url(#attention-s05-a)"/>
+        <path class="dg-line" d="M1530,360 V164 H698 V359" marker-end="url(#attention-s05-a)"/>
+        <path class="dg-line dim" d="M1490,360 V224 H982 V359" marker-end="url(#attention-s05-d)"/>
+        <path class="dg-line" d="M1450,360 V284 H1266 V359" marker-end="url(#attention-s05-a)"/>
+        <!-- tokens -->
+        <rect class="dg-box" x="1" y="360" width="258" height="79" rx="2"/>
+        <rect class="dg-box" x="284" y="360" width="260" height="79" rx="2"/>
+        <rect class="dg-box" x="568" y="360" width="260" height="79" rx="2"/>
+        <rect class="dg-box" x="852" y="360" width="260" height="79" rx="2"/>
+        <rect class="dg-box" x="1136" y="360" width="260" height="79" rx="2"/>
+        <rect class="dg-box key" x="1420" y="360" width="259" height="79" rx="2"/>
+        <text class="dg-t" x="130" y="409" text-anchor="middle">The</text>
+        <text class="dg-t" x="414" y="409" text-anchor="middle">invoice</text>
+        <text class="dg-t" x="698" y="409" text-anchor="middle">test</text>
+        <text class="dg-t" x="982" y="409" text-anchor="middle">expects</text>
+        <text class="dg-t" x="1266" y="409" text-anchor="middle">VAT</text>
+        <text class="dg-t key" x="1550" y="409" text-anchor="middle">so ___ ?</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">Conceptual diagram: multiple heads and layers contribute. Context is an input you curate, not a literal program.</p>
+</section>
+
+<!-- 05 · Reasoning and effort -->
+<section data-slide-id="reasoning-and-effort" data-origin="AE#6" class="slide" data-label="Reasoning and effort" data-speaker-notes="The point from the previous two slides: reasoning is the model generating intermediate steps as tokens, which then sit in context and can be attended to before the answer. Arithmetic alone cannot establish the intended tax rule; the order record supplies it. More effort does not guarantee a better answer. Names of effort controls and treatment of reasoning tokens depend on provider and model.">
+  <div class="slide-head"><span class="crumb">Model behavior</span><span class="snum"></span></div>
+  <h2>Reasoning: the model writes steps into its context before answering</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Same model, same question</span><span>effort: low vs high</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tc"># question: why does the invoice test expect 121, not 100?</span></span>
+        <span class="l"><span class="tp">answer first</span>  › Probably a rounding bug.                      <span class="tk">✕ guess</span></span>
+        <span class="l"></span>
+        <span class="l"><span class="tc"># with reasoning: intermediate steps become context the answer can use</span></span>
+        <span class="l"><span class="tp">step</span>          › order says net <span class="tn">100.00</span>, VAT rate <span class="tn">21%</span></span>
+        <span class="l"><span class="tp">step</span>          › <span class="tn">100.00</span> × <span class="tn">1.21</span> = <span class="tn">121.00</span>, so the test expects VAT applied</span>
+        <span class="l"><span class="tp">answer</span>        › Apply the VAT rate from the order; check rounding.   <span class="tk">✓ checkable</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Reasoning effort is a dial: more steps can help, and they cost time and tokens. Compare the supported settings on the same acceptance cases.</p>
+</section>
+
+<!-- 06 · Model, harness, client -->
+<section data-slide-id="model-harness-client" data-origin="AE#7" class="slide" data-label="Model, harness, client" data-speaker-notes="The model need not be rented or remote. This talk uses a common API-backed harness as its example. Tool execution can be local or remote, depending on the integration; compatibility across models and harnesses is not universal.">
+  <div class="slide-head"><span class="crumb">The machinery</span><span class="snum"></span></div>
+  <h2>Three parts, three different jobs</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>Model</h3><p>Proposes text or a structured tool call.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>Harness</h3><p>Builds context, applies permissions and coordinates tool execution.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>Client</h3><p>The terminal, editor or web interface where you inspect and steer the work.</p></div>
+    </div>
+  </div>
+  <p class="note">For the invoice task: the model requests a test run; the harness arranges it; the client displays the result.</p>
+</section>
+
+<!-- 07 · Anatomy of a tool call -->
+<section data-slide-id="anatomy-of-a-tool-call" data-origin="AE#8" class="slide" data-label="Anatomy of a tool call" data-speaker-notes="Read it top to bottom as three moments. One: the model's output is just structured text, a request to run pytest; nothing has happened yet. Two: the harness decides whether that is allowed, runs it, and sends the output back as a tool_result. Three: that output is now part of the context, and the model's next move follows from it: 121 is 100 times 1.21, so VAT is missing, so go and find where the total is computed. The model can still misread evidence, which is why we keep the command, exit status and output so a human can check the claim.">
+  <div class="slide-head"><span class="crumb">The machinery</span><span class="snum"></span></div>
+  <h2>Each tool result steers the next step</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>One tool round trip, as the API sees it</span><span>messages</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tc"># 1 · the model asks for an action; it runs nothing itself</span></span>
+        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_use"</span>, <span class="tp">"name"</span>: <span class="ts">"Bash"</span>,</span>
+        <span class="l"> <span class="tp">"input"</span>: {<span class="tp">"command"</span>: <span class="ts">"pytest tests/test_invoice.py -q"</span>}}</span>
+        <span class="l"><span class="tc"># 2 · the harness checks permissions, runs it, sends back the output</span></span>
+        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_result"</span>, <span class="tp">"is_error"</span>: <span class="tk">true</span>,</span>
+        <span class="l hl"> <span class="tp">"content"</span>: <span class="ts">"FAILED test_total: expected 121.00, got 100.00"</span>}</span>
+        <span class="l"><span class="tc"># 3 · that output is now context, and the next move follows from it</span></span>
+        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"text"</span>, <span class="tp">"text"</span>: <span class="ts">"121 = 100 × 1.21, so VAT is never added. Finding the total."</span>}</span>
+        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_use"</span>, <span class="tp">"name"</span>: <span class="ts">"Grep"</span>, <span class="tp">"input"</span>: {<span class="tp">"pattern"</span>: <span class="ts">"def total"</span>}}</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">The model only proposes. Permissions and the environment decide what actually runs.</p>
+</section>
+
+<!-- 08 · Call versus agent -->
+<section data-slide-id="call-versus-agent" data-origin="SP#10" class="slide" data-label="Call versus agent" data-speaker-notes="The original messages.create example made one request and selected the last text block. That does not implement multi-turn tool use, nor ensure a text-only return. This sketch states the missing loop without pretending to be an SDK implementation.">
+  <div class="slide-head"><span class="crumb">The machinery · the loop in code</span><span class="snum"></span></div>
+  <h2>One model call is not a tool-using helper loop</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>helper_loop.py</span><span>PSEUDOCODE</span></div>
+      <div class="snip-body">
+        <span class="l">context = task + configured_instructions</span>
+        <span class="l"></span>
+        <span class="l"><span class="tk">while</span> budget_remains:</span>
+        <span class="l">    response = <span class="tf">model</span>(context)</span>
+        <span class="l">    <span class="tk">if</span> response.requests_tools:</span>
+        <span class="l">        context += <span class="tf">permitted_tool_results</span>(response)  <span class="tc"># loop again</span></span>
+        <span class="l">    <span class="tk">else</span>:</span>
+        <span class="l">        <span class="tk">return</span> <span class="tf">structured_findings</span>(response)</span>
+        <span class="l"></span>
+        <span class="l"><span class="tk">return</span> <span class="tf">incomplete_report</span>()  <span class="tc"># budget ran out</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Handle errors, multiple content blocks and stop reasons in real code.</p>
+</section>
+
+<!-- 09 · A conversation -->
+<section data-slide-id="a-conversation" data-origin="AE#13" class="slide" data-label="A conversation" data-speaker-notes="This is what you see in the terminal for one short request. Count the model calls, not the lines. Call 1: the model asks for two things at once, read the file and run the test. The harness runs both and sends back the results. Call 2: with that evidence, it asks for an edit. Call 3: it asks to rerun the test. Call 4: it writes the final answer. One message from you, four round trips to the model. The next slide shows what travels over the wire on each of those calls.">
+  <div class="slide-head"><span class="crumb">Hands · one conversation</span><span class="snum"></span></div>
+  <h2>One request, four model calls</h2>
+  <div class="zone">
+    <div class="cc">
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/invoice-app</span></div>
+      <div class="cc-body">
+        <div class="u">fix the missing VAT</div>
+        <div class="t"><b>Read</b>(src/invoice.py)<span class="call">call 1</span></div>
+        <div class="t err"><b>Bash</b>(pytest tests/test_invoice.py -q)</div>
+        <div class="r"><span class="e">FAILED</span> test_total — expected 121.00, got 100.00</div>
+        <div class="t"><b>Update</b>(src/invoice.py)<span class="call">call 2</span></div>
+        <div class="d del">  return net</div>
+        <div class="d add">  return net * (1 + order.vat_rate)</div>
+        <div class="t"><b>Bash</b>(pytest tests/test_invoice.py -q)<span class="call">call 3</span></div>
+        <div class="r"><span class="ok">12 passed</span></div>
+        <div class="m">Fixed: total() now adds the order's VAT. All 12 tests pass.<span class="call">call 4</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Call 1 asks for two tools at once; the harness runs both before calling the model again.</p>
+</section>
+
+<!-- 10 · Client and server -->
+<section data-slide-id="client-and-server" data-origin="AE#14" class="slide" data-label="Client and server" data-speaker-notes="Same session as the previous slide, now as a sequence diagram. You type once. The harness then calls the model API four times, and every call carries the whole conversation so far: system prompt, tools, CLAUDE.md, your message, and every tool call and result. The model keeps nothing between calls. Watch the clay bars: the biggest jump is call 2, because the file the model read is now in context. Between calls the harness runs the tools on your machine. Some APIs can hold state server-side, and long sessions get compacted, but neither is model memory.">
+  <div class="slide-head"><span class="crumb">Hands · client &amp; server</span><span class="snum"></span></div>
+  <h2>Each call resends everything</h2>
+  <div class="zone">
+    <div class="fig">
+      <svg viewBox="0 0 1680 562" role="img" aria-label="Sequence: you type once; the harness calls the model API four times, each time sending the whole growing context, and runs the requested tools locally between calls">
+        <!-- drawn 1:1 for a full-width figure under a one-line headline: 1680 × 562.
+             Four calls, 104px apart. The clay block at the start of every send arrow is that
+             call's context to scale, 36px per 1k tokens (one series, one clay). -->
+        <defs>
+          <marker id="client-and-server-s14-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker>
+          <marker id="client-and-server-s14-d" class="dim" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker>
+        </defs>
+        <!-- lifelines -->
+        <path class="dg-line dim" d="M130,80 V562 M840,80 V562 M1550,80 V562"/>
+        <!-- participants -->
+        <rect class="dg-box" x="1" y="1" width="258" height="78" rx="2"/>
+        <rect class="dg-box" x="710" y="1" width="260" height="78" rx="2"/>
+        <rect class="dg-box" x="1421" y="1" width="258" height="78" rx="2"/>
+        <text class="dg-t" x="130" y="49" text-anchor="middle">YOU</text>
+        <text class="dg-t" x="840" y="38" text-anchor="middle">HARNESS</text>
+        <text class="dg-t mut" x="840" y="64" text-anchor="middle">claude code</text>
+        <text class="dg-t" x="1550" y="38" text-anchor="middle">MODEL API</text>
+        <text class="dg-t mut" x="1550" y="64" text-anchor="middle">opus 5.5</text>
+        <!-- your message -->
+        <text class="dg-t mut" x="485" y="110" text-anchor="middle">"fix the missing VAT"</text>
+        <path class="dg-line" d="M130,122 H839" marker-end="url(#client-and-server-s14-a)"/>
+        <!-- call 1: y 176, ~8k = 288px -->
+        <text class="dg-t acc" x="1195" y="162" text-anchor="middle">call 1</text>
+        <text class="dg-t mut" x="824" y="183" text-anchor="end">~8k tokens</text>
+        <path class="dg-line" d="M840,176 H1549" marker-end="url(#client-and-server-s14-a)"/>
+        <rect class="dg-fill-key" x="841" y="166" width="288" height="20"/>
+        <text class="dg-t mut" x="1195" y="206" text-anchor="middle">tool calls: Read, Bash</text>
+        <path class="dg-line dim" d="M1550,216 H841" marker-end="url(#client-and-server-s14-d)"/>
+        <path class="dg-line" d="M840,232 H900 V256 H841" marker-end="url(#client-and-server-s14-a)"/>
+        <text class="dg-t mut" x="824" y="251" text-anchor="end">runs Read + Bash</text>
+        <!-- call 2: y 280, ~11k = 396px -->
+        <text class="dg-t acc" x="1195" y="266" text-anchor="middle">call 2 · + file, test output</text>
+        <text class="dg-t mut" x="824" y="287" text-anchor="end">~11k tokens</text>
+        <path class="dg-line" d="M840,280 H1549" marker-end="url(#client-and-server-s14-a)"/>
+        <rect class="dg-fill-key" x="841" y="270" width="396" height="20"/>
+        <text class="dg-t mut" x="1395" y="310" text-anchor="middle">tool call: Update</text>
+        <path class="dg-line dim" d="M1550,320 H841" marker-end="url(#client-and-server-s14-d)"/>
+        <path class="dg-line" d="M840,336 H900 V360 H841" marker-end="url(#client-and-server-s14-a)"/>
+        <text class="dg-t mut" x="824" y="355" text-anchor="end">runs Update</text>
+        <!-- call 3: y 384, ~11.5k = 414px -->
+        <text class="dg-t acc" x="1195" y="370" text-anchor="middle">call 3 · + the edit</text>
+        <text class="dg-t mut" x="824" y="391" text-anchor="end">~11.5k tokens</text>
+        <path class="dg-line" d="M840,384 H1549" marker-end="url(#client-and-server-s14-a)"/>
+        <rect class="dg-fill-key" x="841" y="374" width="414" height="20"/>
+        <text class="dg-t mut" x="1395" y="414" text-anchor="middle">tool call: Bash</text>
+        <path class="dg-line dim" d="M1550,424 H841" marker-end="url(#client-and-server-s14-d)"/>
+        <path class="dg-line" d="M840,440 H900 V464 H841" marker-end="url(#client-and-server-s14-a)"/>
+        <text class="dg-t mut" x="824" y="459" text-anchor="end">runs Bash</text>
+        <!-- call 4: y 488, ~12k = 432px -->
+        <text class="dg-t acc" x="1195" y="474" text-anchor="middle">call 4 · + test result</text>
+        <text class="dg-t mut" x="824" y="495" text-anchor="end">~12k tokens</text>
+        <path class="dg-line" d="M840,488 H1549" marker-end="url(#client-and-server-s14-a)"/>
+        <rect class="dg-fill-key" x="841" y="478" width="432" height="20"/>
+        <text class="dg-t mut" x="1395" y="518" text-anchor="middle">final answer</text>
+        <path class="dg-line dim" d="M1550,528 H841" marker-end="url(#client-and-server-s14-d)"/>
+        <path class="dg-line dim" d="M840,544 H131" marker-end="url(#client-and-server-s14-d)"/>
+      </svg>
+    </div>
+  </div>
+  <p class="note">The model remembers nothing between calls. The harness resends the history every time.</p>
+</section>
+
+<!-- 11 · Context growth -->
+<section data-slide-id="context-growth" data-origin="AE#15" class="slide" data-label="Context growth" data-speaker-notes="Use the three bars for one example only. Summaries, context editing and stateful transport can change this shape. The cost calculation follows separately, so do not call these numbers measured or assume every token is charged at the uncached rate.">
+  <div class="slide-head"><span class="crumb">The bill · context growth</span><span class="snum"></span></div>
+  <h2>A short message can carry a long history</h2>
+  <div class="zone">
+    <div class="fig">
+      <span class="lab">Three requests, each carrying the history</span>
+      <svg viewBox="0 0 1680 440" role="img" aria-label="Three stacked bars, one per turn: each request includes retained history and a new message — turn 1 about 8,500 tokens, turn 2 about 13,000, turn 3 about 15,500">
+        <!-- drawn 1:1 for a full-width figure with caption under a two-line headline: 1680 × 440.
+             Scale: 75px per 1k input tokens; bars start at column 3 (x 284). -->
+        <!-- turn 1 -->
+        <text class="dg-t acc" x="0" y="24">turn 1</text>
+        <text class="dg-t mut" x="0" y="50">"why no VAT?"</text>
+        <rect class="dg-fill-0" x="284" y="6" width="598" height="44"/>
+        <rect class="dg-fill-key" x="884" y="6" width="37.5" height="44"/>
+        <text class="dg-t" x="940" y="37">~8,500 in</text>
+        <text class="dg-t mut" x="284" y="78">system · tools · CLAUDE.md</text>
+        <!-- turn 2 -->
+        <text class="dg-t acc" x="0" y="122">turn 2</text>
+        <text class="dg-t mut" x="0" y="148">"fix it"</text>
+        <rect class="dg-fill-0" x="284" y="104" width="598" height="44"/>
+        <rect class="dg-fill-1" x="884" y="104" width="335.5" height="44"/>
+        <rect class="dg-fill-key" x="1221.5" y="104" width="37.5" height="44"/>
+        <text class="dg-t" x="1278" y="135">~13,000 in</text>
+        <text class="dg-t mut" x="884" y="176">turn 1's exchange</text>
+        <!-- turn 3 -->
+        <text class="dg-t acc" x="0" y="220">turn 3</text>
+        <text class="dg-t mut" x="0" y="246">"run the tests"</text>
+        <rect class="dg-fill-0" x="284" y="202" width="598" height="44"/>
+        <rect class="dg-fill-1" x="884" y="202" width="335.5" height="44"/>
+        <rect class="dg-fill-2" x="1221.5" y="202" width="185.5" height="44"/>
+        <rect class="dg-fill-key" x="1409" y="202" width="37.5" height="44"/>
+        <text class="dg-t" x="1466" y="233">~15,500 in</text>
+        <text class="dg-t mut" x="1221.5" y="274">turn 2</text>
+        <!-- axis: 0 → 16k tokens = 1200px -->
+        <path class="dg-line axis" d="M284,306 H1484 M284.75,306 V316 M584,306 V316 M884,306 V316 M1184,306 V316 M1483.25,306 V316"/>
+        <text class="dg-t mut" x="284" y="346">0</text>
+        <text class="dg-t mut" x="584" y="346" text-anchor="middle">4K</text>
+        <text class="dg-t mut" x="884" y="346" text-anchor="middle">8K</text>
+        <text class="dg-t mut" x="1184" y="346" text-anchor="middle">12K</text>
+        <text class="dg-t mut" x="1484" y="346" text-anchor="end">16K</text>
+        <!-- legend -->
+        <rect class="dg-fill-0" x="0" y="404" width="20" height="20"/><text class="dg-t mut" x="32" y="421">system + tools + CLAUDE.md (every turn)</text>
+        <rect class="dg-fill-1" x="610" y="404" width="20" height="20"/><text class="dg-t mut" x="642" y="421">turn 1: reply + 2 files read</text>
+        <rect class="dg-fill-2" x="1071" y="404" width="20" height="20"/><text class="dg-t mut" x="1103" y="421">turn 2: the diff</text>
+        <rect class="dg-fill-key" x="1369" y="404" width="20" height="20"/><text class="dg-t mut" x="1401" y="421">you</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">Repeated history is billed as input every time, unless it comes from the cache.</p>
+</section>
+
+<!-- 12 · Close -->
+<section data-slide-id="m03-close" class="slide" data-label="Close" data-speaker-notes="Each row points forward to the module that turns the mechanism into a practice.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>What this means in practice</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>History is resent</b><span>Every call carries the conversation, so context is a cost (module 5).</span></li>
+      <li><b>Only supplied facts help</b><span>The model works from what is in this request (module 4).</span></li>
+      <li><b>The model only proposes</b><span>Permissions decide what runs (module 9).</span></li>
+    </ol>
+  </div>
+  <p class="note"><a href="course-04-context-engineering.html">Next: module 4 · Context engineering</a></p>
+</section>
+
+<!-- 13 · Sources -->
+<section data-slide-id="m03-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Mechanisms</h3>
+        <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need<span class="u">arxiv.org/abs/1706.03762</span></a>
+        <a href="https://poloclub.github.io/transformer-explainer/">Transformer Explainer<span class="u">poloclub.github.io/transformer-explainer</span></a>
+        <a href="https://bbycroft.net/llm">LLM Visualization<span class="u">bbycroft.net/llm</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Claude API</h3>
+        <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Claude API · tool use overview<span class="u">platform.claude.com/docs/en/agents-and-tools/tool-use/o…</span></a>
+        <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Extended and adaptive thinking<span class="u">platform.claude.com/docs/en/build-with-claude/thinking</span></a>
+        <a href="https://www.anthropic.com/research/reasoning-models-dont-say-think">Reasoning models don’t always say what they think<span class="u">anthropic.com/research/reasoning-models-dont-say-think</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sources checked October–November 2026. Examples are illustrative unless attributed. <a href="new/">Course overview</a>.</p>
+</section>
+
+<!-- 14 · Explore a transformer -->
+<section data-slide-id="explore-a-transformer" data-origin="AEr#2" class="slide" data-label="Explore a transformer" data-speaker-notes="Use outside the spoken path. The links are retained as learning resources, not audited or timed course recommendations.">
+  <div class="slide-head"><span class="crumb">Appendix · further exploration</span><span class="snum"></span></div>
+  <h2>Watch the mechanism, then inspect the code</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><h3>Interactive explanations</h3><p><a href="https://poloclub.github.io/transformer-explainer/">Transformer Explainer</a><br><a href="https://bbycroft.net/llm">LLM Visualization</a></p></div>
+      <div class="tile"><h3>Build a small model</h3><p><a href="https://karpathy.ai/zero-to-hero.html">Neural Networks: Zero to Hero</a><br>Follow a small model from training to generation.</p></div>
+    </div>
+  </div>
+  <p class="note">Optional learning links. A small teaching model does not represent every production architecture.</p>
+</section>
+
+<!-- 15 · Growth arithmetic -->
+<section data-slide-id="growth-arithmetic" data-origin="AEr#4" class="slide" data-label="Growth arithmetic" data-speaker-notes="Do not call it a measured session, and do not claim wall time or billed cost must follow the same curve. The expression counts the input to every call under the stated constant-growth assumptions.">
+  <div class="slide-head"><span class="crumb">Appendix · worked arithmetic</span><span class="snum"></span></div>
+  <h2>Growing history can produce quadratic input volume</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Input growth</span><span>TOY MODEL</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tc"># Assume n calls; initial input B; each call adds d tokens.</span></span>
+        <span class="l"><span class="tc"># No pruning, compaction or window cap in this toy model.</span></span>
+        <span class="l"></span>
+        <span class="l"><span class="tp">Input at call k</span> = B + (k − <span class="tn">1</span>)d</span>
+        <span class="l hl"><span class="tp">Total input</span>     = nB + d × n(n − <span class="tn">1</span>) / <span class="tn">2</span></span>
+        <span class="l"></span>
+        <span class="l">B = <span class="tn">5,000</span>; d = <span class="tn">2,000</span>; n = <span class="tn">10</span></span>
+        <span class="l">Last call = <span class="tn">23,000</span>; total input = <span class="tn">140,000</span> tokens.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">This is an input-volume model. Apply actual cache, output and tool rates to calculate the bill.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

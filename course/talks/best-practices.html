@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Claude Best Practices</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+<!--
+  PLAYLIST SOURCE for best-practices-ivory.html. Slides marked data-include come from the
+  course module decks (course-*.html); the others belong to this talk only.
+  Rebuild with `python3 course/build.py`. See course/README.md.
+-->
+
+<!--
+  Claude Best Practices — Ivory conversion of best-practices.html (30 slides).
+  Design-only port: wording, slide order, data-label, data-origin-slide and
+  data-speaker-notes are unchanged.
+  Ivory design system (DESIGN.md, ivory_design_system/).
+  Runs on the deck-stage component: ←/→, Space, Home/End,
+  number keys; R resets; N notes, P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<section data-origin-slide="1" class="slide title-slide" data-label="Title" data-speaker-notes="Advanced · daily Claude Code users Revised October 2026. Worked examples are illustrative; no live run is required.">
+  <div class="slide-head"><span class="crumb">Advanced · daily Claude Code users</span><span class="snum"></span></div>
+  <h1>Claude<br>Best Practices</h1>
+  <p class="sub">Practical lessons from Anthropic’s engineering posts, tested against your own work.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span>David&nbsp;Budáč</div>
+    <div><span class="lab">Revised</span>October 2026</div>
+  </div>
+</section>
+
+<section data-origin-slide="2" class="slide" data-label="Agenda" data-speaker-notes="Keep the practical outcome before the eight-topic catalogue. The sources are engineering reports, not guarantees for every repository.">
+  <div class="slide-head"><span class="crumb">In practice</span><span class="snum"></span></div>
+  <h2>Start with three changes</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Instructions</b><span>Remove conflicting or obsolete rules; preserve real constraints.</span></li>
+      <li><b>Verification</b><span>Make done depend on evidence tied to the task.</span></li>
+      <li><b>Measurement</b><span>Compare configurations by outcomes, cost and review effort.</span></li>
+    </ol>
+  </div>
+  <p class="note">Skills, caching and delegation support these three habits.</p>
+</section>
+
+<section data-include="simplifying-prompts"></section>
+
+<section data-include="instruction-file-before-and-after"></section>
+
+<section data-include="instruction-audit"></section>
+
+<section data-include="a-skill"></section>
+
+<section data-include="skill-interface"></section>
+
+<section data-include="skill-structure"></section>
+
+<section data-include="shared-prefix-example"></section>
+
+<section data-include="worked-cost-example"></section>
+
+<section data-include="cache-tradeoffs"></section>
+
+<section data-include="compaction"></section>
+
+<section data-include="effort-comparison"></section>
+
+<section data-include="build-and-verify"></section>
+
+<section data-include="routing-and-escalation"></section>
+
+<section data-include="cost-per-accepted-task"></section>
+
+<section data-include="real-verification"></section>
+
+<section data-include="progress-and-regression-checks"></section>
+
+<section data-include="grading-methods"></section>
+
+<section data-include="avoid-overfitting"></section>
+
+<section data-include="a-bounded-task-contract"></section>
+
+<section data-include="handoff"></section>
+
+<section data-include="human-decisions"></section>
+
+<section data-include="worker-and-reviewer"></section>
+
+<section data-include="cost-and-containment"></section>
+
+<section data-include="tool-interface"></section>
+
+<section data-include="useful-html-output"></section>
+
+<section data-include="hooks-and-extensions"></section>
+
+<section data-origin-slide="44" class="slide" data-label="Tomorrow" data-speaker-notes="The close now returns to the opening three actions, not eight slogans.">
+  <div class="slide-head"><span class="crumb">In practice</span><span class="snum"></span></div>
+  <h2>Start with one repeatable improvement</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Remove one conflicting instruction and run its regression cases.</li>
+      <li>Save the invoice verification procedure as a small skill.</li>
+      <li>Measure the next completed task, including failures and review.</li>
+    </ul>
+  </div>
+  <p class="note">Keep the change only when the evidence supports it.</p>
+  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">supporting documentation</a> · <a href="best-practices-reference.html">Optional reference material</a></p>
+</section>
+
+<section data-origin-slide="45" class="slide" data-label="Sources" data-speaker-notes="Leave the sources visible for questions. These links support the mechanisms and qualifications; the examples are teaching material, not benchmark measurements.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li><a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">Context engineering lessons</a></li>
+      <li><a href="https://claude.dev/blog/spending-your-effort/">Effort experiments</a></li>
+      <li><a href="https://claude.dev/blog/automating-eval-design-and-hillclimbing/">Evaluation and hillclimbing</a></li>
+      <li><a href="https://code.claude.com/docs/en/skills">Skills documentation</a></li>
+    </ul>
+  </div>
+  <p class="note">Primary documentation checked 3 October 2026. Examples are illustrative unless explicitly attributed.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Models, effort &amp; where to run · Module 11</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Models, effort & where to run: module 11 of the Agentic Development course (part III, 30 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m11-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 11, thirty minutes. Builds on module 10: cost per accepted task needs an acceptance bar. Collects the decisions about model, effort, access route and local versus hosted inference.">
+  <div class="slide-head"><span class="crumb">Agentic development · part III · module 11</span><span class="snum"></span></div>
+  <h1>Models, effort<br>&amp; where to run</h1>
+  <p class="sub">Choose model, effort and access route from measured results, not price per token.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>30 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · Agenda -->
+<section data-slide-id="m11-agenda" class="slide" data-label="Agenda" data-speaker-notes="Keep vendor tables out of the spoken path; the landscape snapshot has them.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Choose from evidence, not price per token</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Model and effort</b><span>Cost per accepted task, escalation, effort comparisons.</span></li>
+      <li><b>Access route</b><span>Plans, API and authentication.</span></li>
+      <li><b>Local or hosted</b><span>Memory, hardware and the decision.</span></li>
+    </ol>
+  </div>
+  <p class="note">Product and price snapshots live in the dated landscape snapshot.</p>
+</section>
+
+<!-- 03 · Cost per accepted task -->
+<section data-slide-id="cost-per-accepted-task" data-origin="AE#21" class="slide" data-label="Cost per accepted task" data-speaker-notes="Remove the old benchmark collage and the arithmetic implying that five times cheaper tokens become dearer merely by using three times as many. Separate success rate from spend per successful attempt so failed runs do not disappear from the comparison.">
+  <div class="slide-head"><span class="crumb">Model choice</span><span class="snum"></span></div>
+  <h2>Measure the task, including the failed attempts</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>Same acceptance bar</h3><p>Use representative invoice cases and the same permissions and tools.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>Whole run</h3><p>Record quality, elapsed time, all token categories, retries and review effort.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>Repeat and compare</h3><p>Repeat representative cases before changing the default configuration.</p></div>
+    </div>
+  </div>
+  <p class="note">A higher-priced model can finish in fewer attempts. Whether it costs less is a measurement, not a rule.</p>
+</section>
+
+<!-- 04 · Routing and escalation -->
+<section data-slide-id="routing-and-escalation" data-origin="AE#22" class="slide" data-label="Routing and escalation" data-speaker-notes="A larger model cannot recover a missing business rule by thinking harder. Use the invoice task to distinguish an omitted VAT rate from a difficult code path. Cache changes and extra review time belong in the comparison.">
+  <div class="slide-head"><span class="crumb">Model choice</span><span class="snum"></span></div>
+  <h2>Escalate when the evidence points to a need</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Start:</b> use a configuration that has met the acceptance bar on similar work.</li>
+      <li><b>Diagnose:</b> missing facts, a broken tool and hard reasoning call for different fixes.</li>
+      <li><b>Compare:</b> try supported effort or model changes against the same checks and budget.</li>
+    </ol>
+  </div>
+  <p class="note">There is no universal “effort first” ladder. Re-evaluate defaults when the task or model changes.</p>
+</section>
+
+<!-- 05 · Effort comparison -->
+<section data-slide-id="effort-comparison" data-origin="BP#13" class="slide" data-label="Effort comparison" data-speaker-notes="Remove the mixed model/effort benchmark table. More effort can change verification behavior, but the effect and optimum are task-specific.">
+  <div class="slide-head"><span class="crumb">Model choice · effort</span><span class="snum"></span></div>
+  <h2>Change one setting at a time</h2>
+  <div class="zone">
+    <table class="tbl lg">
+      <thead><tr><th scope="col">Hold constant</th><th scope="col" class="key">Compare</th></tr></thead>
+      <tbody>
+        <tr><td>Task, starting files and acceptance cases</td><td>Supported effort settings for the same model.</td></tr>
+        <tr><td>Tools, permissions and budget</td><td>Successes, failures, time, usage and review effort.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Record the exact settings; “high” is not necessarily equivalent across models or versions.</p>
+  <p class="src">Applied example · <a href="https://claude.dev/blog/spending-your-effort/">supporting documentation</a></p>
+</section>
+
+<!-- 06 · Build and verify -->
+<section data-slide-id="build-and-verify" data-origin="BP#14" class="slide" data-label="Build and verify" data-speaker-notes="This retains the useful practical suggestion without claiming it is the universal best default. The review phase needs actual checks, not only a request to think harder.">
+  <div class="slide-head"><span class="crumb">Model choice · effort</span><span class="snum"></span></div>
+  <h2>Treat “low build, high verify” as a hypothesis</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Proposed workflow</span><p>Build with a lower-effort setting, then run a distinct review and verification phase.</p></div>
+      <div class="tile key"><span class="lab">Acceptance test</span><p>Compare it with one configuration under the same overall budget and rubric.</p></div>
+    </div>
+  </div>
+  <p class="note"><a href="https://claude.dev/blog/spending-your-effort/">Source: Spending your effort</a> describes the author’s workflow and experiments.</p>
+</section>
+
+<!-- 07 · Choose the route -->
+<section data-slide-id="choose-the-route" data-origin="CC#3" class="slide" data-label="Choose the route" data-speaker-notes="Avoid declaring a winner by team size alone. A subscription and an API have different limits and billing; neither guarantees unlimited work.">
+  <div class="slide-head"><span class="crumb">Where to run · access</span><span class="snum"></span></div>
+  <h2>Start with how the work will run</h2>
+  <div class="zone">
+    <table class="tbl lg">
+      <thead><tr><th scope="col">Need</th><th scope="col">Check before choosing</th></tr></thead>
+      <tbody>
+        <tr><td>Daily interactive work</td><td>Native client, plan limits and actual monthly usage.</td></tr>
+        <tr><td>Custom service, batch or CI</td><td>Supported API authentication, rate limits and a budget.</td></tr>
+        <tr><td>Organizational controls</td><td>Identity, data handling, audit, residency and procurement requirements.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Compare current offers against these requirements. Detailed shopping questions are in reference material.</p>
+</section>
+
+<!-- 08 · Choose authentication -->
+<section data-slide-id="choose-authentication" data-origin="SP#19" class="slide" data-label="Choose authentication" data-speaker-notes="Documentation checked 3 October 2026. Native-client use remains subject to plan limits and agreements. Do not extract, collect or relay subscription credentials into a custom client. This slide summarizes the documented paths; it does not grant blanket approval for all unattended use.">
+  <div class="slide-head"><span class="crumb">Where to run · access</span><span class="snum"></span></div>
+  <h2>Choose the supported client and credential path</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Native Claude Code use</span><p>Sign in through the official flow under the applicable plan and usage rules.</p></div>
+      <div class="tile"><span class="lab">Your product or service</span><p>Use API-key authentication or a supported cloud-provider route.</p></div>
+    </div>
+  </div>
+  <p class="note">The boundary is not simply “human at keyboard” versus “automation”. <a href="https://code.claude.com/docs/en/legal-and-compliance">Current authentication guidance</a></p>
+</section>
+
+<!-- 09 · Local model memory -->
+<section data-slide-id="local-model-memory" data-origin="MW#14" class="slide" data-label="Local model memory" data-speaker-notes="For mixture-of-experts models, few parameters may be active per token while many expert weights still need storage. Example: 35 billion parameters at four bits is about 17.5 decimal GB before metadata and runtime overhead; it is not a three-billion-parameter memory footprint.">
+  <div class="slide-head"><span class="crumb">Where to run · local</span><span class="snum"></span></div>
+  <h2>Active parameters are not the RAM requirement</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Stored weights depend on total parameters, representation and quantization.</li>
+      <li>Inference also needs a KV cache, activations, runtime buffers and overhead.</li>
+      <li>Offloading can move weights to CPU memory or disk, trading memory for transfer time.</li>
+    </ul>
+  </div>
+  <p class="note">Approximate weight storage: parameters × bits per weight ÷ 8. This is a lower-bound estimate, not a fit guarantee.</p>
+</section>
+
+<!-- 10 · Hardware experiment -->
+<section data-slide-id="hardware-experiment" data-origin="MW#15" class="slide" data-label="Hardware experiment" data-speaker-notes="This replaces an unconditional laptop-viability demo. Any optional rehearsal must record exact hardware and environment. Local inference still uses electricity, hardware and operator time.">
+  <div class="slide-head"><span class="crumb">Where to run · local</span><span class="snum"></span></div>
+  <h2>Measure on the machine and task you intend to use</h2>
+  <div class="zone">
+    <table class="tbl">
+      <thead><tr><th scope="col">Record</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        <tr><td>Model, quantization and runtime</td><td>Defines the actual workload and implementation.</td></tr>
+        <tr><td>Context size and concurrency</td><td>Changes KV cache and memory demand.</td></tr>
+        <tr><td>Peak memory and elapsed time</td><td>Reveals fit and practical responsiveness.</td></tr>
+        <tr><td>Acceptance results</td><td>Shows whether it did the task correctly.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">No model download or hardware benchmark is required for this module.</p>
+</section>
+
+<!-- 11 · Static hardware exercise -->
+<section data-slide-id="static-hardware-exercise" data-origin="WS#39" class="slide" data-label="Static hardware exercise" data-speaker-notes="The weight-only figure already exceeds sixteen decimal GB. Offloading may permit execution with weights elsewhere, but this does not prove acceptable latency or quality. No laptop benchmark result is claimed.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>Estimate storage, then list what is missing</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Exercise</span><span>10 MIN · ILLUSTRATIVE</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tn">35B</span> total parameters; <span class="tn">3B</span> active per token; four-bit weights.</span>
+        <span class="l">Weight-only storage ≈ <span class="tn">35B</span> × <span class="tn">4</span> / <span class="tn">8</span> = <span class="tn">17.5 GB</span>.</span>
+        <span class="l">Would a machine with <span class="tn">16 GB</span> available memory fit it?</span>
+        <span class="l">What could offloading change? What must you measure?</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Output: a qualified feasibility note. Include KV cache, buffers, quantization overhead and speed.</p>
+</section>
+
+<!-- 12 · Local or hosted -->
+<section data-slide-id="local-or-hosted" data-origin="MW#16" class="slide" data-label="Local or hosted" data-speaker-notes="A deployment decision needs real measurements and organization-specific requirements. A small active parameter count or benchmark headline is insufficient.">
+  <div class="slide-head"><span class="crumb">Where to run · local</span><span class="snum"></span></div>
+  <h2>Choose from constraints and observed results</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Local may fit</span><p>You can meet the quality, latency and memory requirements in an approved local environment.</p></div>
+      <div class="tile"><span class="lab">Hosted may fit</span><p>Its capability and operations meet your requirements, and the data path and commercial terms are acceptable.</p></div>
+    </div>
+  </div>
+  <p class="note">Inspect the whole workflow: local inference does not stop tools or telemetry from using the network.</p>
+</section>
+
+<!-- 13 · Close -->
+<section data-slide-id="m11-close" class="slide" data-label="Close" data-speaker-notes="The last module, 12, shows how to build an agent of your own.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Change your default only with evidence</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Measure</b><span>Cost per accepted task on representative cases, failures included.</span></li>
+      <li><b>Compare</b><span>One setting at a time, with the same cases and budget.</span></li>
+      <li><b>Decide</b><span>Model, effort and route from constraints and results.</span></li>
+    </ol>
+  </div>
+  <p class="note"><a href="course-12-build-your-own-agent.html">Next: module 12 · Build your own agent</a></p>
+</section>
+
+<!-- 14 · Sources -->
+<section data-slide-id="m11-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Claude docs</h3>
+        <a href="https://platform.claude.com/docs/en/models/overview">Claude models overview<span class="u">platform.claude.com/docs/en/models/overview</span></a>
+        <a href="https://claude.com/pricing">Claude plans and pricing<span class="u">claude.com/pricing</span></a>
+        <a href="https://code.claude.com/docs/en/legal-and-compliance">Claude Code · legal and compliance<span class="u">code.claude.com/docs/en/legal-and-compliance</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Anthropic blog</h3>
+        <a href="https://claude.dev/blog/spending-your-effort/">Spending your effort<span class="u">claude.dev/blog/spending-your-effort</span></a>
+        <a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-5/">Getting the most out of Opus 5.5<span class="u">claude.dev/blog/getting-the-most-out-of-opus-5-5</span></a>
+        <a href="https://claude.dev/blog/what-a-task-costs-on-opus-5-5/">What a task costs on Opus 5.5<span class="u">claude.dev/blog/what-a-task-costs-on-opus-5-5</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sources checked October–November 2026. Examples are illustrative unless attributed. <a href="new/">Course overview</a>.</p>
+</section>
+
+<!-- 15 · Plan comparison worksheet -->
+<section data-slide-id="plan-comparison-worksheet" data-origin="CCr#2" class="slide" data-label="Plan comparison worksheet" data-speaker-notes="This replaces volatile price grids and research chatter. It is a worksheet, not a current price audit.">
+  <div class="slide-head"><span class="crumb">Appendix · plans</span><span class="snum"></span></div>
+  <h2>Compare current offers using your workload</h2>
+  <div class="zone">
+    <table class="tbl">
+      <thead><tr><th scope="col">Record</th><th scope="col">Question</th></tr></thead>
+      <tbody>
+        <tr><td>Price and usage limits</td><td>Which work is included, capped or separately billed?</td></tr>
+        <tr><td>Authentication and automation</td><td>Does the intended client and deployment use a supported path?</td></tr>
+        <tr><td>Governance</td><td>Which retention, identity and audit controls are configured?</td></tr>
+        <tr><td>Actual workload</td><td>What is the cost at your observed volume and success rate?</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Verify the current plan pages before purchase. <a href="https://claude.com/pricing">Claude plans</a></p>
+</section>
+
+<!-- 16 · Cloud route worksheet -->
+<section data-slide-id="cloud-route-worksheet" data-origin="CCr#3" class="slide" data-label="Cloud route worksheet" data-speaker-notes="This replaces unqualified Bedrock residency and governance claims. The organization must assess its actual endpoints, policies and agreements.">
+  <div class="slide-head"><span class="crumb">Appendix · cloud route</span><span class="snum"></span></div>
+  <h2>Verify the configured boundary</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Identify the provider, region and any cross-region inference routing.</li>
+      <li>Confirm the relevant retention, logging and identity settings.</li>
+      <li>Check model availability, quotas, pricing and your organization’s agreement.</li>
+    </ul>
+  </div>
+  <p class="note">A cloud brand alone does not establish residency or prevent data from leaving a region.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

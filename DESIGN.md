@@ -17,6 +17,19 @@ Videos for decks live in `assets/anim/`; use the `<name>-ivory.mp4` renders (ivo
 
 ## Status
 
+**Since November 2026 the course module decks (`course-*.html`) are the Ivory source.**
+Every `*-ivory.html` deck below except the two AI Toolbox decks is now generated from
+module slides by `course/build.py`. Edit the module deck, not the generated file. See
+`course/README.md`. Module decks follow the same Ivory rules: decks sit at the root,
+one component per zone, every slide screenshot-checked.
+
+| Course deck | Style |
+|---|---|
+| `course-01a` … `course-12-*.html` (13 modules) | **Ivory** (canonical; 228 slides including the landscape snapshot) |
+| `course-landscape-snapshot.html` | **Ivory** (reference; September 2026 snapshot) |
+
+The table below records the October conversion.
+
 | Deck | Style |
 |---|---|
 | `agentic-engineering-ivory.html` | **Ivory** (32 slides; previously completed model) |

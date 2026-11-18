@@ -1,0 +1,73 @@
+<!-- New slides for M7 · Tools & MCP. Migration input; the module deck is the editable source after migration. -->
+
+<section class="slide" data-slide-id="choose-tools" data-label="Choose tools" data-speaker-notes="From Anthropic's post on writing tools for agents: more tools are not better. An API wrapper that mirrors every endpoint makes the agent page through data and chain calls it always makes together. Anthropic's examples: prefer search_contacts over list_contacts, and a single schedule_event tool over separate list_users, list_events and create_event. The same applies to the invoice tools. Namespace related tools by service or resource, such as invoice_lookup and invoice_export, so the agent can tell them apart when there are many.">
+  <div class="slide-head"><span class="crumb">Tools · design</span><span class="snum"></span></div>
+  <h2>Build fewer, more useful tools</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile was"><span class="lab">One tool per endpoint</span><h3>list_orders, get_order, get_vat_rate</h3><p>The agent pages through orders and chains three calls to price one invoice.</p></div>
+      <div class="tile key"><span class="lab">One tool per job</span><h3>invoice_lookup(order_id)</h3><p>Returns net, VAT rate and gross for one order, in one call.</p></div>
+    </div>
+  </div>
+  <p class="note">Anthropic’s advice: prefer search over list, consolidate common chains, namespace related tools.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Anthropic · Writing effective tools for agents</a></p>
+</section>
+
+<section class="slide" data-slide-id="tool-responses" data-label="Tool responses" data-speaker-notes="What a tool returns becomes context, so design it like a prompt. Return readable names and fields rather than opaque IDs. Keep responses small by default with pagination, filtering and truncation; Anthropic notes that Claude Code restricts a tool response to 25,000 tokens by default. Offer a concise and a detailed format: in Anthropic's example the concise response used 72 tokens against 206 for the detailed one. And make errors actionable: say what went wrong and what input would work, rather than returning a stack trace.">
+  <div class="slide-head"><span class="crumb">Tools · design</span><span class="snum"></span></div>
+  <h2>Return what the next decision needs</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Meaning</b><span>Names and readable fields, not opaque IDs the agent must look up again.</span></li>
+      <li><b>Size</b><span>Paginate, filter and truncate by default. Claude Code caps a tool response at 25,000 tokens.</span></li>
+      <li><b>Detail</b><span>Offer concise and detailed formats: 72 versus 206 tokens in Anthropic’s example.</span></li>
+      <li><b>Errors</b><span>Say what went wrong and which input would work instead.</span></li>
+    </ol>
+  </div>
+  <p class="note">Tool descriptions are prompts too: name parameters clearly and say when to use the tool.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Anthropic · Writing effective tools for agents</a></p>
+</section>
+
+<section class="slide" data-slide-id="dedicated-tools" data-label="Dedicated tools" data-speaker-notes="A bash tool gives the agent broad reach, but the harness sees only an opaque command string, the same shape for every action. A dedicated tool gives the harness typed arguments it can intercept: gate it behind approval, render it in the interface, log it, or mark it safe to run in parallel. A send_invoice tool is easy to gate; a curl command inside bash is not. Rule of thumb from Anthropic's API guidance on agent design: start with bash for breadth, and promote an action to its own tool when you need to gate, render, audit or parallelize it.">
+  <div class="slide-head"><span class="crumb">Tools · design</span><span class="snum"></span></div>
+  <h2>Give risky actions their own tool</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Bash</span><h3>Broad reach</h3><p>The harness sees one opaque command string for every action.</p></div>
+      <div class="tile key"><span class="lab">Dedicated tool</span><h3>send_invoice(id)</h3><p>Typed arguments the harness can gate, show, log or run in parallel.</p></div>
+    </div>
+  </div>
+  <p class="note">Start with bash for breadth; promote send, delete and publish actions to tools you can gate.</p>
+</section>
+
+<section class="slide" data-slide-id="load-tools-on-demand" data-label="Load tools on demand" data-speaker-notes="Loading every tool definition up front, and passing every intermediate result back through the model, both consume context. Anthropic reports three ways around it, each measured on its own examples. Tool search marks tools with defer_loading so only the relevant definitions are loaded: about 77 thousand tokens of definitions fell to about 8.7 thousand. Code execution with MCP presents servers as code APIs, so the agent filters data in code: one example fell from 150,000 to 2,000 tokens. Programmatic tool calling lets Claude call tools from code so intermediate results stay out of its context: 37 percent fewer tokens on complex research tasks. These are reported figures for those examples, not guarantees for your tools.">
+  <div class="slide-head"><span class="crumb">Tools · scale</span><span class="snum"></span></div>
+  <h2>Load tool definitions when they are needed</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Technique</th><th scope="col">What changes</th><th scope="col" class="key">Anthropic’s reported example</th></tr></thead>
+      <tbody>
+        <tr><td>Tool search</td><td>Definitions marked <code>defer_loading</code> load only when found</td><td>~77K → ~8.7K tokens of definitions</td></tr>
+        <tr><td>Code execution with MCP</td><td>Servers appear as code; data is filtered before it reaches the model</td><td>150,000 → 2,000 tokens (−98.7%)</td></tr>
+        <tr><td>Programmatic tool calling</td><td>Claude calls tools from code; intermediate results stay out of context</td><td>−37% tokens on complex research</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Measured on Anthropic’s own examples. Measure your own tools before relying on a number.</p>
+  <p class="src">Sources: <a href="https://www.anthropic.com/engineering/advanced-tool-use">Advanced tool use</a> · <a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Code execution with MCP</a></p>
+</section>
+
+<section class="slide" data-slide-id="evaluate-tools" data-label="Evaluate tools" data-speaker-notes="Anthropic's method for improving tools is evaluation-driven. Write realistic tasks that need several tool calls, potentially dozens, and pair each with a verifiable outcome. Run them programmatically with a simple agent loop and record runtime, tool calls, token consumption and tool errors. Read the transcripts to see where the agent misused or skipped a tool, and revise names, descriptions and responses. They also had Claude Code analyse the transcripts and refactor the tools, then checked against held-out tasks so the tools were not tuned to the test set.">
+  <div class="slide-head"><span class="crumb">Tools · evaluation</span><span class="snum"></span></div>
+  <h2>Test tools on realistic tasks</h2>
+  <div class="zone">
+    <ol class="bul">
+      <li>Write realistic tasks that need several calls, each with a verifiable outcome.</li>
+      <li>Run them through a simple agent loop; record calls, errors, tokens and time.</li>
+      <li>Read the transcripts: where did the agent misuse or skip a tool?</li>
+      <li>Revise names, descriptions and responses, then recheck on held-out tasks.</li>
+    </ol>
+  </div>
+  <p class="note">Anthropic also had Claude read the transcripts and propose the tool changes.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Anthropic · Writing effective tools for agents</a></p>
+</section>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Subagents &amp; Prompt Caching</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+<!--
+  PLAYLIST SOURCE for subagents-prompt-caching-ivory.html. Slides marked data-include come from the
+  course module decks (course-*.html); the others belong to this talk only.
+  Rebuild with `python3 course/build.py`. See course/README.md.
+-->
+
+<!--
+  Subagents & Prompt Caching — Ivory conversion of subagents-prompt-caching.html (21 slides).
+  Design-only port: wording, slide order, data-label, data-origin-slide and
+  data-speaker-notes are unchanged. Revised clarity teaching path; see
+  reviews/2026-10-03-clarity/.
+  Ivory design system (DESIGN.md, ivory_design_system/).
+  Runs on the deck-stage component: ←/→, Space, Home/End,
+  number keys; R resets; N notes, P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<section data-origin-slide="1" class="slide title-slide" data-label="Title" data-speaker-notes="Deep dive · developers and IT admins Revised October 2026. Worked examples are illustrative; no live run is required.">
+  <div class="slide-head"><span class="crumb">Deep dive · developers and IT admins</span><span class="snum"></span></div>
+  <h1>Subagents &amp;<br>Prompt Caching</h1>
+  <p class="sub">Separate working contexts. Reuse matching input.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span>David&nbsp;Budáč</div>
+    <div><span class="lab">Revised</span>October 2026</div>
+  </div>
+</section>
+
+<section data-origin-slide="2" class="slide" data-label="Agenda" data-speaker-notes="No product tour. First locate the work, then follow what crosses the boundary, then calculate which reuse actually saves money.">
+  <div class="slide-head"><span class="crumb">In practice</span><span class="snum"></span></div>
+  <h2>Two mechanisms, two different outcomes</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Delegation</span><p>Separate an investigation and return useful evidence.</p></div>
+      <div class="tile"><span class="lab">Caching</span><p>Reuse computed work on eligible matching input.</p></div>
+    </div>
+  </div>
+  <p class="note">We will follow two helpers investigating an invoice export.</p>
+</section>
+
+<section data-include="local-and-cloud-map"></section>
+
+<section data-include="subagents"></section>
+
+<section data-include="delegation-lifecycle"></section>
+
+<section data-include="fresh-or-forked"></section>
+
+<section data-include="return-contract"></section>
+
+<section data-include="parallel-work"></section>
+
+<section data-include="delegation-economics"></section>
+
+<section data-include="call-versus-agent"></section>
+
+<section data-include="illustrative-helper-return"></section>
+
+<section data-include="kv-caching"></section>
+
+<section data-include="shared-prefix-example"></section>
+
+<section data-include="token-volume-and-cost"></section>
+
+<section data-include="cache-break-even"></section>
+
+<section data-include="cache-lifetime"></section>
+
+<section data-include="verify-cache-usage"></section>
+
+<section data-include="warm-up-before-fan-out"></section>
+
+<section data-include="choose-authentication"></section>
+
+<section data-origin-slide="38" class="slide" data-label="Takeaways" data-speaker-notes="Closing correction: caching does not reduce the lead context size or improve information relevance by itself.">
+  <div class="slide-head"><span class="crumb">In practice</span><span class="snum"></span></div>
+  <h2>Separate investigation. Verify reuse.</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Give helpers explicit inputs and require evidence in the return.</li>
+      <li>Separate working contexts do not enforce filesystem or network isolation.</li>
+      <li>Warm eligible shared prefixes and inspect actual cache reads and writes.</li>
+    </ul>
+  </div>
+  <p class="note">Delegation changes where work accumulates. Caching changes the processing cost of repeated input.</p>
+  <p class="src"><a href="subagents-prompt-caching-reference.html">Optional reference material</a></p>
+</section>
+
+<section data-origin-slide="39" class="slide" data-label="Sources" data-speaker-notes="Leave the sources visible for questions. These links support the mechanisms and qualifications; the examples are teaching material, not benchmark measurements.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li><a href="https://code.claude.com/docs/en/sub-agents">Subagents and forks</a></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching and usage</a></li>
+      <li><a href="https://code.claude.com/docs/en/legal-and-compliance">Authentication and usage terms</a></li>
+    </ul>
+  </div>
+  <p class="note">Primary documentation checked 3 October 2026. Examples are illustrative unless explicitly attributed.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

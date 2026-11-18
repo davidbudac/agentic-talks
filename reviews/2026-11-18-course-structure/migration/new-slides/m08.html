@@ -1,0 +1,61 @@
+<!-- New slides for M8 · Delegation & orchestration. Migration input; the module deck is the editable source after migration. -->
+
+<section class="slide" data-slide-id="workflows-vs-agents" data-label="Workflows vs agents" data-speaker-notes="Anthropic's Building effective agents post draws one line that the rest of this section uses. Workflows are systems where LLMs and tools are orchestrated through predefined code paths: you own the control flow. Agents are systems where the LLM dynamically directs its own process and tool use. Agents fit open-ended problems where you cannot predict the steps, at the price of higher cost and the potential for compounding errors. The post is from December 2024 and notes the tooling has changed since, but this distinction and the patterns on the next slide still hold.">
+  <div class="slide-head"><span class="crumb">Patterns</span><span class="snum"></span></div>
+  <h2>Workflows follow your code. Agents choose their steps.</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Workflow</span><h3>Predefined code paths</h3><p>You own the control flow. Predictable and easy to test.</p></div>
+      <div class="tile"><span class="lab">Agent</span><h3>Model-directed</h3><p>The model picks its own steps. Flexible, costlier, and errors can compound.</p></div>
+    </div>
+  </div>
+  <p class="note">Anthropic: find the simplest solution possible, and add complexity only when it falls short.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Building effective agents</a></p>
+</section>
+
+<section class="slide" data-slide-id="five-patterns" data-label="Five patterns" data-speaker-notes="The five workflow patterns from Building effective agents, each mapped to the invoice task. Prompt chaining: each call works on the previous output, with programmatic checks between steps. Routing: classify the input and send it to a specialised follow-up. Parallelization comes in two forms: sectioning splits independent subtasks, voting runs the same task several times. Orchestrator-workers: a lead breaks down work it could not predict and delegates it. Evaluator-optimizer: one call generates, another evaluates and feeds back, in a loop. Real setups usually combine two or three of these.">
+  <div class="slide-head"><span class="crumb">Patterns</span><span class="snum"></span></div>
+  <h2>Five workflow patterns on the invoice task</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Pattern</th><th scope="col">Shape</th><th scope="col">Invoice example</th></tr></thead>
+      <tbody>
+        <tr><td>Prompt chaining</td><td>Each step uses the last output; checks in between</td><td>Spec → implement → generate cases</td></tr>
+        <tr><td>Routing</td><td>Classify, then send to a specialised path</td><td>VAT question, CSV bug or schema change</td></tr>
+        <tr><td>Parallelization</td><td>Sections run at once, or votes compared</td><td>Inspect rule, calculation and export together</td></tr>
+        <tr><td>Orchestrator–workers</td><td>A lead splits work it could not predict</td><td>Lead assigns each file that computes totals</td></tr>
+        <tr><td>Evaluator–optimizer</td><td>Generate, critique, revise</td><td>Patch, then review against the four cases</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Patterns compose: most real setups combine two or three of them.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Building effective agents</a></p>
+</section>
+
+<section class="slide" data-slide-id="multi-agent-cost" data-label="Multi-agent cost" data-speaker-notes="Figures from Anthropic's multi-agent research system post. Agents typically use about four times the tokens of a chat interaction, and multi-agent systems about fifteen times. In their research evaluation, token usage alone explained 80 percent of the performance variance, and token usage, number of tool calls and model choice together explained 95 percent. A lead agent with subagents outperformed a single agent by 90.2 percent on their internal research eval. The post is explicit about fit: multi-agent excels at breadth-first work with heavy parallelization and more information than one context holds. Most coding tasks are a poorer fit, because their steps depend on each other.">
+  <div class="slide-head"><span class="crumb">Patterns · multi-agent</span><span class="snum"></span></div>
+  <h2>Multi-agent pays on broad, parallel work</h2>
+  <div class="zone">
+    <div class="split even">
+      <div class="hero">
+        <div class="big">~15×</div>
+        <div class="bars">
+          <div class="bar" style="--v:.0567"><span class="lab">Chat</span><div class="track"><i></i><b>1×</b></div></div>
+          <div class="bar" style="--v:.2267"><span class="lab">Single agent</span><div class="track"><i></i><b>~4×</b></div></div>
+          <div class="bar key" style="--v:.85"><span class="lab">Multi-agent system</span><div class="track"><i></i><b>~15×</b></div></div>
+          <div class="axis"><span style="--v:0">0×</span><span style="--v:.2833">5×</span><span style="--v:.5667">10×</span><span style="--v:.85">15×</span></div>
+        </div>
+      </div>
+      <table class="tbl num">
+        <thead><tr><th scope="col">Anthropic research system</th><th scope="col">Reported</th></tr></thead>
+        <tbody>
+          <tr><td>Gain over a single agent on their research eval</td><td>90.2%</td></tr>
+          <tr><td>Performance variance explained by token usage</td><td>80%</td></tr>
+          <tr><td>…by tokens, tool calls and model together</td><td>95%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="note">Tokens per task relative to chat. Most coding has fewer parallel parts and fits less well.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic · How we built our multi-agent research system</a></p>
+</section>

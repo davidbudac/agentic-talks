@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Context engineering · Module 4</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Context engineering: module 4 of the Agentic Development course (part II, 30 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m04-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 4, thirty minutes. Builds on module 3: the model sees only what is in the request. Backbone: Anthropic&#x27;s Effective context engineering for AI agents and Effective harnesses for long-running agents.">
+  <div class="slide-head"><span class="crumb">Agentic development · part II · module 4</span><span class="snum"></span></div>
+  <h1>Context<br>engineering</h1>
+  <p class="sub">Keep the facts the next decision needs, and nothing that buries them.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>30 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · Agenda -->
+<section data-slide-id="m04-agenda" class="slide" data-label="Agenda" data-speaker-notes="Context engineering is Anthropic&#x27;s term for curating everything that enters the window, not just the prompt.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Curate what the model sees</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>What goes in</b><span>Instructions at the right altitude, useful context, the request.</span></li>
+      <li><b>How it gets there</b><span>Just-in-time retrieval and selective reading.</span></li>
+      <li><b>Long tasks</b><span>Reset, compaction, handoff and progress files.</span></li>
+    </ol>
+  </div>
+  <p class="note">Same invoice task. No universal fill percentage: watch behavior.</p>
+</section>
+
+<!-- 03 · Instruction altitude -->
+<section class="slide" data-slide-id="instruction-altitude" data-label="Instruction altitude" data-speaker-notes="This is the framing from Anthropic's context engineering post: the goal is the smallest set of high-signal tokens that gets the outcome you want. For instructions, that means writing at the right altitude. Too rigid: a hard-coded rule for every case, which breaks on the first case nobody listed. Too vague: advice that assumes the model already shares your context. The middle tile is specific about the facts the model cannot infer, and leaves the method to the model. The post calls this the Goldilocks zone between the two failure modes.">
+  <div class="slide-head"><span class="crumb">Context · instructions</span><span class="snum"></span></div>
+  <h2>Write instructions at the right altitude</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile was"><span class="lab">Too rigid</span><h3>A rule per case</h3><p>“If the order is from DE use 19%, if from CZ use 21%, if…”</p></div>
+      <div class="tile key"><span class="lab">Right altitude</span><h3>Facts and boundaries</h3><p>“VAT rates come from the order record. Ask before changing the schema.”</p></div>
+      <div class="tile was"><span class="lab">Too vague</span><h3>Shared context assumed</h3><p>“Be careful with invoices.”</p></div>
+    </div>
+  </div>
+  <p class="note">Anthropic’s target: the smallest set of high-signal tokens that gets the outcome you want.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering for AI agents</a></p>
+</section>
+
+<!-- 04 · Useful context -->
+<section data-slide-id="useful-context" data-origin="AE#19" class="slide" data-label="Useful context" data-speaker-notes="Long-context performance varies by task, model, positions and distractors. Attention weights summing to one do not establish a single fixed reasoning budget. A handoff or compacted summary can omit important details: check that the acceptance contract and evidence survive.">
+  <div class="slide-head"><span class="crumb">Context · quality</span><span class="snum"></span></div>
+  <h2>Keep the facts that the next decision needs</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile key"><span class="lab">Keep</span><p>The invoice rule, failing case, relevant code, decisions and latest test result.</p></div>
+      <div class="tile"><span class="lab">Summarize or remove</span><p>Duplicate file dumps, stale logs and abandoned approaches, once their useful findings are captured.</p></div>
+    </div>
+  </div>
+  <p class="note">Watch for missed requirements and repeated work. There is no universal “dumb zone” or safe fill percentage.</p>
+</section>
+
+<!-- 05 · Request anatomy -->
+<section data-slide-id="request-anatomy" data-origin="CC#8" class="slide" data-label="Request anatomy" data-speaker-notes="The former twenty-thousand-token breakdown was an illustration presented as an actual harness turn. This version teaches which categories to inspect without asserting measured sizes.">
+  <div class="slide-head"><span class="crumb">Context · the request</span><span class="snum"></span></div>
+  <h2>Inspect what actually enters a request</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Standing instructions and applicable project rules.</li>
+      <li>Tool definitions and relevant skill content.</li>
+      <li>Retained conversation, selected files and tool results.</li>
+      <li>The current user message.</li>
+    </ul>
+  </div>
+  <p class="note">Use a request inspector or provider token counters for real sizes. Avoid summing overlapping categories.</p>
+</section>
+
+<!-- 06 · Just-in-time context -->
+<section class="slide" data-slide-id="just-in-time-context" data-label="Just-in-time context" data-speaker-notes="Two ways to get facts into context. Pre-loading puts the material in before the model starts: fast and reliable for small, stable facts, but it crowds out what matters when it grows. Just-in-time keeps lightweight identifiers, such as file paths, stored queries and links, and loads the content with tools when the task needs it. The post points out that Claude Code is a hybrid: CLAUDE.md is dropped in up front, while glob and grep let it find files just in time. For the invoice task: the VAT rule belongs up front; the export module is found and read when the task reaches it.">
+  <div class="slide-head"><span class="crumb">Context · retrieval</span><span class="snum"></span></div>
+  <h2>Load most context just in time</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col"></th><th scope="col">Pre-load</th><th scope="col" class="key">Just in time</th></tr></thead>
+      <tbody>
+        <tr><td>What enters context</td><td>Whole files, logs and schemas up front</td><td>Paths, queries and links; content read when needed</td></tr>
+        <tr><td>Good for</td><td>Small, stable facts every task needs</td><td>Large repositories and data that changes</td></tr>
+        <tr><td>Risk</td><td>Crowds out the facts that matter</td><td>Slower; depends on good tools and names</td></tr>
+        <tr><td>Invoice example</td><td>The VAT rule in CLAUDE.md</td><td>Grep for the export path, then read it</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Claude Code does both: CLAUDE.md up front, then glob and grep to find the rest.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering for AI agents</a></p>
+</section>
+
+<!-- 07 · Read selectively -->
+<section data-slide-id="read-selectively" data-origin="CC#13" class="slide" data-label="Read selectively" data-speaker-notes="Avoid optimizing raw read counts at the expense of understanding. The appropriate scope depends on the code and the bug.">
+  <div class="slide-head"><span class="crumb">Context · retrieval</span><span class="snum"></span></div>
+  <h2>Find the relevant span, then enough surrounding context</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Search for the invoice entry point and failing test.</li>
+      <li>Read the function, its callers and relevant rules before editing.</li>
+      <li>Delegate broad investigation only when the returned evidence justifies the overhead.</li>
+    </ul>
+  </div>
+  <p class="note">A repeated read can be useful after a file changes. Diagnose before calling it waste.</p>
+</section>
+
+<!-- 08 · Continue or reset -->
+<section data-slide-id="continue-or-reset" data-origin="CC#11" class="slide" data-label="Continue or reset" data-speaker-notes="Claude Code provides clear and compact commands; consult installed help for current behavior. Do not reset a live task without preserving needed state.">
+  <div class="slide-head"><span class="crumb">Context · continue or reset</span><span class="snum"></span></div>
+  <h2>Choose from the state of the task</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Unrelated next task</span><p>Start fresh with its own scope and needed project context.</p></div>
+      <div class="tile"><span class="lab">Same task, long history</span><p>Summarize the goal, evidence, decisions, failed attempts and next check.</p></div>
+    </div>
+  </div>
+  <p class="note">Check what survives compaction. Neither a fresh session nor a summary has zero context cost.</p>
+</section>
+
+<!-- 09 · Compaction -->
+<section data-slide-id="compaction" data-origin="BP#12" class="slide" data-label="Compaction" data-speaker-notes="Do not promise cache-safe compaction for every client or setting. Summarization changes what future calls can use even when earlier processing was cached.">
+  <div class="slide-head"><span class="crumb">Context · compaction</span><span class="snum"></span></div>
+  <h2>Preserve the state that explains the next step</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Handoff or compaction checklist</span><span></span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tk">[ ]</span> Goal and acceptance cases</span>
+        <span class="l"><span class="tk">[ ]</span> Current files and actual check results</span>
+        <span class="l"><span class="tk">[ ]</span> Decisions, failed approaches and unresolved questions</span>
+        <span class="l"><span class="tk">[ ]</span> Permission boundary and next action</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">A matching prefix can help reuse where supported. Verify the summary’s completeness separately.</p>
+  <p class="src">Applied example · <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">supporting documentation</a></p>
+</section>
+
+<!-- 10 · Handoff -->
+<section data-slide-id="handoff" data-origin="BP#22" class="slide" data-label="Handoff" data-speaker-notes="The prior slide mixed a session handoff with one-subagent-per-service instructions. They solve different problems. A task checklist can be stale; reconcile it with the files.">
+  <div class="slide-head"><span class="crumb">Context · long tasks</span><span class="snum"></span></div>
+  <h2>Separate durable task state from delegation</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>handoff.md</span><span>MARKDOWN</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tp">## Task state</span></span>
+        <span class="l">Goal; completed work; evidence; unresolved work; next check.</span>
+        <span class="l"></span>
+        <span class="l"><span class="tp">## Helper task</span></span>
+        <span class="l">One scoped question; relevant inputs; permitted actions;</span>
+        <span class="l">required findings with evidence and uncertainty.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">A new worker reads the handoff, verifies the current state, then continues.</p>
+  <p class="src">Applied example · <a href="https://code.claude.com/docs/en/sub-agents">supporting documentation</a></p>
+</section>
+
+<!-- 11 · Progress notes -->
+<section class="slide" data-slide-id="progress-notes" data-label="Progress notes" data-speaker-notes="For work that spans several sessions, the context window is not the place to keep state. Anthropic's long-running harness post describes an initializer session that sets up these files, and later sessions that each make incremental progress and leave the notes in a clean state. The failure modes it lists are worth reading out: the agent declares victory on the whole project too early; it leaves the environment buggy or with undocumented progress; it marks features done without testing them end to end; it spends time figuring out how to run the app. Each file here answers one of those. The feature list starts every item at passes: false, so done has to be earned.">
+  <div class="slide-head"><span class="crumb">Context · long tasks</span><span class="snum"></span></div>
+  <h2>Keep long-task state in files, not context</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>what each session reads first</span><span>FILES</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tf">init.sh</span>               <span class="tc"># start the app and run the checks</span></span>
+        <span class="l"><span class="tf">claude-progress.txt</span>   <span class="tc"># what was done, what failed, what is next</span></span>
+        <span class="l hl"><span class="tf">features.json</span>         <span class="tc"># every requirement starts at</span> <span class="tp">"passes"</span>: <span class="tk">false</span></span>
+        <span class="l"><span class="tf">git log</span>               <span class="tc"># one descriptive commit per step; revert bad ones</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Each new session reads the notes and reruns the checks before it changes anything.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic · Effective harnesses for long-running agents</a></p>
+</section>
+
+<!-- 12 · Close -->
+<section data-slide-id="m04-close" class="slide" data-label="Close" data-speaker-notes="Ask each participant to pick one of the three for their next session.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Trim one thing, keep the evidence</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Inspect</b><span>Look at what actually entered one request in your tool.</span></li>
+      <li><b>Move</b><span>Put one rarely needed instruction behind a skill or file reference.</span></li>
+      <li><b>Hand off</b><span>Write the task state before the next reset or compaction.</span></li>
+    </ol>
+  </div>
+  <p class="note"><a href="course-05-cost-and-caching.html">Next: module 5 · Cost &amp; prompt caching</a></p>
+</section>
+
+<!-- 13 · Sources -->
+<section data-slide-id="m04-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Anthropic engineering</h3>
+        <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents<span class="u">anthropic.com/engineering/effective-context-engineering…</span></a>
+        <a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents<span class="u">anthropic.com/engineering/effective-harnesses-for-long-…</span></a>
+        <a href="https://www.anthropic.com/research/components-of-agent-memory">Further reading · The components of agent memory<span class="u">anthropic.com/research/components-of-agent-memory</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Evidence and docs</h3>
+        <a href="https://www.trychroma.com/research/context-rot">Chroma · Context Rot<span class="u">trychroma.com/research/context-rot</span></a>
+        <a href="https://arxiv.org/abs/2307.03172">Liu et al. · Lost in the Middle<span class="u">arxiv.org/abs/2307.03172</span></a>
+        <a href="https://code.claude.com/docs/en/memory">Claude Code · CLAUDE.md and auto memory<span class="u">code.claude.com/docs/en/memory</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sources checked October–November 2026. Examples are illustrative unless attributed. <a href="new/">Course overview</a>.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

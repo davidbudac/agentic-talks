@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Presentations — David Budáč</title>
+<title>Agentic Development — David Budáč</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
@@ -104,161 +104,221 @@
 
   .foot{margin-top:clamp(1.1rem,3vh,1.7rem);color:var(--on-dark-faint);font-family:var(--font-m);font-size:.75rem;letter-spacing:.02em;line-height:1.6}
   .foot b{color:var(--on-dark-muted);font-weight:500}
+
+  /* --- course parts --- */
+  h2.part{font-family:var(--font-m);font-size:clamp(.7rem,1.4vw,.8rem);letter-spacing:.1em;text-transform:uppercase;
+    color:var(--coral);font-weight:600;margin:clamp(1.5rem,4vh,2.3rem) 0 .85rem;display:flex;gap:.9rem;align-items:baseline;flex-wrap:wrap}
+  h2.part span{color:var(--on-dark-faint);font-weight:500}
+  a.card.compact .who{margin-bottom:.4rem}
 </style>
 </head>
 <body>
   <div class="wrap">
     <div class="kick"><a href="https://davidbudac.cz" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">David Budáč</a></div>
-    <h1>Eight decks.<br>Pick your level.</h1>
-    <p class="sub">Same story, from first steps to deep dives. Each deck is self-contained — you don't need the one before it. <b>Find yourself below</b> and start there.</p>
+    <h1>Agentic development.<br>One course.</h1>
+    <p class="sub">From the first agent loop to an agent you build yourself, drawn from Anthropic’s documentation and engineering blog. Thirteen modules of 30 or 60 minutes build on each other, with one running example throughout. <b>Start at module 1a</b>, or jump to the part you need.</p>
 
     <div class="ladder">
-      <span class="step"><b>01</b> Curious, non-technical</span>
+      <span class="step"><b>I</b> Foundations</span>
       <span class="sep">———</span>
-      <span class="step"><b>02</b> Developers, new to agents</span>
+      <span class="step"><b>II</b> Daily practice</span>
       <span class="sep">———</span>
-      <span class="step"><b>03</b> Developers going deeper</span>
+      <span class="step"><b>III</b> Scaling up</span>
       <span class="sep">———</span>
-      <span class="step"><b>04</b> Devs &amp; IT admins, internals</span>
-      <span class="sep">———</span>
-      <span class="step"><b>05–07</b> Deep dives: cost · orchestration · measurement</span>
-      <span class="sep">———</span>
-      <span class="step"><b>08</b> Advanced: applied practices</span>
-      <span class="sep">———</span>
-      <span class="step"><b>09</b> Half-day workshop</span>
+      <span class="step"><b>+</b> Half-day workshop</span>
     </div>
 
+    <h2 class="part">Part I <span>Foundations · 2 hours</span></h2>
     <div class="cards">
-
-      <a class="card" href="../ai-toolbox-ivory.html">
-        <span class="badge"><span class="num">01</span><span class="lvl">No coding needed</span></span>
-        <span class="t">The AI Toolbox <span class="arw">→</span></span>
-        <p class="who">You know what an LLM is. You just don't know which tool to open.</p>
-        <ul class="fit">
-          <li>You use ChatGPT or Claude and wonder what else exists</li>
-          <li>You don't write code — and don't plan to</li>
-          <li>You want to know what things cost before you ask for a licence</li>
-        </ul>
-        <p class="covers"><b>You'll leave with</b> A practical way to choose tools by task, review their output, and work with files or connected apps. Product tables are in a separate reference deck.</p>
-        <p class="meta">31 slides · no code · reference deck included</p>
+      <a class="card" href="../course-01a-what-an-agent-is.html">
+        <span class="badge"><span class="num">1a</span><span class="lvl">30 minutes</span></span>
+        <span class="t">What an agent is <span class="arw">→</span></span>
+        <p class="who">You write code and have never handed a task to an agent.</p>
+        <ul class="fit"><li>Model, harness and client</li><li>The loop: propose, run, observe, check</li><li>Choosing an interface and a way to pay</li></ul>
+        <p class="meta">15 slides · module 1a</p>
       </a>
 
-      <a class="card" href="../agentic-ai-ivory.html">
-        <span class="badge"><span class="num">02</span><span class="lvl">For developers · start here</span></span>
-        <span class="t">Intro to Agentic AI <span class="arw">→</span></span>
-        <p class="who">You write code and want an agent doing it with you — starting today.</p>
-        <ul class="fit">
-          <li>You've heard of Claude Code / Copilot but never really used one</li>
-          <li>You want the mental model: model, harness, agent, the loop</li>
-          <li>You want to know what it's allowed to touch, and how to teach it your project</li>
-        </ul>
-        <p class="covers"><b>You'll leave with</b> One invoice example that explains the agent loop, context, permissions, project rules and tools — ending with a task you can verify.</p>
-        <p class="meta">26 slides · optional demo · reference deck included</p>
+      <a class="card" href="../course-01b-guiding-an-agent.html">
+        <span class="badge"><span class="num">1b</span><span class="lvl">30 minutes</span></span>
+        <span class="t">Guiding an agent <span class="arw">→</span></span>
+        <p class="who">You know the loop and want to give it one bounded task.</p>
+        <ul class="fit"><li>What enters the context, and what to keep</li><li>Permissions, project rules and skills</li><li>CLI, API and MCP access</li></ul>
+        <p class="meta">14 slides · module 1b</p>
       </a>
 
-      <a class="card" href="../agentic-engineering-ivory.html">
-        <span class="badge"><span class="num">03</span><span class="lvl">For developers · the deep end</span></span>
-        <span class="t">Agentic Engineering <span class="arw">→</span></span>
-        <p class="who">You use agents and want to understand their machinery and failure modes.</p>
-        <ul class="fit"><li>Connect the model, harness and tool results</li><li>Define verifiers and enforce bounded loops</li><li>Measure context, cost and delegation choices</li></ul>
-        <p class="covers"><b>You'll leave with</b> Model and harness mechanics, bounded verification loops, worked cost arithmetic, context, delegation and reusable checks.</p>
-        <p class="meta">30 slides · 10-slide reference · no live run required</p>
+      <a class="card" href="../course-02-define-done.html">
+        <span class="badge"><span class="num">2</span><span class="lvl">30 minutes</span></span>
+        <span class="t">Define done <span class="arw">→</span></span>
+        <p class="who">Your agent says “done” and you are not sure it is.</p>
+        <ul class="fit"><li>Vague vs checkable requests</li><li>What a green check proves</li><li>Exercise: a contract for your own task</li></ul>
+        <p class="meta">15 slides · module 2</p>
       </a>
 
-      <a class="card" href="../subagents-prompt-caching-ivory.html">
-        <span class="badge"><span class="num">04</span><span class="lvl">Deep dive · internals</span></span>
-        <span class="t">Subagents &amp; Prompt Caching <span class="arw">→</span></span>
-        <p class="who">You want to know what helpers inherit and when cached input saves work.</p>
-        <ul class="fit"><li>Distinguish fresh contexts from conversation forks</li><li>Design task inputs and evidence-bearing returns</li><li>Calculate cache reuse, warm-up and break-even</li></ul>
-        <p class="covers"><b>You'll leave with</b> Fresh helpers versus forks, evidence-bearing returns, local/cloud boundaries, cache eligibility, warm-up and break-even arithmetic.</p>
-        <p class="meta">21 slides · 4-slide reference · no live run required</p>
+      <a class="card" href="../course-03-under-the-hood.html">
+        <span class="badge"><span class="num">3</span><span class="lvl">30 minutes</span></span>
+        <span class="t">Under the hood <span class="arw">→</span></span>
+        <p class="who">You want the mechanics behind context and cost.</p>
+        <ul class="fit"><li>Tokens, attention, reasoning</li><li>Anatomy of a tool call; the loop in code</li><li>One message, four model calls</li></ul>
+        <p class="meta">15 slides · module 3</p>
+      </a>
+    </div>
+    <h2 class="part">Part II <span>Daily practice · 2.5 hours</span></h2>
+    <div class="cards">
+      <a class="card" href="../course-04-context-engineering.html">
+        <span class="badge"><span class="num">4</span><span class="lvl">30 minutes</span></span>
+        <span class="t">Context engineering <span class="arw">→</span></span>
+        <p class="who">Long sessions drift, forget rules or repeat work.</p>
+        <ul class="fit"><li>Instructions at the right altitude</li><li>Just-in-time retrieval</li><li>Compaction, handoffs and progress files</li></ul>
+        <p class="meta">13 slides · module 4</p>
       </a>
 
-      <a class="card" href="../cost-and-context-ivory.html">
-        <span class="badge"><span class="num">05</span><span class="lvl">Deep dive · cost</span></span>
-        <span class="t">Cost &amp; Context <span class="arw">→</span></span>
-        <p class="who">You want to measure a complete task and simplify its instructions.</p>
-        <ul class="fit"><li>Read uncached input, cache and output usage separately</li><li>Choose an access route from actual requirements</li><li>Compare instruction variants without losing correctness</li></ul>
-        <p class="covers"><b>You'll leave with</b> A worked bill, access-route decisions, a before/after instruction file and an exercise that checks correctness as well as usage.</p>
-        <p class="meta">17 slides · 4-slide reference · no live run required</p>
+      <a class="card" href="../course-05-cost-and-caching.html">
+        <span class="badge"><span class="num">5</span><span class="lvl">30 minutes</span></span>
+        <span class="t">Cost &amp; prompt caching <span class="arw">→</span></span>
+        <p class="who">You want to read a bill and make the cache work.</p>
+        <ul class="fit"><li>Billing categories and a worked bill</li><li>How prefix caching works and when it pays</li><li>Lifetime, usage fields, fan-out</li></ul>
+        <p class="meta">17 slides · module 5</p>
       </a>
 
-      <a class="card" href="../orchestrating-agents-ivory.html">
-        <span class="badge"><span class="num">06</span><span class="lvl">Deep dive · coordination</span></span>
-        <span class="t">Orchestrating Agents <span class="arw">→</span></span>
-        <p class="who">You need clear ownership, boundaries and review when work is delegated.</p>
-        <ul class="fit"><li>Follow one ticket through claim, work and review</li><li>Separate workspaces from security containment</li><li>Compare skills, tools and interface choices in context</li></ul>
-        <p class="covers"><b>You'll leave with</b> One ticket lifecycle, coordination versus containment, verification skills and an MCP/CLI comparison exercise.</p>
-        <p class="meta">19 slides · 4-slide reference · no live run required</p>
+      <a class="card" href="../course-06-make-it-repeatable.html">
+        <span class="badge"><span class="num">6</span><span class="lvl">60 minutes</span></span>
+        <span class="t">Make it repeatable <span class="arw">→</span></span>
+        <p class="who">You keep retyping the same instructions and checks.</p>
+        <ul class="fit"><li>CLAUDE.md, trimming and audits</li><li>MEMORY.md and skills</li><li>Hooks and plugins; two exercises</li></ul>
+        <p class="meta">24 slides · module 6</p>
       </a>
 
-      <a class="card" href="../measuring-what-works-ivory.html">
-        <span class="badge"><span class="num">07</span><span class="lvl">Deep dive · evaluation</span></span>
-        <span class="t">Measuring What Works <span class="arw">→</span></span>
-        <p class="who">You want evidence that a prompt, model or workflow change helped.</p>
-        <ul class="fit"><li>Define cases, graders and repeated trials</li><li>Inspect traces without assuming every repeat is waste</li><li>Compare complete results, including failures and cost</li></ul>
-        <p class="covers"><b>You'll leave with</b> Invoice acceptance cases, graders, repeated trials, trace interpretation, a scoring worksheet and measured hardware choices.</p>
-        <p class="meta">19 slides · 5-slide reference · no live run required</p>
+      <a class="card" href="../course-07-tools-and-mcp.html">
+        <span class="badge"><span class="num">7</span><span class="lvl">30 minutes</span></span>
+        <span class="t">Tools &amp; MCP <span class="arw">→</span></span>
+        <p class="who">You connect tools and the context fills up.</p>
+        <ul class="fit"><li>MCP vs CLI on the whole interaction</li><li>Designing tools agents use well</li><li>Tool search and code execution with MCP</li></ul>
+        <p class="meta">13 slides · module 7</p>
+      </a>
+    </div>
+    <h2 class="part">Part III <span>Scaling up · 3 hours</span></h2>
+    <div class="cards">
+      <a class="card" href="../course-08-delegation-and-orchestration.html">
+        <span class="badge"><span class="num">8</span><span class="lvl">60 minutes</span></span>
+        <span class="t">Delegation &amp; orchestration <span class="arw">→</span></span>
+        <p class="who">You want more than one agent working, without chaos.</p>
+        <ul class="fit"><li>Subagents, forks and return contracts</li><li>Workflows vs agents; five patterns</li><li>Tickets, ownership and review capacity</li></ul>
+        <p class="meta">23 slides · module 8</p>
       </a>
 
-      <a class="card" href="../best-practices-ivory.html">
-        <span class="badge"><span class="num">08</span><span class="lvl">Advanced · practices</span></span>
-        <span class="t">Claude Best Practices <span class="arw">→</span></span>
-        <p class="who">You use Claude Code daily and want practices to test in your own repository.</p>
-        <ul class="fit"><li>Audit conflicting and outdated instructions</li><li>Build a useful verification skill</li><li>Measure effort, caching and delegation tradeoffs</li></ul>
-        <p class="covers"><b>You'll leave with</b> Applied lessons from Anthropic engineering posts: instruction audits, verification skills, cache tradeoffs, measured effort and two delegation patterns.</p>
-        <p class="meta">30 slides · 5-slide reference · no live run required</p>
+      <a class="card" href="../course-09-permissions-and-containment.html">
+        <span class="badge"><span class="num">9</span><span class="lvl">30 minutes</span></span>
+        <span class="t">Permissions &amp; containment <span class="arw">→</span></span>
+        <p class="who">Agents run unattended, and you need real boundaries.</p>
+        <ul class="fit"><li>Which layer stops what</li><li>Sandboxing and unattended runs</li><li>Prompt injection; tabletop exercise</li></ul>
+        <p class="meta">12 slides · module 9</p>
       </a>
 
+      <a class="card" href="../course-10-measuring-what-works.html">
+        <span class="badge"><span class="num">10</span><span class="lvl">60 minutes</span></span>
+        <span class="t">Measuring what works <span class="arw">→</span></span>
+        <p class="who">You judge prompt and model changes by feel.</p>
+        <ul class="fit"><li>Cases, graders and repeated trials</li><li>Traces and telemetry</li><li>Exercise: grade two outputs</li></ul>
+        <p class="meta">18 slides · module 10</p>
+      </a>
+
+      <a class="card" href="../course-11-models-and-where-to-run.html">
+        <span class="badge"><span class="num">11</span><span class="lvl">30 minutes</span></span>
+        <span class="t">Models, effort &amp; where to run <span class="arw">→</span></span>
+        <p class="who">You need to pick a model, an effort level and a route.</p>
+        <ul class="fit"><li>Cost per accepted task</li><li>Effort and escalation</li><li>Access route; local or hosted</li></ul>
+        <p class="meta">16 slides · module 11</p>
+      </a>
+
+      <a class="card" href="../course-12-build-your-own-agent.html">
+        <span class="badge"><span class="num">12</span><span class="lvl">60 minutes</span></span>
+        <span class="t">Build your own agent <span class="arw">→</span></span>
+        <p class="who">You want to write the loop yourself.</p>
+        <ul class="fit"><li>Messages API tool use and stop reasons</li><li>Claude Agent SDK and MCP servers</li><li>Caching, long runs, safety, evals</li></ul>
+        <p class="meta">21 slides · module 12</p>
+      </a>
+    </div>
+
+    <h2 class="part">Practice <span>Half-day workshop</span></h2>
+    <div class="cards">
       <a class="card" href="../working-smarter-ivory.html">
-        <span class="badge"><span class="num">09</span><span class="lvl">Half-day workshop</span></span>
+        <span class="badge"><span class="num">WS</span><span class="lvl">210 minutes</span></span>
         <span class="t">Working Smarter with Agents <span class="arw">→</span></span>
         <p class="who">You want hands-on exercises that work with or without a live agent.</p>
-        <ul class="fit"><li>Define and score invoice acceptance cases</li><li>Revise instructions and design a ticket contract</li><li>Write a verification skill and your next experiment</li></ul>
-        <p class="covers"><b>You'll leave with</b> A 210-minute workshop with timeboxes, participant outputs and self-contained invoice exercises. Optional live execution has explicit preparation requirements.</p>
-        <p class="meta">44 slides · 8-slide reference · 210 minutes · static exercises included</p>
+        <ul class="fit"><li>Define and grade invoice acceptance cases</li><li>Revise instructions; walk a ticket; write a verification skill</li><li>Compare interfaces and plan your next experiment</li></ul>
+        <p class="covers"><b>How it works</b> Four blocks. Each opens with a recap that links to its modules, then runs their exercises.</p>
+        <p class="meta">26 slides · built from course modules</p>
       </a>
+      <a class="card" href="../ai-toolbox-ivory.html">
+        <span class="badge"><span class="num">T</span><span class="lvl">Separate track · no coding</span></span>
+        <span class="t">The AI Toolbox <span class="arw">→</span></span>
+        <p class="who">You don’t write code and want to choose AI tools by task.</p>
+        <ul class="fit"><li>Choose a tool by the output you need</li><li>Check rights, data and the cost of iteration</li><li>Work inside files and connected apps</li></ul>
+        <p class="meta">31 slides · reference deck included</p>
+      </a>
+      <a class="card" href="../course-landscape-snapshot.html">
+        <span class="badge"><span class="num">R</span><span class="lvl">Reference · dated</span></span>
+        <span class="t">Landscape snapshot <span class="arw">→</span></span>
+        <p class="who">Models, harnesses, products and plans as of September 2026.</p>
+        <ul class="fit"><li>Glossary and model tiers</li><li>Harnesses and tools beyond code</li><li>Plans and task cost; verify before reuse</li></ul>
+        <p class="meta">12 slides · reference only</p>
+      </a>
+    </div>
 
+    <h2 class="part">Standalone talks <span>The same slides, in their original running order</span></h2>
+    <div class="cards">
+      <a class="card compact" href="../agentic-ai-ivory.html">
+        <span class="t">Intro to Agentic AI <span class="arw">→</span></span>
+        <p class="who">Modules 1a + 1b as one hour.</p>
+        <p class="meta">26 slides · built from course modules</p>
+      </a>
+      <a class="card compact" href="../agentic-engineering-ivory.html">
+        <span class="t">Agentic Engineering <span class="arw">→</span></span>
+        <p class="who">Machinery, verification, cost, delegation, reuse.</p>
+        <p class="meta">32 slides · built from course modules</p>
+      </a>
+      <a class="card compact" href="../subagents-prompt-caching-ivory.html">
+        <span class="t">Subagents &amp; Prompt Caching <span class="arw">→</span></span>
+        <p class="who">Helpers, forks and cache arithmetic.</p>
+        <p class="meta">21 slides · built from course modules</p>
+      </a>
+      <a class="card compact" href="../cost-and-context-ivory.html">
+        <span class="t">Cost &amp; Context <span class="arw">→</span></span>
+        <p class="who">A worked bill and a leaner instruction file.</p>
+        <p class="meta">17 slides · built from course modules</p>
+      </a>
+      <a class="card compact" href="../orchestrating-agents-ivory.html">
+        <span class="t">Orchestrating Agents <span class="arw">→</span></span>
+        <p class="who">One ticket, containment, skills, MCP vs CLI.</p>
+        <p class="meta">19 slides · built from course modules</p>
+      </a>
+      <a class="card compact" href="../measuring-what-works-ivory.html">
+        <span class="t">Measuring What Works <span class="arw">→</span></span>
+        <p class="who">Cases, graders, trials and hardware choices.</p>
+        <p class="meta">19 slides · built from course modules</p>
+      </a>
+      <a class="card compact" href="../best-practices-ivory.html">
+        <span class="t">Claude Best Practices <span class="arw">→</span></span>
+        <p class="who">Applied lessons from Anthropic engineering posts.</p>
+        <p class="meta">30 slides · built from course modules</p>
+      </a>
     </div>
 
     <div class="unsure">
-      <h2>Still not sure? One question each</h2>
+      <h2>Not sure where to start? One question each</h2>
       <dl>
-        <div>
-          <dt>Do you write code?</dt>
-          <dd>No → <a href="../ai-toolbox-ivory.html">The AI Toolbox</a></dd>
-        </div>
-        <div>
-          <dt>Has an agent ever edited your repo?</dt>
-          <dd>Not yet → <a href="../agentic-ai-ivory.html">Intro to Agentic AI</a></dd>
-        </div>
-        <div>
-          <dt>Do you know how an agent uses its context?</dt>
-          <dd>No, and I want to → <a href="../agentic-engineering-ivory.html">Agentic Engineering</a></dd>
-        </div>
-        <div>
-          <dt>Do you know when a prompt cache saves money?</dt>
-          <dd>Not exactly → <a href="../subagents-prompt-caching-ivory.html">Subagents &amp; Prompt Caching</a></dd>
-        </div>
-        <div>
-          <dt>Know what your agent sessions actually bill?</dt>
-          <dd>Not really → <a href="../cost-and-context-ivory.html">Cost &amp; Context</a></dd>
-        </div>
-        <div>
-          <dt>Ever run more than one agent at once?</dt>
-          <dd>Want to → <a href="../orchestrating-agents-ivory.html">Orchestrating Agents</a></dd>
-        </div>
-        <div>
-          <dt>Still judging prompt changes by feel?</dt>
-          <dd>Yes → <a href="../measuring-what-works-ivory.html">Measuring What Works</a></dd>
-        </div>
-        <div>
-          <dt>Want the habits Anthropic's own engineers use?</dt>
-          <dd>Yes → <a href="../best-practices-ivory.html">Claude Best Practices</a></dd>
-        </div>
+        <div><dt>Has an agent ever edited your repo?</dt><dd>Not yet → <a href="../course-01a-what-an-agent-is.html">Module 1a</a></dd></div>
+        <div><dt>Does “done” from your agent mean done?</dt><dd>Not always → <a href="../course-02-define-done.html">Module 2</a></dd></div>
+        <div><dt>Know what your sessions actually bill?</dt><dd>Not really → <a href="../course-05-cost-and-caching.html">Module 5</a></dd></div>
+        <div><dt>Retyping the same instructions?</dt><dd>Yes → <a href="../course-06-make-it-repeatable.html">Module 6</a></dd></div>
+        <div><dt>Running more than one agent?</dt><dd>Want to → <a href="../course-08-delegation-and-orchestration.html">Module 8</a></dd></div>
+        <div><dt>Letting agents run unattended?</dt><dd>Soon → <a href="../course-09-permissions-and-containment.html">Module 9</a></dd></div>
+        <div><dt>Judging prompt changes by feel?</dt><dd>Yes → <a href="../course-10-measuring-what-works.html">Module 10</a></dd></div>
+        <div><dt>Want to write the agent loop yourself?</dt><dd>Yes → <a href="../course-12-build-your-own-agent.html">Module 12</a></dd></div>
       </dl>
     </div>
 
+    <p class="foot">Each slide lives in exactly one course module; the standalone talks and the workshop are rebuilt from them with <b>course/build.py</b>.</p>
   </div>
 </body>
 </html>

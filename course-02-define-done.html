@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Define done · Module 2</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Define done: module 2 of the Agentic Development course (part I, 30 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m02-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 2, thirty minutes. Builds on module 1. The most useful habit in the course: before handing work to an agent, write down what done means and which check proves it. Includes a five-minute exercise on the participants&#x27; own tasks.">
+  <div class="slide-head"><span class="crumb">Agentic development · part I · module 2</span><span class="snum"></span></div>
+  <h1>Define<br>done</h1>
+  <p class="sub">Turn a request into a task with a finish line you can check.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>30 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · The hook -->
+<section data-slide-id="hook-finish-line" data-origin="AE#2" class="slide" data-label="The hook" data-speaker-notes="Start with an invoice whose net amount is 100 and whose order specifies 21 percent VAT. The expected total is 121. Do not act out the second prompt as a guaranteed win. The point is that we can now inspect the change against an explicit rule.">
+  <div class="slide-head"><span class="crumb">The invoice task</span><span class="snum"></span></div>
+  <h2>A useful task has a finish line</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile was"><span class="lab">Vague request</span><p>“Fix the invoice bug.” The agent has to infer both the rule and what counts as done.</p></div>
+      <div class="tile key"><span class="lab">Checkable request</span><p>“Apply the VAT rate from the order. Preserve the tests, run the invoice suite, and show the diff.”</p></div>
+    </div>
+  </div>
+  <p class="note">A clearer request does not guarantee success, but it makes the result much easier to check.</p>
+</section>
+
+<!-- 03 · Agenda -->
+<section data-slide-id="m02-agenda" class="slide" data-label="Agenda" data-speaker-notes="Keep the agenda brief. The exercise after the contract slide is the centre of this module.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Give every task a finish line</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Write the finish line</b><span>From a vague request to a task contract.</span></li>
+      <li><b>Check what green proves</b><span>Verifiers, failure controls and real evidence.</span></li>
+      <li><b>Keep the decision</b><span>Human review, and the input you give it.</span></li>
+    </ol>
+  </div>
+  <p class="note">Invoice task: export net, VAT and gross, then verify the CSV.</p>
+</section>
+
+<!-- 04 · The inner loop -->
+<section data-slide-id="the-inner-loop" data-origin="AE#9" class="slide" data-label="The inner loop" data-speaker-notes="The animation explains the action/result cycle. A production loop also needs configured time, cost and permission limits. Do not imply that every harness automatically checks the goal or keeps running until success.">
+  <div class="slide-head"><span class="crumb">The loop · the inner loop</span><span class="snum"></span></div>
+  <h2>Keep going, with a limit and a stop condition</h2>
+  <div class="zone">
+    <div class="split">
+      <ul class="bul">
+        <li>The harness returns tool results so the model can choose the next step.</li>
+        <li>A verifier checks the candidate result. Failed checks can trigger another attempt.</li>
+        <li>Stop on success, exhausted budget, repeated failure or a required human decision.</li>
+      </ul>
+      <div class="fig">
+        <!-- Remotion animation (remotion/src/AgentLoop.tsx), ivory render -->
+        <video src="assets/anim/agent-loop-ivory.mp4" width="1152" height="912" autoplay muted loop playsinline aria-label="The agent loop: model proposes an action, harness runs it, result returns to the model, repeat until done"></video>
+      </div>
+    </div>
+  </div>
+  <p class="note">For the invoice fix: at most three repair attempts, then report evidence and unresolved failures.</p>
+</section>
+
+<!-- 05 · Verifiers -->
+<section data-slide-id="verifiers" data-origin="AE#10" class="slide" data-label="Verifiers" data-speaker-notes="The point: the agent will say done when its checks are green, so ask what each green check actually proves. Walk the rows. pytest passing proves the tests that ran pass; if nobody wrote a zero-VAT or rounding case, those are untested. If the agent edited the test file, a green run may just mean the assertion was changed to expect 100. A successful build proves the code compiles, not that totals are right. A CSV file existing proves nothing about its columns. The fix is to tie every requirement to a check that would fail if the requirement were broken, and keep the important ones where the agent cannot edit them.">
+  <div class="slide-head"><span class="crumb">Define done</span><span class="snum"></span></div>
+  <h2>A green check proves only what it checks</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">The agent reports</th><th scope="col">That proves</th><th scope="col" class="key">It does not prove</th></tr></thead>
+      <tbody>
+        <tr><td>“All 12 tests pass”</td><td>The tests that ran pass</td><td>Zero VAT or rounding work: no test covers them</td></tr>
+        <tr><td>“Tests green after my fix”</td><td>The edited test file passes</td><td>The rule is right: the assertion may now expect 100.00</td></tr>
+        <tr><td>“Build succeeds”</td><td>The code compiles</td><td>Any invoice total is correct</td></tr>
+        <tr><td>“Export written to out.csv”</td><td>A file exists</td><td>Net, VAT and gross are in the right columns</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">For each requirement, name the check that would fail if it were broken. Keep that check out of the agent's reach.</p>
+</section>
+
+<!-- 06 · Loop failure controls -->
+<section data-slide-id="loop-failure-controls" data-origin="AE#11" class="slide" data-label="Loop failure controls" data-speaker-notes="The original called both failures spec bugs. Failures can also arise from model behavior, tools or environment. Do not promise an ungameable prompt. The controls reduce risk and make failure detectable.">
+  <div class="slide-head"><span class="crumb">Define done</span><span class="snum"></span></div>
+  <h2>Match each failure to a control</h2>
+  <div class="zone">
+    <table class="tbl lg">
+      <thead><tr><th scope="col">Failure</th><th scope="col" class="key">Concrete control</th></tr></thead>
+      <tbody>
+        <tr><td>Repeats the same failed repair</td><td>Limit attempts; require a new hypothesis before retrying.</td></tr>
+        <tr><td>Weakens tests to make them pass</td><td>Review the test diff; run independent acceptance checks.</td></tr>
+        <tr><td>Changes unrelated behavior</td><td>Scope allowed paths; inspect the complete diff.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Prompts help communicate these rules. Enforce the important boundaries in tools, permissions and review.</p>
+</section>
+
+<!-- 07 · A bounded task contract -->
+<section data-slide-id="a-bounded-task-contract" data-origin="AE#12" class="slide" data-label="A bounded task contract" data-speaker-notes="This is the same kind of request you would type, just written out properly. Every line answers a question the agent would otherwise guess at: what to change, what not to touch, how it will know it is done, which concrete cases count, when to give up, and what to show you at the end. The cases carry real numbers so the tests can assert them. Do not let passing tests imply commit or deploy; that stays your call. Pair the limit with a real budget in the harness, since a prompt alone cannot enforce it.">
+  <div class="slide-head"><span class="crumb">The invoice task</span><span class="snum"></span></div>
+  <h2>Tell it what “done” looks like</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>The request, written out</span><span>prompt</span></div>
+      <div class="snip-body">
+        <span class="l">Add net, VAT and gross columns to the invoice CSV export.</span>
+        <span class="l"><span class="tp">Scope:</span>     only src/export/. Don't touch tests/ or the Invoice model.</span>
+        <span class="l hl"><span class="tp">Done when:</span> <span class="ts">pytest tests/test_export.py -q</span> passes, with new cases for:</span>
+        <span class="l">           · 100.00 at <span class="tn">21%</span>           → <span class="tn">100.00</span>, <span class="tn">21.00</span>, <span class="tn">121.00</span></span>
+        <span class="l">           · a zero-VAT order        → <span class="tn">100.00</span>, <span class="tn">0.00</span>, <span class="tn">100.00</span></span>
+        <span class="l">           · 19.99 at <span class="tn">21%</span>            → VAT <span class="tn">4.20</span> (round per line, half-up)</span>
+        <span class="l">           · customer "Smith, J."    → the field is quoted</span>
+        <span class="l"><span class="tp">Limit:</span>     3 tries at a failing test, then stop and tell me what's blocking.</span>
+        <span class="l"><span class="tp">Show me:</span>   the diff, the command you ran, its output, and what you couldn't check.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Back the limit with a budget the harness enforces, and review the diff yourself.</p>
+</section>
+
+<!-- 08 · Real verification -->
+<section data-slide-id="real-verification" data-origin="BP#17" class="slide" data-label="Real verification" data-speaker-notes="Use the smallest check that actually exercises the relevant behavior, then the required regression suite. Do not expand testing merely to generate more output.">
+  <div class="slide-head"><span class="crumb">Define done · evidence</span><span class="snum"></span></div>
+  <h2>Ask for evidence tied to the changed behavior</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Checklist</span><span>INVOICE FIX</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tp">Before calling the invoice fix done:</span></span>
+        <span class="l"><span class="tn">1.</span> Run the invoice acceptance cases.</span>
+        <span class="l"><span class="tn">2.</span> Inspect changed assertions and the final diff.</span>
+        <span class="l"><span class="tn">3.</span> Check the exported CSV values.</span>
+        <span class="l"><span class="tn">4.</span> Report commands, exit statuses, failures and gaps.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">A syntax check cannot establish the VAT calculation. A command that never starts is not a passed test.</p>
+  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">supporting documentation</a></p>
+</section>
+
+<!-- 09 · Contract exercise -->
+<section class="slide" data-slide-id="contract-exercise" data-label="Contract exercise" data-speaker-notes="Five minutes. Each person picks a real task from their own backlog and fills in the six lines. Then swap with a neighbour: could they tell, from the contract alone, when the task is done and what would make it fail? The VERIFY line is the one that matters most: it should name a command that fails today and should pass afterwards. If nobody can write that line, the task is not ready to hand to an agent yet.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>Exercise · write a contract for your task</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>task contract</span><span>5 MIN</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tp">GOAL:</span>      the behavior that should change</span>
+        <span class="l"><span class="tp">SCOPE:</span>     files it may touch · files it must not</span>
+        <span class="l"><span class="tp">CASES:</span>     three examples with expected results, one an edge case</span>
+        <span class="l hl"><span class="tk">VERIFY:</span>    a command that fails today and should pass after</span>
+        <span class="l"><span class="tp">LIMIT:</span>     attempts or budget before it stops and reports</span>
+        <span class="l"><span class="tp">EVIDENCE:</span>  diff · command · exit status · what stayed unchecked</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Swap with a neighbour: could they tell, from your contract alone, when the task is done?</p>
+</section>
+
+<!-- 10 · Human decisions -->
+<section data-slide-id="human-decisions" data-origin="BP#23" class="slide" data-label="Human decisions" data-speaker-notes="Replace broad encouragement to be braver with explicit product and permission decisions.">
+  <div class="slide-head"><span class="crumb">Review</span><span class="snum"></span></div>
+  <h2>Keep ownership of scope and acceptance</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>Scope</h3><p>Decide what outcome and tradeoffs are worth pursuing.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>Authority</h3><p>Set which actions require approval and enforce access boundaries.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>Acceptance</h3><p>Review the result against requirements and user-visible behavior.</p></div>
+    </div>
+  </div>
+  <p class="note">Delegation moves work; it does not remove accountability.</p>
+  <p class="src">Applied example · <a href="https://code.claude.com/docs/en/sub-agents">supporting documentation</a></p>
+</section>
+
+<!-- 11 · Useful HTML output -->
+<section data-slide-id="useful-html-output" data-origin="BP#27" class="slide" data-label="Useful HTML output" data-speaker-notes="Keep the HTML-output idea as a useful option, not a universal replacement for Markdown. The main outcome is a reviewable decision, not an impressive UI.">
+  <div class="slide-head"><span class="crumb">Review</span><span class="snum"></span></div>
+  <h2>Use an interactive view when it improves a decision</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Compare</span><p>Show invoice variants side by side with the changed fields highlighted.</p></div>
+      <div class="tile"><span class="lab">Choose and export</span><p>Let the reviewer record a decision and export the accepted specification.</p></div>
+    </div>
+  </div>
+  <p class="note">Plain text is enough for a short finding. Choose the format from the review task.</p>
+  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">supporting documentation</a></p>
+</section>
+
+<!-- 12 · Voice input -->
+<section data-slide-id="voice-input" data-origin="MW#17" class="slide" data-label="Voice input" data-speaker-notes="Removes the unverified Hlas note and version-specific voice demo claims. Any available dictation tool can support this static example. No microphone or recorded run is required.">
+  <div class="slide-head"><span class="crumb">Review · your own input</span><span class="snum"></span></div>
+  <h2>Review dictated requirements before execution</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Checklist</span><span>DICTATED REQUEST</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tp">Spoken:</span> <span class="ts">“Export invoices without changing stored records.”</span></span>
+        <span class="l"><span class="tp">Check the transcription for:</span></span>
+        <span class="l"><span class="tk">-</span> negation: <span class="tk">WITHOUT</span> changing records</span>
+        <span class="l"><span class="tk">-</span> exact file names and amounts</span>
+        <span class="l"><span class="tk">-</span> scope and permission boundaries</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">A voice interface changes input convenience, not the acceptance checks.</p>
+</section>
+
+<!-- 13 · Static voice exercise -->
+<section data-slide-id="static-voice-exercise" data-origin="WS#42" class="slide" data-label="Static voice exercise" data-speaker-notes="This replaces the sixth empty demo fallback. Participants can perform it by reading; no microphone, voice product or external service is required.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>Find the transcription error before sending</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Intended request</span><p>“Export the invoices without changing stored records.”</p></div>
+      <div class="tile"><span class="lab">Faulty transcript</span><p>“Export the invoices, changing stored records.”</p></div>
+    </div>
+  </div>
+  <p class="note">3 minutes: restore the missing boundary and state the acceptance check.</p>
+</section>
+
+<!-- 14 · Close -->
+<section data-slide-id="m02-close" data-origin="AE#31" class="slide" data-label="Close" data-speaker-notes="Ask the audience to apply the contract to their next real task. The durable practice is bounded work with useful context and evidence, not a fixed vendor hierarchy.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Give the next task a checkable finish</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Define done:</b> name the behavior, scope, acceptance cases and stop limit.</li>
+      <li><b>Keep evidence:</b> inspect the diff and actual check results; report what remains unverified.</li>
+      <li><b>Measure and reuse:</b> record total task cost, then save the check you repeat.</li>
+    </ol>
+  </div>
+  <p class="note"><a href="course-03-under-the-hood.html">Next: module 3 · Under the hood</a></p>
+</section>
+
+<!-- 15 · Sources -->
+<section data-slide-id="m02-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Verification</h3>
+        <a href="https://code.claude.com/docs/en/best-practices">Best practices for Claude Code<span class="u">code.claude.com/docs/en/best-practices</span></a>
+        <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents<span class="u">anthropic.com/engineering/demystifying-evals-for-ai-age…</span></a>
+        <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">Further reading · How the Claude Code team thinks about verification<span class="u">claude.dev/blog/how-the-claude-code-team-thinks-about-v…</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Review and failure modes</h3>
+        <a href="https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/">The unreasonable effectiveness of HTML<span class="u">claude.dev/blog/using-claude-code-the-unreasonable-effe…</span></a>
+        <a href="https://code.claude.com/docs/en/hooks">Claude Code · hooks reference<span class="u">code.claude.com/docs/en/hooks</span></a>
+        <a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents<span class="u">anthropic.com/engineering/effective-harnesses-for-long-…</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sources checked October–November 2026. Examples are illustrative unless attributed. <a href="new/">Course overview</a>.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

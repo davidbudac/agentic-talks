@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Measuring what works · Module 10</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Measuring what works: module 10 of the Agentic Development course (part III, 60 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m10-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 10, sixty minutes, with a ten-minute grading exercise that needs no model account. Builds on module 2: acceptance cases become an evaluation. Backbone: Anthropic&#x27;s Demystifying evals for AI agents.">
+  <div class="slide-head"><span class="crumb">Agentic development · part III · module 10</span><span class="snum"></span></div>
+  <h1>Measuring<br>what works</h1>
+  <p class="sub">Compare outcomes, inspect failures, then change one thing.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>60 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · Agenda -->
+<section data-slide-id="m10-agenda" class="slide" data-label="Agenda" data-speaker-notes="The spoken path prioritises evaluation; model selection is module 11.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Evaluate one invoice-export task</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Define</b><span>Case, grader, trial and acceptance cases.</span></li>
+      <li><b>Observe</b><span>Repeated trials, traces and telemetry.</span></li>
+      <li><b>Decide</b><span>Results worksheet, regression guardrails, held-out cases.</span></li>
+    </ol>
+  </div>
+  <p class="note">You can complete the grading exercise without a model account.</p>
+</section>
+
+<!-- 03 · What an eval measures -->
+<section data-slide-id="what-an-eval-measures" data-origin="MW#3" class="slide" data-label="What an eval measures" data-speaker-notes="This is an illustrative task definition. Other cases cover zero VAT, rounding and CSV quoting. The grader can have a bug too; inspect it against known correct and incorrect outputs.">
+  <div class="slide-head"><span class="crumb">Evals · anatomy</span><span class="snum"></span></div>
+  <h2>Separate the case, the grader and the trial</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>Test case</h3><p>Export a net-100 invoice with 21% VAT.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>Grader</h3><p>Parse the CSV and check that net, VAT and gross are 100, 21 and 121.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>Trial</h3><p>One fresh attempt with a recorded model, prompt, tools and environment.</p></div>
+    </div>
+  </div>
+  <p class="note">Evaluate the resulting artifact. A message saying “done” is not the outcome.</p>
+</section>
+
+<!-- 04 · Acceptance cases -->
+<section data-slide-id="acceptance-cases" data-origin="MW#4" class="slide" data-label="Acceptance cases" data-speaker-notes="These exact examples are synthetic teaching fixtures, not universal tax advice. Use decimal arithmetic in the grader. The CSV test should parse fields, not merely search for a comma.">
+  <div class="slide-head"><span class="crumb">Evals · cases</span><span class="snum"></span></div>
+  <h2>Make the expected behavior explicit</h2>
+  <div class="zone">
+    <table class="tbl">
+      <thead><tr><th scope="col">Case</th><th scope="col">Expected result</th></tr></thead>
+      <tbody>
+        <tr><td>Net 100.00; VAT 21%</td><td>VAT 21.00; gross 121.00</td></tr>
+        <tr><td>Net 100.00; VAT 0%</td><td>VAT 0.00; gross 100.00</td></tr>
+        <tr><td>Net 0.05; VAT 10%; half-up cents</td><td>VAT 0.01; gross 0.06</td></tr>
+        <tr><td>Customer name: ACME, Ltd</td><td>One customer field after CSV parsing</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">For this exercise, round VAT half up to cents, then add it to net. The business rule must come from the task.</p>
+</section>
+
+<!-- 05 · Grading methods -->
+<section data-slide-id="grading-methods" data-origin="MW#5" class="slide" data-label="Grading methods" data-speaker-notes="A model judge is useful for subjective dimensions but can favor style, verbosity or familiar outputs. Treat grader disagreement as evidence to inspect, not automatic model failure.">
+  <div class="slide-head"><span class="crumb">Evals · graders</span><span class="snum"></span></div>
+  <h2>Use the strongest practical check for each claim</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>Deterministic check</h3><p>Parse CSV, assert values and run regression tests.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>Written rubric</h3><p>Assess explanation quality and completeness against named criteria.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>Human calibration</h3><p>Check ambiguous cases and compare model-judge scores with human decisions.</p></div>
+    </div>
+  </div>
+  <p class="note">A different judge model does not remove bias. Blind labels and vary answer order where practical.</p>
+</section>
+
+<!-- 06 · Repeated trials -->
+<section data-slide-id="repeated-trials" data-origin="MW#6" class="slide" data-label="Repeated trials" data-speaker-notes="Explain pass@k as probability of at least one success within k attempts and pass^k as probability all k succeed. This row illustrates the events, not a reliable estimate of either probability. Retries cost time and tokens.">
+  <div class="slide-head"><span class="crumb">Evals · trials</span><span class="snum"></span></div>
+  <h2>One success answers a different question</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Illustrative outcomes for one case</span><span>5 ATTEMPTS</span></div>
+      <div class="snip-body nonum">
+        <span class="l">fail  fail  <span class="tk">pass</span>  fail  fail</span>
+        <span class="l"></span>
+        <span class="l"><span class="tp">At least one success in five attempts:</span> yes</span>
+        <span class="l"><span class="tp">All five attempts successful:</span>          no</span>
+        <span class="l"><span class="tp">Observed single-attempt success rate:</span>  <span class="tn">1 / 5</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">This small sample does not establish production reliability. Report task coverage, repeats and uncertainty.</p>
+</section>
+
+<!-- 07 · Repeated-run probabilities -->
+<section data-slide-id="repeated-run-probabilities" data-origin="MWr#3" class="slide" data-label="Repeated-run probabilities" data-speaker-notes="Estimate probabilities from appropriate repeated runs across representative cases. Shared state, identical systematic errors and adaptation between attempts can violate the assumptions.">
+  <div class="slide-head"><span class="crumb">Evals · trials</span><span class="snum"></span></div>
+  <h2>The independence assumption matters</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Repeated-run probabilities</span><span>FORMULAS</span></div>
+      <div class="snip-body nonum">
+        <span class="l">If each trial succeeds <span class="tk">independently</span> with probability p:</span>
+        <span class="l"></span>
+        <span class="l">P(at least one success in k trials) = <span class="tn">1</span> − (<span class="tn">1</span> − p)^k</span>
+        <span class="l">P(all k trials succeed)            = p^k</span>
+        <span class="l"></span>
+        <span class="l">For p = <span class="tn">0.8</span> and k = <span class="tn">3</span>: <span class="tn">0.992</span> versus <span class="tn">0.512</span>.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">These are mathematical examples, not measured model results. Correlated failures can invalidate the simple model.</p>
+</section>
+
+<!-- 08 · Trace evidence -->
+<section data-slide-id="trace-evidence" data-origin="MW#7" class="slide" data-label="Trace evidence" data-speaker-notes="Avoid promising every reasoning block. Capture what the harness and provider expose with appropriate redaction. The environment’s final artifact matters more than the agent’s description of it.">
+  <div class="slide-head"><span class="crumb">Evals · evidence</span><span class="snum"></span></div>
+  <h2>Record the observable run</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Inputs, configuration, tool requests, results and timestamps.</li>
+      <li>Final files or external state, check output and exit statuses.</li>
+      <li>Usage categories, retries, failures and any unavailable evidence.</li>
+    </ul>
+  </div>
+  <p class="note">Telemetry is not a full transcript, and neither guarantees access to hidden model reasoning.</p>
+</section>
+
+<!-- 09 · Annotated trace -->
+<section data-slide-id="annotated-trace" data-origin="MW#8" class="slide" data-label="Annotated trace" data-speaker-notes="Replaces the assertion that half an illustrative trace was waste. The counterfactual is whether omitting the step preserves correctness and reduces work.">
+  <div class="slide-head"><span class="crumb">Evals · evidence</span><span class="snum"></span></div>
+  <h2>A repeated step is a question to investigate</h2>
+  <div class="zone">
+    <table class="tbl">
+      <thead><tr><th scope="col">Observed step</th><th scope="col">What to ask</th></tr></thead>
+      <tbody>
+        <tr><td>Read calc.py; edit it; read it again</td><td>Did the second read inspect the changed code?</td></tr>
+        <tr><td>Repeat a failed tool call</td><td>Did the environment or arguments change?</td></tr>
+        <tr><td>Restate the plan after a handoff</td><td>Did this restore missing requirements?</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Label a step waste only after checking its purpose and effect.</p>
+</section>
+
+<!-- 10 · Telemetry versus transcripts -->
+<section data-slide-id="telemetry-versus-transcripts" data-origin="MW#9" class="slide" data-label="Telemetry versus transcripts" data-speaker-notes="Logging settings and tool support determine what is available. Do not assume a standard exporter captures all prompts, outputs and hidden reasoning.">
+  <div class="slide-head"><span class="crumb">Evals · evidence</span><span class="snum"></span></div>
+  <h2>Use the right evidence for the question</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Usage and event telemetry</span><p>Find cost, duration and tool-failure patterns across runs.</p></div>
+      <div class="tile"><span class="lab">Transcript and artifacts</span><p>Explain a particular wrong result and inspect what actually changed.</p></div>
+    </div>
+  </div>
+  <p class="note"><a href="https://code.claude.com/docs/en/monitoring-usage">Claude Code monitoring documentation</a> describes the available metrics and events.</p>
+</section>
+
+<!-- 11 · Results worksheet -->
+<section data-slide-id="results-worksheet" data-origin="MW#10" class="slide" data-label="Results worksheet" data-speaker-notes="Use the same starting repository for each trial and prevent artifacts leaking between variants. Separate development cases from held-out checks.">
+  <div class="slide-head"><span class="crumb">Evals · results</span><span class="snum"></span></div>
+  <h2>Keep failed runs in the comparison</h2>
+  <div class="zone">
+    <table class="tbl">
+      <thead><tr><th scope="col">Per trial</th><th scope="col">Record</th></tr></thead>
+      <tbody>
+        <tr><td>Identity</td><td>Case, variant, run number and versioned environment.</td></tr>
+        <tr><td>Outcome</td><td>Acceptance checks, rubric scores and evidence paths.</td></tr>
+        <tr><td>Work</td><td>Uncached input, cache writes/reads, output and retries.</td></tr>
+        <tr><td>Operational result</td><td>Time, total cost, review effort and error reason.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Aggregate success rate and total spend over all trials. Do not report only successful attempts.</p>
+</section>
+
+<!-- 12 · Grading exercise -->
+<section data-slide-id="grading-exercise" data-origin="MW#11" class="slide" data-label="Grading exercise" data-speaker-notes="A fails zero VAT. B fails the comma-containing customer field. Rounding is untested in both, so mark unknown rather than inventing a pass. See exercise-materials.md for the synthetic CSV fixtures.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>Score two synthetic outputs</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Exercise</span><span>10 MIN · NO MODEL CALL NEEDED</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tp">A:</span> net=<span class="tn">100</span>, VAT=<span class="tn">21</span>, gross=<span class="tn">121</span> for BOTH <span class="tn">21%</span> and <span class="tn">0%</span> orders.</span>
+        <span class="l"><span class="tp">B:</span> correct totals for both; customer <span class="ts">ACME, Ltd</span> is unquoted.</span>
+        <span class="l"></span>
+        <span class="l">Grade against the four cases. Which outputs fail?</span>
+        <span class="l">What evidence is still missing?</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Output: a scored worksheet with explanations. Neither candidate is ready to accept.</p>
+</section>
+
+<!-- 13 · Exercise debrief -->
+<section data-slide-id="exercise-debrief" data-origin="MW#12" class="slide" data-label="Exercise debrief" data-speaker-notes="A single missing critical case is enough to block acceptance. The next experiment should exercise rounding and repair the known failures. Avoid choosing B simply because it has more passes; it still fails a requirement.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>A good report includes unknowns</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Check</th><th scope="col">A</th><th scope="col">B</th></tr></thead>
+      <tbody>
+        <tr><td>21% VAT totals</td><td>pass</td><td>pass</td></tr>
+        <tr><td>Zero VAT totals</td><td>fail</td><td>pass</td></tr>
+        <tr><td>Half-up rounding</td><td>not tested</td><td>not tested</td></tr>
+        <tr><td>CSV quoting</td><td>not tested</td><td>fail</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">No measured speed or token-cost result exists for these synthetic outputs.</p>
+</section>
+
+<!-- 14 · Progress and regression checks -->
+<section data-slide-id="progress-and-regression-checks" data-origin="BP#18" class="slide" data-label="Progress and regression checks" data-speaker-notes="This replaces secondary sprint statistics with a concrete engineering example. The target can change intentionally, but changes must be reviewed and separated from performance claims.">
+  <div class="slide-head"><span class="crumb">Evals · iteration</span><span class="snum"></span></div>
+  <h2>Use one metric for improvement and a guardrail for damage</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Improvement target</span><p>Reduce export latency on the same fixture and environment.</p></div>
+      <div class="tile"><span class="lab">Regression guardrail</span><p>Keep VAT correctness, CSV shape and memory use within the accepted limits.</p></div>
+    </div>
+  </div>
+  <p class="note">Do not improve the score by weakening the workload or grader.</p>
+  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">supporting documentation</a></p>
+</section>
+
+<!-- 15 · Avoid overfitting -->
+<section data-slide-id="avoid-overfitting" data-origin="BP#20" class="slide" data-label="Avoid overfitting" data-speaker-notes="Retain the hillclimbing lesson without a long benchmark table. Repeat runs and preserve cases that protect against regressions.">
+  <div class="slide-head"><span class="crumb">Evals · iteration</span><span class="snum"></span></div>
+  <h2>Keep some cases out of prompt tuning</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Develop on cases that expose known failures.</li>
+      <li>Hold back different invoice variants for the final comparison.</li>
+      <li>Inspect grader mistakes and near-duplicate cases before celebrating a score.</li>
+    </ul>
+  </div>
+  <p class="note">A better development score is evidence to investigate, not proof of general improvement.</p>
+  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">supporting documentation</a></p>
+</section>
+
+<!-- 16 · Close -->
+<section data-slide-id="m10-close" data-origin="MW#18" class="slide" data-label="Close" data-speaker-notes="The practical takeaway is an evaluation action, not allegiance to a model tier.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Change one thing and keep the acceptance bar</h2>
+  <div class="zone">
+    <ol class="bul">
+      <li>Choose representative cases and calibrate the grader.</li>
+      <li>Compare variants on repeated, isolated trials.</li>
+      <li>Inspect failures, then keep the change only if the complete result improves.</li>
+    </ol>
+  </div>
+  <p class="note">Keep separate cases for the final check so prompt tuning does not simply memorize the test set.</p>
+  <p class="src"><a href="course-11-models-and-where-to-run.html">Next: module 11 · Models, effort &amp; where to run</a></p>
+</section>
+
+<!-- 17 · Sources -->
+<section data-slide-id="m10-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Anthropic</h3>
+        <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents<span class="u">anthropic.com/engineering/demystifying-evals-for-ai-age…</span></a>
+        <a href="https://claude.dev/blog/automating-eval-design-and-hillclimbing/">Automating eval design and hillclimbing<span class="u">claude.dev/blog/automating-eval-design-and-hillclimbing</span></a>
+        <a href="https://www.anthropic.com/research/infrastructure-noise">Further reading · Infrastructure noise in coding evals<span class="u">anthropic.com/research/infrastructure-noise</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Docs and further reading</h3>
+        <a href="https://code.claude.com/docs/en/monitoring-usage">Claude Code · monitoring usage<span class="u">code.claude.com/docs/en/monitoring-usage</span></a>
+        <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing effective tools for agents<span class="u">anthropic.com/engineering/writing-tools-for-agents</span></a>
+        <a href="https://www.anthropic.com/research/building-strong-safety-evaluations">Further reading · Building strong safety evaluations<span class="u">anthropic.com/research/building-strong-safety-evaluatio…</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Further-reading posts are listed by title; the slides cite only the posts named on them. <a href="new/">Course overview</a>.</p>
+</section>
+
+<!-- 18 · Configuration worksheet -->
+<section data-slide-id="configuration-worksheet" data-origin="MWr#2" class="slide" data-label="Configuration worksheet" data-speaker-notes="Replaces the alternative-model catalogue with a reproducible comparison record. Published model cards and exact runtime docs belong with any actual experiment.">
+  <div class="slide-head"><span class="crumb">Appendix · configuration</span><span class="snum"></span></div>
+  <h2>Record what you are comparing</h2>
+  <div class="zone">
+    <table class="tbl">
+      <thead><tr><th scope="col">Layer</th><th scope="col">Record before running</th></tr></thead>
+      <tbody>
+        <tr><td>Model</td><td>Exact identifier, effort and generation settings.</td></tr>
+        <tr><td>Harness</td><td>Version, prompts, tools, permissions and retry logic.</td></tr>
+        <tr><td>Routing service</td><td>Provider selection, fallback behavior and data path.</td></tr>
+        <tr><td>Local runtime</td><td>Quantization, hardware, context and concurrency.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">A changed harness can change the result even with the same model.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

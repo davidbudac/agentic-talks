@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>What an agent is · Module 1a</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  What an agent is: module 1a of the Agentic Development course (part I, 30 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m01a-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 1a, thirty minutes, for developers new to agents. No prerequisites. One running example: an invoice total that is missing 21 percent VAT. A live demo is optional; the illustrative trace teaches the same sequence. Product and price details are in the dated landscape snapshot, not here.">
+  <div class="slide-head"><span class="crumb">Agentic development · part I · module 1a</span><span class="snum"></span></div>
+  <h1>What an<br>agent is</h1>
+  <p class="sub">The model, the harness, and the loop that turns a chat into work.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>30 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · The hook -->
+<section data-slide-id="hook-one-line" data-origin="AI#2" class="slide" data-label="The hook" data-speaker-notes="Introduce this as an illustrative four-step invoice example, not a recording of a benchmark. The expected tax rule comes from the task and test. Passing this one test does not establish all invoice behavior. We return to the same example throughout.">
+  <div class="slide-head"><span class="crumb">The hook</span><span class="snum"></span></div>
+  <h2>You type one line. It does the rest.</h2>
+  <div class="zone">
+    <div class="cc">
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/invoice-app</span></div>
+      <div class="cc-body">
+        <div class="u">the invoice test is failing — fix it</div>
+        <div class="t err"><b>Bash</b>(pytest tests/test_invoice.py -q)</div>
+        <div class="r"><span class="e">FAILED</span> test_vat — expected 121.00, got 100.00</div>
+        <div class="t"><b>Read</b>(invoice.py)</div>
+        <div class="r">VAT is never applied to the total</div>
+        <div class="t"><b>Update</b>(invoice.py)</div>
+        <div class="d del">  return net</div>
+        <div class="d add">  return net * (1 + order.vat_rate)</div>
+        <div class="t"><b>Bash</b>(pytest tests/test_invoice.py -q)</div>
+        <div class="r"><span class="ok">1 passed</span></div>
+        <div class="m">Fixed: the total now applies the order's 21% VAT.</div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Illustrative trace: a passing test is evidence for that case. Review the diff and relevant edge cases before accepting the change.</p>
+</section>
+
+<!-- 03 · Chatbot vs agent -->
+<section data-slide-id="chatbot-vs-agent" data-origin="AI#3" class="slide" data-label="Chatbot vs agent" data-speaker-notes="Anchor on what the room already knows: ChatGPT in a browser tab. Walk the left tile as the familiar routine — it tells you what to do, and you do the copying, pasting and running yourself. Then the right tile: the agent does those steps itself and you review at the end. Land the note hard — it is often the very same model underneath; what changed is the machinery wrapped around it, which is exactly where we go next.">
+  <div class="slide-head"><span class="crumb">Core · chatbot vs agent</span><span class="snum"></span></div>
+  <h2>A chatbot answers. An agent acts.</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Chatbot — the one you know</span><p>You ask → it <b>tells you</b> what to do → <b>you</b> open the files, run the commands, paste the errors back… and repeat.</p></div>
+      <div class="tile key"><span class="lab">Agent</span><p>You ask → it <b>does the work itself</b> — reads the files, runs the commands, checks the result → <b>you review</b> at the end.</p></div>
+    </div>
+  </div>
+  <p class="note">The <b>model</b> proposes actions. The <b>harness</b> executes permitted tools. Together, repeating this process, they form an <b>agent</b>.</p>
+</section>
+
+<!-- 04 · Agenda -->
+<section data-slide-id="m01a-agenda" class="slide" data-label="Agenda" data-speaker-notes="Twenty seconds. The outcome of 1a is a mental model: who chooses an action, who runs it, and how the result comes back.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Understand the loop before you use it</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>What runs where</b><span>The model in the cloud, the harness on your machine.</span></li>
+      <li><b>The loop</b><span>Propose, run, observe, check: one lap at a time.</span></li>
+      <li><b>Getting started</b><span>Choose an interface and a way to pay.</span></li>
+    </ol>
+  </div>
+  <p class="note">Module 1b continues with context, permissions, project rules and tools.</p>
+</section>
+
+<!-- 05 · Model in the cloud -->
+<section data-slide-id="model-in-the-cloud" data-origin="AI#5" class="slide" data-label="Model in the cloud" data-speaker-notes="Define all three terms on this one diagram. This is the local CLI example: the harness runs with local files and tools, while inference is remote. Other products host the harness remotely; do not generalize this placement to every agent. The agent is the entire loop, not a third server.">
+  <div class="slide-head"><span class="crumb">Harness · what runs where</span><span class="snum"></span></div>
+  <h2>Model in the cloud, harness on your machine</h2>
+  <div class="zone">
+    <div class="fig">
+      <svg viewBox="0 0 1680 480" role="img" aria-label="You talk to the agent. The agent is Claude Code (the harness, running locally with your files and terminal) looping with the stateless model in the cloud.">
+        <!-- drawn 1:1 for a full-width figure under a two-line headline: 1680 × 480.
+             Agent boundary from column 3 (x 284); the harness box is the one clay element. -->
+        <defs>
+          <marker id="model-in-the-cloud-s05-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker>
+          <marker id="model-in-the-cloud-s05-d" class="dim" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker>
+        </defs>
+        <!-- you (outside the agent) -->
+        <rect class="dg-box" x="1" y="180" width="166" height="120" rx="2"/>
+        <text class="dg-t" x="84" y="236" text-anchor="middle">YOU</text>
+        <text class="dg-t mut" x="84" y="272" text-anchor="middle">you talk →</text>
+        <path class="dg-line" d="M167,240 H283" marker-end="url(#model-in-the-cloud-s05-a)"/>
+        <text class="dg-t mut" x="225" y="224" text-anchor="middle">chat</text>
+        <!-- agent: the whole running system -->
+        <rect class="dg-box outer" x="284" y="1" width="1395" height="478" rx="2"/>
+        <text class="dg-t" x="308" y="46">AGENT</text>
+        <text class="dg-t mut" x="410" y="46">= harness + model, in a loop</text>
+        <!-- your machine -->
+        <rect class="dg-box mid" x="308" y="72" width="544" height="388" rx="2"/>
+        <text class="dg-t acc" x="332" y="106">YOUR MACHINE (local)</text>
+        <rect class="dg-box key" x="332" y="128" width="496" height="140" rx="2"/>
+        <text class="dg-t" x="580" y="190" text-anchor="middle">CLAUDE CODE</text>
+        <text class="dg-t mut" x="580" y="226" text-anchor="middle">the harness</text>
+        <rect class="dg-box" x="332" y="348" width="236" height="88" rx="2"/>
+        <rect class="dg-box" x="592" y="348" width="236" height="88" rx="2"/>
+        <text class="dg-t" x="450" y="401" text-anchor="middle">your files</text>
+        <text class="dg-t" x="710" y="401" text-anchor="middle">▸ terminal</text>
+        <path class="dg-line" d="M450,268 V347" marker-end="url(#model-in-the-cloud-s05-a)"/>
+        <path class="dg-line" d="M710,268 V347" marker-end="url(#model-in-the-cloud-s05-a)"/>
+        <text class="dg-t mut" x="580" y="314" text-anchor="middle">runs actions</text>
+        <!-- cloud -->
+        <rect class="dg-box mid" x="1136" y="104" width="519" height="336" rx="2"/>
+        <text class="dg-t acc" x="1160" y="138">CLOUD</text>
+        <rect class="dg-box" x="1160" y="160" width="471" height="256" rx="2"/>
+        <text class="dg-t" x="1395" y="252" text-anchor="middle">MODEL</text>
+        <text class="dg-t mut" x="1395" y="296" text-anchor="middle">Claude model</text>
+        <text class="dg-t mut" x="1395" y="330" text-anchor="middle">stateless — no memory</text>
+        <!-- loop: harness ⇄ model -->
+        <path class="dg-line" d="M828,184 H1159" marker-end="url(#model-in-the-cloud-s05-a)"/>
+        <text class="dg-t acc" x="994" y="168" text-anchor="middle">sends context →</text>
+        <path class="dg-line dim" d="M1160,244 H829" marker-end="url(#model-in-the-cloud-s05-d)"/>
+        <text class="dg-t mut" x="994" y="278" text-anchor="middle">← next action</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">You talk to the <b>agent.</b> <b>Claude Code is the harness</b> — it runs locally with your files &amp; terminal, and loops with the <b>model in the cloud</b> (which stays stateless). The agent isn't a separate thing — <b>it's that loop.</b></p>
+</section>
+
+<!-- 06 · No memory in practice -->
+<section data-slide-id="no-memory-in-practice" data-origin="AI#6" class="slide" data-label="No memory in practice" data-speaker-notes="Explain this request-based example: the name can be recalled because the harness provides it in the request. Products may store history or durable memories, but the model needs relevant information supplied for the current call. We no longer need the Memento analogy or a separate memory recap.">
+  <div class="slide-head"><span class="crumb">Model · example</span><span class="snum"></span></div>
+  <h2>"No memory" in practice</h2>
+  <div class="zone">
+    <div class="split">
+      <ul class="bul">
+        <li>There's no "conversation" on the model's side.</li>
+        <li>Each call hands it the <b>whole history</b> as one flat list:</li>
+      </ul>
+      <div class="fig">
+        <svg viewBox="0 0 828 562" role="img" aria-label="The request on turn 3 repeats the whole chat in order: you said My name is David, it replied, you now ask what your name is; the question is answerable only because the first line was re-sent">
+          <!-- drawn 1:1 for a split figure under a one-line headline: 828 × 562.
+               Source code-comment as caption; three message rows in request order (no line numbers);
+               the first row is the clay element; the source's trailing comment links back to it. -->
+          <defs><marker id="no-memory-in-practice-s06-d" class="dim" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker></defs>
+          <text class="dg-t mut" x="0" y="24"># What the model is handed on turn 3 —</text>
+          <text class="dg-t mut" x="0" y="54">the WHOLE chat, again:</text>
+          <rect class="dg-box key" x="1" y="92" width="760" height="100" rx="2"/>
+          <text class="dg-t acc" x="32" y="149">you said:</text>
+          <text class="dg-t" x="246" y="151">"My name is David."</text>
+          <rect class="dg-box" x="1" y="220" width="760" height="100" rx="2"/>
+          <text class="dg-t acc" x="32" y="277">it replied:</text>
+          <text class="dg-t" x="246" y="279">"Nice to meet you, David."</text>
+          <rect class="dg-box" x="1" y="348" width="760" height="100" rx="2"/>
+          <text class="dg-t acc" x="32" y="405">you now ask:</text>
+          <text class="dg-t" x="246" y="407">"What's my name?"</text>
+          <text class="dg-t mut" x="0" y="520">← answerable only because line 1 was re-sent</text>
+          <path class="dg-line dim" d="M640,513 H800 V142 H763" marker-end="url(#no-memory-in-practice-s06-d)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <p class="note">Delete the first line and the model <b>can't answer.</b> The "memory" lives in the request — not the model.</p>
+</section>
+
+<!-- 07 · What one turn sends -->
+<section data-slide-id="what-one-turn-sends" data-origin="AI#7" class="slide" data-label="What one turn sends" data-speaker-notes="Point to the five groups. Do not imply every file in the repository is automatically sent: only supplied or retrieved content is present. Later, summaries can replace older history. We define context and tokens here instead of asking the room to memorize a glossary.">
+  <div class="slide-head"><span class="crumb">The request</span><span class="snum"></span></div>
+  <h2>One message sits inside a larger request</h2>
+  <div class="zone">
+    <div class="cc">
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/invoice-app</span></div>
+      <div class="cc-body">
+        <div class="u">/context</div>
+        <div class="r"><b class="ctx-title">Context Usage</b>  54.3k / 200k tokens (27%)</div>
+        <div class="ctx">
+          <div class="ctx-grid"><i class="ks"></i><i class="ks"></i><i class="ks"></i><i class="ks"></i><i class="ks"></i><i class="ks"></i><i class="ks"></i><i class="ks"></i><i class="ks"></i><i class="kp"></i><i class="kh"></i><i class="kh"></i><i class="kh"></i><i class="kh"></i><i class="kh"></i><i class="kh"></i><i class="kt"></i><i class="kt"></i><i class="kt"></i><i class="kt"></i><i class="kt"></i><i class="kt"></i><i class="kt"></i><i class="kt"></i><i class="kt"></i><i class="kt"></i><i class="kt"></i><i class="kt"></i><i class="ky"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i><i class="kf"></i></div>
+          <div class="ctx-legend">
+            <div><i class="ks"></i><b>System prompt + tools</b><em>18.2k</em><span>role, rules and tool descriptions</span></div>
+            <div><i class="kp"></i><b>Memory files</b><em>0.6k</em><span>CLAUDE.md: how to run the tests</span></div>
+            <div><i class="kh"></i><b>Messages</b><em>11.4k</em><span>the task and earlier results</span></div>
+            <div><i class="kt"></i><b>Tool results</b><em>24.0k</em><span>invoice.py and the failing test</span></div>
+            <div class="you"><i class="ky"></i><b>Your message</b><em>0.1k</em><span>"fix the missing VAT"</span></div>
+            <div class="free"><i class="kf"></i><b>Free space</b><em>145.7k</em><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note"><b>Context</b> is the information supplied for this call. <b>Tokens</b> are the chunks used to measure it.</p>
+</section>
+
+<!-- 08 · Optional demo -->
+<section data-slide-id="optional-demo" data-origin="AI#8" class="slide" data-label="Optional demo" data-speaker-notes="Use a prepared disposable project with no production credentials. Explain the allowed files and commands before starting. Inspect one tool call, the final test output and the diff. If the run finishes early, use its transcript for later discussion. Do not weaken permissions to avoid a pause. Without a prepared project, use the explicitly illustrative trace.">
+  <div class="slide-head"><span class="crumb">Optional live example</span><span class="snum"></span></div>
+  <h2>Watch one bounded task</h2>
+  <div class="zone">
+    <div class="cc">
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/invoice-app</span></div>
+      <div class="cc-body">
+        <div class="in">Fix the invoice calculation so the VAT test passes.
+  Do not change the test or unrelated files.
+  Run the relevant tests and show the final diff.<span class="caret"></span></div>
+        <div class="hint">? for shortcuts</div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Optional live run: use a disposable project and scoped permissions. The next slide provides an illustrative trace if no demo is available.</p>
+</section>
+
+<!-- 09 · The agent loop -->
+<section data-slide-id="the-agent-loop" data-origin="AI#9" class="slide" data-label="The agent loop" data-speaker-notes="Let the animation run once. Use one call/result pair from a live or completed transcript; the task does not need to still be running. Distinguish the model deciding to stop from the human acceptance check. The next slide makes the loop concrete.">
+  <div class="slide-head"><span class="crumb">Agent · the loop</span><span class="snum"></span></div>
+  <h2>An agent is a loop</h2>
+  <div class="zone">
+    <div class="split">
+      <ol class="bul">
+        <li><b>Propose:</b> the model chooses the next action.</li>
+        <li><b>Run:</b> the harness executes it under the configured permissions.</li>
+        <li><b>Observe:</b> the result returns as context for the next step.</li>
+        <li><b>Check:</b> stop when the task is verified, or ask when blocked.</li>
+      </ol>
+      <div class="fig">
+        <!-- Remotion animation (remotion/src/AgentLoop.tsx), ivory render -->
+        <video src="assets/anim/agent-loop-ivory.mp4" width="1152" height="912" autoplay muted loop playsinline aria-label="The agent loop: model proposes an action, harness runs it, result returns to the model, repeat until done"></video>
+      </div>
+    </div>
+  </div>
+  <p class="note">In a live run or a finished transcript, point to one tool call and its result. That is one lap of the loop.</p>
+</section>
+
+<!-- 10 · The loop, worked example -->
+<section data-slide-id="the-loop-worked-example" data-origin="AI#10" class="slide" data-label="The loop, worked example" data-speaker-notes="Each tool call and result is one lap. Read the trace top to bottom and point to the same task from the hook. The passing test demonstrates the example, while diff review and additional relevant checks establish acceptance.">
+  <div class="slide-head"><span class="crumb">The loop</span><span class="snum"></span></div>
+  <h2>The invoice fix, step by step</h2>
+  <div class="zone">
+    <div class="cc">
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/invoice-app</span></div>
+      <div class="cc-body">
+        <div class="u">fix the missing VAT</div>
+        <div class="t err"><b>Bash</b>(python -m unittest tests.test_invoice)</div>
+        <div class="r"><span class="e">FAIL</span>: test_vat — AssertionError: 100.0 != 121.0</div>
+        <div class="t"><b>Read</b>(invoice.py)</div>
+        <div class="m">The total is never multiplied by the order's VAT rate.</div>
+        <div class="t"><b>Update</b>(invoice.py)</div>
+        <div class="d del">  return net</div>
+        <div class="d add">  return net * (1 + order.vat_rate)</div>
+        <div class="t"><b>Bash</b>(python -m unittest tests.test_invoice)</div>
+        <div class="r"><span class="ok">OK</span> — Ran 1 test</div>
+        <div class="m">One line changed. Review the diff for scope and edge cases.</div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Illustrative trace. The model requests the actions; the harness runs them and returns the results.</p>
+</section>
+
+<!-- 11 · Thinking -->
+<section data-slide-id="thinking" data-origin="AI#11" class="slide" data-label="Thinking" data-speaker-notes="The diagram is a teaching illustration, not access to a real private scratchpad. Merge the old thinking caveat here: visible reasoning is not guaranteed to faithfully expose the cause of a decision. Explain the practical tradeoff without universal effort defaults or a live timing dependency.">
+  <div class="slide-head"><span class="crumb">Thinking · how it works</span><span class="snum"></span></div>
+  <h2>The model thinks before it answers</h2>
+  <div class="zone">
+    <div class="split flip">
+      <div class="fig">
+        <svg viewBox="0 0 828 562" role="img" aria-label="Illustration of intermediate reasoning before an answer; not a captured internal trace">
+          <!-- drawn 1:1 for a split figure under a one-line headline: 828 × 562 -->
+          <defs><marker id="thinking-s11-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker></defs>
+          <rect class="dg-box" x="284" y="1" width="260" height="72" rx="2"/>
+          <text class="dg-t" x="414" y="46" text-anchor="middle">PROMPT</text>
+          <path class="dg-line" d="M414,73 V119" marker-end="url(#thinking-s11-a)"/>
+          <rect class="dg-box outer" x="1" y="120" width="826" height="300" rx="2"/>
+          <text class="dg-t acc" x="32" y="164">ILLUSTRATIVE REASONING</text>
+          <text class="dg-t mut" x="32" y="218">• recall the VAT rule (21%)</text>
+          <text class="dg-t mut" x="32" y="260">• 100 × 1.21 = 121</text>
+          <text class="dg-t mut" x="32" y="302">• so the test expects the tax added</text>
+          <text class="dg-t mut" x="32" y="376">(these reasoning tokens cost money too)</text>
+          <path class="dg-line" d="M414,420 V488" marker-end="url(#thinking-s11-a)"/>
+          <rect class="dg-box key" x="284" y="489" width="260" height="72" rx="2"/>
+          <text class="dg-t" x="414" y="534" text-anchor="middle">ANSWER</text>
+        </svg>
+      </div>
+      <ul class="bul">
+        <li>Reasoning gives the model room to work through intermediate steps before answering or acting.</li>
+        <li>More effort can help a difficult diagnosis; it also takes more time and tokens.</li>
+        <li>For the invoice task, verify the VAT rule and run the test. A plausible explanation alone is not evidence.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Visible thinking may be a summary. Judge the result and the checks, not how convincing the narration sounds.</p>
+</section>
+
+<!-- 12 · Choose an interface -->
+<section data-slide-id="choose-an-interface" data-origin="AI#12" class="slide" data-label="Choose an interface" data-speaker-notes="The loop is the same teaching model across surfaces, but capabilities and permissions differ. Let beginners start with the surface they understand; avoid turning this into a catalogue of products.">
+  <div class="slide-head"><span class="crumb">Getting started</span><span class="snum"></span></div>
+  <h2>Choose the interface you already work in</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>Terminal</h3><p>Run a coding agent beside your commands and tests.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>Editor</h3><p>Review and change code inside your existing development workflow.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>App or web</h3><p>Give a task, inspect progress, and review the returned files.</p></div>
+    </div>
+  </div>
+  <p class="note">Look for clear permissions, visible changes and a way to run checks. Model and product lists are in the landscape snapshot.</p>
+</section>
+
+<!-- 13 · Choose a billing route -->
+<section data-slide-id="choose-a-billing-route" data-origin="AI#13" class="slide" data-label="Choose a billing route" data-speaker-notes="Do not claim the API has no cap: budgets, rate limits and provider limits still matter. Avoid prescribing subscription credentials for custom automation. Detailed historical plan tables are in the dated landscape snapshot.">
+  <div class="slide-head"><span class="crumb">Getting started</span><span class="snum"></span></div>
+  <h2>Two ways to pay for the work</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Subscription</span><p>A plan for using an app or coding tool, subject to its usage limits.</p></div>
+      <div class="tile"><span class="lab">Metered API</span><p>Usage-based billing for integrations and automated workloads. Set a budget and monitor it.</p></div>
+    </div>
+  </div>
+  <p class="note">Check the chosen product’s plan, supported access route and limits. Price per token is only one part of the cost of a completed task.</p>
+</section>
+
+<!-- 14 · Close -->
+<section data-slide-id="m01a-close" class="slide" data-label="Close" data-speaker-notes="Close 1a with a concrete action. If 1b follows straight away, skip the questions here and take them at the end of 1b.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Watch one lap of the loop</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Name the parts</b><span>Find the model, the harness and the client in the tool you use.</span></li>
+      <li><b>Read a trace</b><span>Follow one tool call and its result in a transcript.</span></li>
+      <li><b>Pick a surface</b><span>Terminal, editor or app, with permissions you can see.</span></li>
+    </ol>
+  </div>
+  <p class="note"><a href="course-01b-guiding-an-agent.html">Next: module 1b · Guiding an agent</a></p>
+</section>
+
+<!-- 15 · Sources -->
+<section data-slide-id="m01a-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Models and thinking</h3>
+        <a href="https://platform.claude.com/docs/en/models/overview">Claude models overview<span class="u">platform.claude.com/docs/en/models/overview</span></a>
+        <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Extended and adaptive thinking<span class="u">platform.claude.com/docs/en/build-with-claude/thinking</span></a>
+        <a href="https://www.anthropic.com/research/reasoning-models-dont-say-think">Reasoning models don’t always say what they think<span class="u">anthropic.com/research/reasoning-models-dont-say-think</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Harnesses and plans</h3>
+        <a href="https://claude.com/pricing">Claude plans and pricing<span class="u">claude.com/pricing</span></a>
+        <a href="https://openai.com/codex">OpenAI Codex<span class="u">openai.com/codex</span></a>
+        <a href="https://github.com/openai/codex">Codex CLI source<span class="u">github.com/openai/codex</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sources checked October–November 2026. Examples are illustrative unless attributed. <a href="new/">Course overview</a>.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

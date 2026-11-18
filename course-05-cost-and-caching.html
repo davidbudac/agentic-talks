@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cost &amp; prompt caching · Module 5</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Cost & prompt caching: module 5 of the Agentic Development course (part II, 30 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m05-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 5, thirty minutes. Builds on module 3: every call resends the history. Worked numbers use Claude Opus 5.5 list prices; they are illustrative, not a measured bill.">
+  <div class="slide-head"><span class="crumb">Agentic development · part II · module 5</span><span class="snum"></span></div>
+  <h1>Cost &amp;<br>caching</h1>
+  <p class="sub">Count each billing category, then reuse what you resend.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>30 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · Agenda -->
+<section data-slide-id="m05-agenda" class="slide" data-label="Agenda" data-speaker-notes="The first section is arithmetic, the second mechanism, the third verification.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Count the work, then reuse it</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Count the work</b><span>Billing categories and one worked bill.</span></li>
+      <li><b>Reuse the prefix</b><span>How prompt caching works and when it pays.</span></li>
+      <li><b>Check it</b><span>Lifetime, usage fields and fan-out.</span></li>
+    </ol>
+  </div>
+  <p class="note">Same invoice session, priced request by request.</p>
+</section>
+
+<!-- 03 · Local and cloud map -->
+<section data-slide-id="local-and-cloud-map" data-origin="SP#3" class="slide" data-label="Local and cloud map" data-speaker-notes="Preserve the local-versus-cloud distinction from the original map. The harness coordinates helpers; the provider processes requests. Do not infer that no local state exists just because this prompt cache lives at the provider.">
+  <div class="slide-head"><span class="crumb">Cost · where the work happens</span><span class="snum"></span></div>
+  <h2>Where the work happens in this example</h2>
+  <div class="zone">
+    <div class="fig">
+      <svg viewBox="0 0 1680 480" role="img" aria-label="Your computer runs the harness, lead and helper loops and local test tools; the provider cloud runs the API endpoint, model inference and provider prompt cache; requests cross the network and responses return">
+        <defs>
+          <marker id="local-and-cloud-map-s03-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker>
+        </defs>
+        <!-- boundaries: columns 1–4 and 9–12 -->
+        <rect class="dg-box outer" x="1" y="1" width="542" height="478" rx="2"/>
+        <rect class="dg-box outer" x="1137" y="1" width="542" height="478" rx="2"/>
+        <text class="dg-t" x="40" y="60">Your computer</text>
+        <!-- components -->
+        <rect class="dg-box" x="40" y="88" width="464" height="100" rx="2"/>
+        <rect class="dg-box" x="40" y="212" width="464" height="100" rx="2"/>
+        <rect class="dg-box" x="40" y="336" width="464" height="100" rx="2"/>
+        <text class="dg-t" x="272" y="147" text-anchor="middle">Harness</text>
+        <text class="dg-t" x="272" y="271" text-anchor="middle">Lead + helper loops</text>
+        <text class="dg-t" x="272" y="395" text-anchor="middle">Local test tools</text>
+        <text class="dg-t" x="1176" y="60">Provider cloud</text>
+        <rect class="dg-box" x="1176" y="88" width="464" height="100" rx="2"/>
+        <rect class="dg-box" x="1176" y="212" width="464" height="100" rx="2"/>
+        <rect class="dg-box" x="1176" y="336" width="464" height="100" rx="2"/>
+        <text class="dg-t" x="1408" y="147" text-anchor="middle">API endpoint</text>
+        <text class="dg-t" x="1408" y="271" text-anchor="middle">Model inference</text>
+        <text class="dg-t" x="1408" y="395" text-anchor="middle">Provider prompt cache</text>
+        <!-- request out, response back, across the network -->
+        <path class="dg-line" d="M544,222 H1135" marker-end="url(#local-and-cloud-map-s03-a)"/>
+        <path class="dg-line" d="M1136,302 H545" marker-end="url(#local-and-cloud-map-s03-a)"/>
+        <text class="dg-t acc" x="840" y="271" text-anchor="middle">request → network → response</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">Example topology: a local harness calling a hosted model. Harnesses and tools can also run remotely.</p>
+</section>
+
+<!-- 04 · Token volume and cost -->
+<section data-slide-id="token-volume-and-cost" data-origin="AE#16" class="slide" data-label="Token volume and cost" data-speaker-notes="Input volume alone cannot establish the dominant cost. Output rates, reasoning usage, cache writes, cache hits, retries and tools all matter. Use provider usage records and avoid counting cached input twice. Subscription limits are a different accounting model.">
+  <div class="slide-head"><span class="crumb">Count the work</span><span class="snum"></span></div>
+  <h2>Count each billing category separately</h2>
+  <div class="zone">
+    <table class="tbl lg">
+      <thead><tr><th scope="col">Category</th><th scope="col">What to record</th></tr></thead>
+      <tbody>
+        <tr><td>Uncached input</td><td>New input processed at its applicable input rate.</td></tr>
+        <tr><td>Cache writes and reads</td><td>Separate token counts and the configured cache rates.</td></tr>
+        <tr><td>Generated output</td><td>Output usage, including billable reasoning where applicable.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Bill = sum of each category’s tokens × its rate, plus any separate tool or service fees.</p>
+</section>
+
+<!-- 05 · Output cost -->
+<section data-slide-id="output-cost" data-origin="CC#5" class="slide" data-label="Output cost" data-speaker-notes="Do not say output always dominates or cost and latency are the same lever. Queues, tools, input processing and generation can all contribute.">
+  <div class="slide-head"><span class="crumb">Cost · output</span><span class="snum"></span></div>
+  <h2>High input volume does not identify the largest cost</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Generated output may use a higher token rate than input.</li>
+      <li>Cached input may be much cheaper than newly processed input.</li>
+      <li>Reasoning, retries, cache writes and tool fees can change the balance.</li>
+    </ul>
+  </div>
+  <p class="note">Use the usage record and elapsed time; a shorter visible answer alone does not prove less computation.</p>
+</section>
+
+<!-- 06 · Worked cost example -->
+<section data-slide-id="worked-cost-example" data-origin="AE#17" class="slide" data-label="Worked cost example" data-speaker-notes="One request from the middle of the invoice session, priced at Claude Opus 5.5 list prices: $4 per million input tokens, $20 per million output, $0.20 per million for a cache read, $5 per million to write the 5-minute cache. 19,000 tokens of history were already cached, 3,700 are new, 1,600 come out. With the cache hit that is about 5 cents. Without a cache, all 22,700 input tokens are billed at $4: about 12 cents. The first request pays a little extra to write the cache, about 14 cents, and every later hit saves about 7 cents, so it pays for itself on the very next request. Held at this size for 20 requests: about $1.10 cached against $2.46 uncached. Output is the same in both, so the saving comes entirely from input.">
+  <div class="slide-head"><span class="crumb">Worked arithmetic · Opus 5.5</span><span class="snum"></span></div>
+  <h2>The cache cuts this request from 12¢ to 5¢</h2>
+  <div class="zone">
+    <div class="split even">
+      <div class="hero">
+        <div class="big">−59%</div>
+        <div class="bars">
+          <div class="bar" style="--v:.709"><span class="lab">First request · writes the cache</span><div class="track"><i></i><b>$0.1418</b></div></div>
+          <div class="bar" style="--v:.614"><span class="lab">No cache</span><div class="track"><i></i><b>$0.1228</b></div></div>
+          <div class="bar key" style="--v:.253"><span class="lab">Cache hit</span><div class="track"><i></i><b>$0.0506</b></div></div>
+          <div class="axis"><span style="--v:0">$0.00</span><span style="--v:.25">$0.05</span><span style="--v:.5">$0.10</span><span style="--v:.75">$0.15</span><span style="--v:1">$0.20</span></div>
+        </div>
+      </div>
+      <table class="tbl num">
+        <thead><tr><th scope="col">Cache hit · Opus 5.5 rates</th><th scope="col">Cost</th></tr></thead>
+        <tbody>
+          <tr><td>19,000 history × $0.20/M (cache read)</td><td>$0.0038</td></tr>
+          <tr><td>3,700 new input × $4/M</td><td>$0.0148</td></tr>
+          <tr><td>1,600 output × $20/M</td><td>$0.0320</td></tr>
+          <tr class="tot"><td>Total with the cache hit</td><td>$0.0506</td></tr>
+          <tr><td>Same request, no cache: 22,700 × $4/M + output</td><td>$0.1228</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="note">The cache write ($5/M) pays for itself on the next request. Twenty requests this size: ≈ $1.10 cached, ≈ $2.46 without.</p>
+</section>
+
+<!-- 07 · KV caching -->
+<section data-slide-id="kv-caching" data-origin="SP#12" class="slide" data-label="KV caching" data-speaker-notes="Keep the KV-cache animation as a conceptual example. Do not claim that harnesses never rewrite: compaction and corrections can be necessary. Cache behavior and pricing are provider specific. Break-even and cache lifetime follow on the next slides.">
+  <div class="slide-head"><span class="crumb">The bill · KV cache · how</span><span class="snum"></span></div>
+  <h2>Caching reuses work on a matching prefix</h2>
+  <div class="zone">
+    <div class="split">
+      <ul class="bul">
+        <li>A prompt cache can reuse computed state for eligible, matching earlier content.</li>
+        <li>Keep reusable instructions stable. Changes can invalidate the affected prefix and later content.</li>
+        <li>Inspect cache usage records: expiry, minimum length and provider rules affect whether you get a hit.</li>
+      </ul>
+      <div class="fig">
+        <!-- Remotion animation (remotion/src/KvCache.tsx), ivory render -->
+        <video src="assets/anim/kv-cache-ivory.mp4" width="1200" height="600" autoplay muted loop playsinline aria-label="Turn after turn, everything already sent becomes cached prefix (≥10x cheaper); only the appended tail of new tokens is fresh"></video>
+      </div>
+    </div>
+  </div>
+  <p class="note">Animation shows prefix reuse. Its price label is illustrative; rates vary. Cached content still occupies context.</p>
+</section>
+
+<!-- 08 · Shared prefix example -->
+<section data-slide-id="shared-prefix-example" data-origin="SP#13" class="slide" data-label="Shared prefix example" data-speaker-notes="For this Claude example, tools precede system content, then messages. Breakpoints determine writes. Avoid timestamps or changing task text inside the intended shared prefix.">
+  <div class="slide-head"><span class="crumb">Caching · prefix</span><span class="snum"></span></div>
+  <h2>Keep the shared material before the questions</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Request layout</span><span>PROMPT CACHING</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tp">Shared eligible prefix</span></span>
+        <span class="l">  tools + stable instructions + invoice schema</span>
+        <span class="l"></span>
+        <span class="l"><span class="tp">Request A:</span> Where is VAT applied?</span>
+        <span class="l"><span class="tp">Request B:</span> Where is CSV escaping handled?</span>
+        <span class="l"></span>
+        <span class="l">Changing the question need not change the shared prefix.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">A matching prefix must be eligible and already cached; stable text alone does not create a hit. <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Caching docs</a></p>
+</section>
+
+<!-- 09 · Cache break-even -->
+<section data-slide-id="cache-break-even" data-origin="SP#15" class="slide" data-label="Cache break-even" data-speaker-notes="The examples match common Claude cache-write multipliers, but reads differ across models. Cache entries must exist and remain eligible. With a 0.10 read multiplier, two requests at a double-price write cost 2.10 versus 2.00 uncached, so three are needed. Excludes varying tails, output and tool costs.">
+  <div class="slide-head"><span class="crumb">Worked arithmetic</span><span class="snum"></span></div>
+  <h2>Include the write before counting savings</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Worksheet</span><span>CACHE BREAK-EVEN</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tc">Same eligible prefix; all later requests hit the cache.</span></span>
+        <span class="l"><span class="tc">Normalize ordinary input cost to <span class="tn">1</span> per request.</span></span>
+        <span class="l"></span>
+        <span class="l"><span class="tp">Total cached cost</span> = w + (n − <span class="tn">1</span>)r</span>
+        <span class="l">Caching saves when <span class="tk">w + (n − 1)r &lt; n</span>.</span>
+        <span class="l"></span>
+        <span class="l"><span class="tp">Example r = 0.10:</span></span>
+        <span class="l">w = <span class="tn">1.25</span> <span class="tc">→</span> savings at <span class="tn">2</span> requests</span>
+        <span class="l">w = <span class="tn">2.00</span> <span class="tc">→</span> savings at <span class="tn">3</span> requests</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Illustrative multipliers: verify model, platform, TTL and expiry rules. A cache miss changes the calculation.</p>
+</section>
+
+<!-- 10 · Cache lifetime -->
+<section data-slide-id="cache-lifetime" data-origin="SP#16" class="slide" data-label="Cache lifetime" data-speaker-notes="Scoped to Claude documentation checked 3 October 2026. Do not generalize TTL rules to all model APIs. A short idle gap can still miss if the preceding response took most of the lifetime.">
+  <div class="slide-head"><span class="crumb">Caching · lifetime</span><span class="snum"></span></div>
+  <h2>Reuse depends on a live, eligible entry</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Claude documents a default five-minute cache lifetime and an optional one-hour lifetime.</li>
+      <li>A use refreshes the lifetime from the request start; generation time counts against it.</li>
+      <li>Minimum prefix length, matching, platform support and writes also determine hits.</li>
+    </ul>
+  </div>
+  <p class="note">Check the usage fields and current configuration. <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Provider caching documentation</a></p>
+</section>
+
+<!-- 11 · Verify cache usage -->
+<section data-slide-id="verify-cache-usage" data-origin="SP#17" class="slide" data-label="Verify cache usage" data-speaker-notes="Field names here are Claude API examples. Read the exact provider response schema; do not assume token totals exclude or include cache categories the same way across APIs. No measured readout is implied.">
+  <div class="slide-head"><span class="crumb">Caching · verify</span><span class="snum"></span></div>
+  <h2>Look for what was read and written</h2>
+  <div class="zone">
+    <table class="tbl lg">
+      <thead><tr><th scope="col">Usage record</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>cache_creation_input_tokens</code></td><td>New content written to the prompt cache.</td></tr>
+        <tr><td><code>cache_read_input_tokens</code></td><td>Input reused from a cache entry.</td></tr>
+        <tr><td>Uncached input and output</td><td>Additional work outside that cached read.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Zeros are a diagnostic clue, not proof of why the cache missed. Compare complete task cost.</p>
+</section>
+
+<!-- 12 · Cache tradeoffs -->
+<section data-slide-id="cache-tradeoffs" data-origin="BP#11" class="slide" data-label="Cache tradeoffs" data-speaker-notes="This replaces the blanket rule against mid-session model and tool changes. Cache invalidation is a cost to measure, not a veto on needed corrections.">
+  <div class="slide-head"><span class="crumb">Caching · tradeoffs</span><span class="snum"></span></div>
+  <h2>Preserve reuse when it serves the task</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Avoid accidental churn</span><p>Keep stable instructions and tool definitions stable where practical.</p></div>
+      <div class="tile"><span class="lab">Make necessary changes</span><p>Correct stale rules, change a failing configuration or compact when the task needs it.</p></div>
+    </div>
+  </div>
+  <p class="note">A cache hit is valuable only when the resulting work is useful.</p>
+  <p class="src">Applied example · <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">supporting documentation</a></p>
+</section>
+
+<!-- 13 · Warm-up before fan-out -->
+<section data-slide-id="warm-up-before-fan-out" data-origin="SP#18" class="slide" data-label="Warm-up before fan-out" data-speaker-notes="Reuse also depends on cache scope, identity, model and prefix eligibility. A generic fresh helper may have different instructions and tools from its siblings. Do not assume one shared cache across every agent.">
+  <div class="slide-head"><span class="crumb">Caching · fan-out</span><span class="snum"></span></div>
+  <h2>Concurrent requests do not guarantee shared hits</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Procedure</span><span>WARM-UP BEFORE FAN-OUT</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tn">1.</span> Prepare one eligible prefix and matching cache settings.</span>
+        <span class="l"><span class="tn">2.</span> Start a request that writes that prefix.</span>
+        <span class="l"><span class="tn">3.</span> Wait until its response begins and the entry is available.</span>
+        <span class="l"><span class="tn">4.</span> Send matching helper requests; inspect cache usage.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Cold simultaneous requests can duplicate cache writes. <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude cache limits</a></p>
+</section>
+
+<!-- 14 · Close -->
+<section data-slide-id="m05-close" class="slide" data-label="Close" data-speaker-notes="Ask the room to read the usage fields from one real request before the next module.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Measure one request, then one task</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Read usage</b><span>Separate uncached input, cache writes, cache reads and output.</span></li>
+      <li><b>Stabilise the prefix</b><span>Tools and instructions first; the question last.</span></li>
+      <li><b>Count the whole task</b><span>Retries and failed attempts included (module 11).</span></li>
+    </ol>
+  </div>
+  <p class="note"><a href="course-06-make-it-repeatable.html">Next: module 6 · Make it repeatable</a></p>
+</section>
+
+<!-- 15 · Sources -->
+<section data-slide-id="m05-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Claude docs</h3>
+        <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching<span class="u">platform.claude.com/docs/en/build-with-claude/prompt-ca…</span></a>
+        <a href="https://code.claude.com/docs/en/monitoring-usage">Claude Code · monitoring usage<span class="u">code.claude.com/docs/en/monitoring-usage</span></a>
+        <a href="https://platform.claude.com/docs/en/models/overview">Claude models overview<span class="u">platform.claude.com/docs/en/models/overview</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Anthropic blog</h3>
+        <a href="https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/">Prompt caching is everything<span class="u">claude.dev/blog/lessons-from-building-claude-code-promp…</span></a>
+        <a href="https://claude.dev/blog/what-a-task-costs-on-opus-5-5/">What a task costs on Opus 5.5<span class="u">claude.dev/blog/what-a-task-costs-on-opus-5-5</span></a>
+        <a href="https://claude.com/pricing">Claude plans and pricing<span class="u">claude.com/pricing</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sources checked October–November 2026. Examples are illustrative unless attributed. <a href="new/">Course overview</a>.</p>
+</section>
+
+<!-- 16 · Cache block -->
+<section data-slide-id="cache-block" data-origin="SPr#2" class="slide" data-label="Cache block" data-speaker-notes="Valid JSON example with no inline comment. Place the marker using the current API rules and inspect actual usage; the short text displayed alone is below many model minimums.">
+  <div class="slide-head"><span class="crumb">Appendix · cache block</span><span class="snum"></span></div>
+  <h2>A cache marker is not a cache guarantee</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>content block</span><span>JSON</span></div>
+      <div class="snip-body">
+        <span class="l">{</span>
+        <span class="l">  <span class="tp">&quot;type&quot;</span>: <span class="ts">&quot;text&quot;</span>,</span>
+        <span class="l">  <span class="tp">&quot;text&quot;</span>: <span class="ts">&quot;stable invoice rules and schema&quot;</span>,</span>
+        <span class="l">  <span class="tk">&quot;cache_control&quot;</span>: {<span class="tp">&quot;type&quot;</span>: <span class="ts">&quot;ephemeral&quot;</span>}</span>
+        <span class="l">}</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Claude block example. Eligibility, placement, earlier writes and lifetime still matter.</p>
+</section>
+
+<!-- 17 · Multiple breakpoints -->
+<section data-slide-id="multiple-breakpoints" data-origin="SPr#3" class="slide" data-label="Multiple breakpoints" data-speaker-notes="The original implied stable earlier blocks always hit. Reuse requires stored entries and a supported lookup path, not just unchanged text.">
+  <div class="slide-head"><span class="crumb">Appendix · breakpoints</span><span class="snum"></span></div>
+  <h2>Place breakpoints around real reuse</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>Mark stable boundaries that requests actually share.</li>
+      <li>A later change can preserve an earlier cached entry if a write exists there.</li>
+      <li>Do not assume lookup creates earlier entries that were never written.</li>
+    </ul>
+  </div>
+  <p class="note">See <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">the current lookup and breakpoint limits</a>.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

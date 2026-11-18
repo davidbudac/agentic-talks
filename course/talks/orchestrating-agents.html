@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Orchestrating Agents</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+<!--
+  PLAYLIST SOURCE for orchestrating-agents-ivory.html. Slides marked data-include come from the
+  course module decks (course-*.html); the others belong to this talk only.
+  Rebuild with `python3 course/build.py`. See course/README.md.
+-->
+
+<!--
+  Orchestrating Agents — Ivory conversion of orchestrating-agents.html (19 slides).
+  Design-only port: wording, slide order, data-label, data-origin-slide and
+  data-speaker-notes are unchanged. Revised clarity teaching path; see
+  reviews/2026-10-03-clarity/.
+  Ivory design system (DESIGN.md, ivory_design_system/).
+  Runs on the deck-stage component: ←/→, Space, Home/End,
+  number keys; R resets; N notes, P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<section data-origin-slide="1" class="slide title-slide" data-label="Title" data-speaker-notes="Deep dive · developers Revised October 2026. Worked examples are illustrative; no live run is required.">
+  <div class="slide-head"><span class="crumb">Deep dive · developers</span><span class="snum"></span></div>
+  <h1>Orchestrating<br>Agents</h1>
+  <p class="sub">Assign work, contain actions and review what returns.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span>David&nbsp;Budáč</div>
+    <div><span class="lab">Revised</span>October 2026</div>
+  </div>
+</section>
+
+<section data-origin-slide="2" class="slide" data-label="Agenda" data-speaker-notes="The ticket is illustrative. There is no required issue-tracker account or publishing step.">
+  <div class="slide-head"><span class="crumb">In practice</span><span class="snum"></span></div>
+  <h2>Follow one invoice ticket to a reviewed patch</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Coordinate</b><span>Assign work and resolve ownership.</span></li>
+      <li><b>Contain</b><span>Set the allowed files, network and runtime budget.</span></li>
+      <li><b>Integrate</b><span>Check evidence, combine changes and decide whether to accept.</span></li>
+    </ol>
+  </div>
+  <p class="note">One ticket: export net, VAT and gross invoice values as CSV.</p>
+</section>
+
+<section data-include="coordination-and-containment"></section>
+
+<section data-include="workflow-choice"></section>
+
+<section data-include="ticket-lifecycle"></section>
+
+<section data-include="static-ticket-walkthrough"></section>
+
+<section data-include="tool-boundary"></section>
+
+<section data-include="loop-failure-controls"></section>
+
+<section data-include="review-capacity"></section>
+
+<section data-include="a-skill"></section>
+
+<section data-include="rules-procedure-and-tool"></section>
+
+<section data-include="a-plugin"></section>
+
+<section data-include="skill-exercise"></section>
+
+<section data-include="skill-file-example"></section>
+
+<section data-include="mcp-and-cli"></section>
+
+<section data-include="tool-overhead"></section>
+
+<section data-include="interface-comparison-exercise"></section>
+
+<section data-origin-slide="31" class="slide" data-label="Next workflow" data-speaker-notes="Close with the ticket example: the result is a reviewed invoice export, not a busy dashboard.">
+  <div class="slide-head"><span class="crumb">In practice</span><span class="snum"></span></div>
+  <h2>Design the return and the review before fan-out</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>One owner per task and a clear integration point.</li>
+      <li>Enforced boundaries and a finite retry budget.</li>
+      <li>Evidence-bearing returns, checked against the original acceptance cases.</li>
+    </ul>
+  </div>
+  <p class="note">Choose interface and orchestration tools from observed needs.</p>
+  <p class="src"><a href="orchestrating-agents-reference.html">Optional reference material</a></p>
+</section>
+
+<section data-origin-slide="32" class="slide" data-label="Sources" data-speaker-notes="Leave the sources visible for questions. These links support the mechanisms and qualifications; the examples are teaching material, not benchmark measurements.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP architecture</a></li>
+      <li><a href="https://code.claude.com/docs/en/skills">Skills</a></li>
+      <li><a href="https://code.claude.com/docs/en/sub-agents">Subagents and isolation options</a></li>
+      <li><a href="https://code.claude.com/docs/en/sandboxing">Claude Code sandboxing</a></li>
+    </ul>
+  </div>
+  <p class="note">Primary documentation checked 3 October 2026. Examples are illustrative unless explicitly attributed.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

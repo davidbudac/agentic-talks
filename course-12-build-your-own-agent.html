@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Build your own agent · Module 12</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Build your own agent: module 12 of the Agentic Development course (part III, 60 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m12-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 12, sixty minutes, with a fifteen-minute exercise. Builds on everything before it, especially modules 3, 5, 9 and 10. Code is Python, checked against the Claude API reference and the Agent SDK documentation on 18 November 2026.">
+  <div class="slide-head"><span class="crumb">Agentic development · part III · module 12</span><span class="snum"></span></div>
+  <h1>Build your<br>own agent</h1>
+  <p class="sub">From one API call with tools to an agent you run, check and contain.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>60 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · Agenda -->
+<section data-slide-id="m12-agenda" class="slide" data-label="Agenda" data-speaker-notes="Spend the most time on the loop slides; the rest builds on them.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>From an API call to an agent you own</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Decide</b><span>Should this be an agent, and which way to run it?</span></li>
+      <li><b>Messages API</b><span>Tool definitions, the loop, stop reasons.</span></li>
+      <li><b>Agent SDK and MCP</b><span>Claude Code’s harness, with your tools.</span></li>
+      <li><b>Run it well</b><span>Caching, long runs, safety and evals.</span></li>
+    </ol>
+  </div>
+  <p class="note">Same invoice task, now with an agent you write yourself.</p>
+</section>
+
+<!-- 03 · Build or not -->
+<section class="slide" data-slide-id="build-or-not" data-label="Build or not" data-speaker-notes="Before writing an agent, check four things. Is the task multi-step and hard to specify in advance? Is the outcome worth the extra cost and latency of a loop? Can the model actually do this kind of task? And can mistakes be caught and undone, with tests, review or rollback? If any answer is no, a single model call or a fixed workflow from module 8 is the better tool. The invoice fix passes all four: it is multi-step, worth it, within the model's ability, and the tests catch mistakes.">
+  <div class="slide-head"><span class="crumb">Own agent · decide</span><span class="snum"></span></div>
+  <h2>Check four things before building an agent</h2>
+  <div class="zone">
+    <div class="cards c4">
+      <div class="tile"><span class="lab">01</span><h3>Complexity</h3><p>Multi-step and hard to specify in advance.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>Value</h3><p>Worth the extra cost and latency of a loop.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>Viability</h3><p>The model can do this kind of task.</p></div>
+      <div class="tile"><span class="lab">04</span><h3>Cost of error</h3><p>Mistakes are caught and undone: tests, review, rollback.</p></div>
+    </div>
+  </div>
+  <p class="note">If any answer is no, a single call or a fixed workflow is the better tool.</p>
+</section>
+
+<!-- 04 · Four ways -->
+<section class="slide" data-slide-id="four-ways" data-label="Four ways" data-speaker-notes="Two questions separate the options: who supplies the harness, meaning the loop and context management, and who hosts it. With the Messages API you can write the loop yourself, or let the SDK's tool runner run it over tools you define. The Claude Agent SDK is Claude Code packaged as a library, with built-in tools, permissions, hooks, subagents and compaction; you still host it. Managed Agents, in beta, runs the loop and a per-session sandbox for you. Do not confuse the tool runner with the Agent SDK: they are different packages. This module builds the first three; Managed Agents is the same idea with hosting included.">
+  <div class="slide-head"><span class="crumb">Own agent · options</span><span class="snum"></span></div>
+  <h2>Four ways to run an agent loop</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Approach</th><th scope="col">You write</th><th scope="col">Loop and hosting</th></tr></thead>
+      <tbody>
+        <tr><td>Messages API, manual loop</td><td>The loop and every tool</td><td>You build it and host it</td></tr>
+        <tr><td>SDK tool runner (beta)</td><td>The tool functions</td><td>The SDK runs the loop; you host it</td></tr>
+        <tr><td>Claude Agent SDK</td><td>A prompt and options</td><td>Claude Code’s harness as a library; you host it</td></tr>
+        <tr><td>Managed Agents (beta)</td><td>An agent config and your tools</td><td>Anthropic runs the loop and a sandbox</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Start with the least code you need to own. The tool runner and the Agent SDK are different packages.</p>
+</section>
+
+<!-- 05 · Tool definition -->
+<section class="slide" data-slide-id="tool-definition" data-label="Tool definition" data-speaker-notes="A client tool is a name, a description and a JSON schema for its input. The description is a prompt: say what the tool returns and when to use it. With strict set to true, the input Claude produces is guaranteed to validate against the schema; the schema then needs additionalProperties false and a required list. Nothing runs yet: this is only a declaration you send with each request.">
+  <div class="slide-head"><span class="crumb">Own agent · Messages API</span><span class="snum"></span></div>
+  <h2>Declare a tool with a schema</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>tools.py</span><span>PYTHON</span></div>
+      <div class="snip-body">
+        <span class="l">tools = [{</span>
+        <span class="l">    <span class="ts">"name"</span>: <span class="ts">"get_order"</span>,</span>
+        <span class="l hl">    <span class="ts">"description"</span>: <span class="ts">"Look up one order by ID. Returns net amount, VAT rate and customer."</span>,</span>
+        <span class="l">    <span class="ts">"input_schema"</span>: {</span>
+        <span class="l">        <span class="ts">"type"</span>: <span class="ts">"object"</span>,</span>
+        <span class="l">        <span class="ts">"properties"</span>: {<span class="ts">"order_id"</span>: {<span class="ts">"type"</span>: <span class="ts">"string"</span>}},</span>
+        <span class="l">        <span class="ts">"required"</span>: [<span class="ts">"order_id"</span>],</span>
+        <span class="l">        <span class="ts">"additionalProperties"</span>: <span class="tk">False</span>},</span>
+        <span class="l">    <span class="ts">"strict"</span>: <span class="tk">True</span>,</span>
+        <span class="l">}]</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">The description is a prompt: say what the tool returns and when to use it.</p>
+</section>
+
+<!-- 06 · Tool round trip -->
+<section class="slide" data-slide-id="tool-round-trip" data-label="Tool round trip" data-speaker-notes="When Claude wants a tool, the response stops with stop_reason tool_use and contains a tool_use block with an id, a name and an input. Your code runs the tool. The next request carries the whole assistant turn, then a user turn with a tool_result for each tool_use id. A failure is still a result: return it with is_error true and a message that says what would work. Do not drop it, or the model is left guessing. If Claude asked for several tools at once, send all the results back in one user message.">
+  <div class="slide-head"><span class="crumb">Own agent · Messages API</span><span class="snum"></span></div>
+  <h2>The model asks; your code runs it</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>one round trip</span><span>JSON</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tc"># response.stop_reason == "tool_use"; the content includes</span></span>
+        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_use"</span>, <span class="tp">"id"</span>: <span class="ts">"toolu_01A"</span>, <span class="tp">"name"</span>: <span class="ts">"get_order"</span>, <span class="tp">"input"</span>: {<span class="tp">"order_id"</span>: <span class="ts">"INV-1042"</span>}}</span>
+        <span class="l"><span class="tc"># your next request: the assistant turn, then a user turn with</span></span>
+        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_result"</span>, <span class="tp">"tool_use_id"</span>: <span class="ts">"toolu_01A"</span>, <span class="tp">"content"</span>: <span class="ts">"net 100.00, VAT rate 21%"</span>}</span>
+        <span class="l"><span class="tc"># a failure is still a result, flagged for the model</span></span>
+        <span class="l hl">{<span class="tp">"type"</span>: <span class="ts">"tool_result"</span>, <span class="tp">"tool_use_id"</span>: <span class="ts">"toolu_01B"</span>, <span class="tp">"is_error"</span>: <span class="tk">true</span>,</span>
+        <span class="l"> <span class="tp">"content"</span>: <span class="ts">"Order INV-9999 not found. IDs look like INV-1042."</span>}</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Send every tool_result for one turn back together, in a single user message.</p>
+</section>
+
+<!-- 07 · Manual loop -->
+<section class="slide" data-slide-id="manual-loop" data-label="Manual loop" data-speaker-notes="This is the whole loop. Append the full response content, not just its text, so the tool_use blocks stay in the history. Stop on anything other than tool_use. The for-else gives you an enforced turn budget: if the loop runs out of turns, report that the task is blocked rather than pretending it finished. run_tool returns a tool_result for one tool_use block, with is_error set when it fails. Real code also streams long responses and handles API errors; the skeleton is what matters here.">
+  <div class="slide-head"><span class="crumb">Own agent · Messages API</span><span class="snum"></span></div>
+  <h2>The whole loop fits on one slide</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>agent.py</span><span>PYTHON</span></div>
+      <div class="snip-body">
+        <span class="l">messages = [{<span class="ts">"role"</span>: <span class="ts">"user"</span>, <span class="ts">"content"</span>: task}]</span>
+        <span class="l"><span class="tk">for</span> turn <span class="tk">in</span> <span class="tf">range</span>(MAX_TURNS):                           <span class="tc"># enforced budget</span></span>
+        <span class="l">    response = client.messages.<span class="tf">create</span>(model=<span class="ts">"claude-opus-5-5"</span>, max_tokens=<span class="tn">16000</span>,</span>
+        <span class="l">                                      tools=tools, messages=messages)</span>
+        <span class="l">    messages.<span class="tf">append</span>({<span class="ts">"role"</span>: <span class="ts">"assistant"</span>, <span class="ts">"content"</span>: response.content})</span>
+        <span class="l hl">    <span class="tk">if</span> response.stop_reason != <span class="ts">"tool_use"</span>:</span>
+        <span class="l">        <span class="tk">break</span>                                           <span class="tc"># end_turn, max_tokens, refusal…</span></span>
+        <span class="l">    results = [<span class="tf">run_tool</span>(b) <span class="tk">for</span> b <span class="tk">in</span> response.content <span class="tk">if</span> b.type == <span class="ts">"tool_use"</span>]</span>
+        <span class="l">    messages.<span class="tf">append</span>({<span class="ts">"role"</span>: <span class="ts">"user"</span>, <span class="ts">"content"</span>: results})</span>
+        <span class="l"><span class="tk">else</span>:</span>
+        <span class="l">    <span class="tf">report_blocked</span>(messages)                            <span class="tc"># the budget ran out</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Append the full response content, not just its text, so the tool_use blocks stay in the history.</p>
+</section>
+
+<!-- 08 · Stop reasons -->
+<section class="slide" data-slide-id="stop-reasons" data-label="Stop reasons" data-speaker-notes="Every response ends with a stop reason, and the loop should handle each one deliberately. tool_use: run the tools and send the results back. end_turn: the model stopped; that is not the same as the task being done, so run the acceptance checks. max_tokens: the output was cut off, and a tool call in it may be truncated, so do not run it; retry with more room. pause_turn only appears with server-side tools such as web search: send the turn back and the server resumes. refusal: a safety classifier declined; stop and do not run that turn's tools.">
+  <div class="slide-head"><span class="crumb">Own agent · Messages API</span><span class="snum"></span></div>
+  <h2>Handle every stop reason</h2>
+  <div class="zone">
+    <table class="tbl">
+      <thead><tr><th scope="col">stop_reason</th><th scope="col">What your loop does</th></tr></thead>
+      <tbody>
+        <tr><td><code>tool_use</code></td><td>Run the requested tools; send every result back in one message</td></tr>
+        <tr><td><code>end_turn</code></td><td>The model stopped. Now run the task’s acceptance checks</td></tr>
+        <tr><td><code>max_tokens</code></td><td>Output was cut off: don’t run a truncated tool call; retry with more room</td></tr>
+        <tr><td><code>pause_turn</code></td><td>A server-side tool paused: send the turn back to continue</td></tr>
+        <tr><td><code>refusal</code></td><td>Stop, and don’t run that turn’s tools</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note"><code>end_turn</code> means the model stopped, not that the task is done.</p>
+</section>
+
+<!-- 09 · Tool runner -->
+<section class="slide" data-slide-id="tool-runner" data-label="Tool runner" data-speaker-notes="If you do not need to own every line of the loop, the Python and TypeScript SDKs include a tool runner, currently in beta. You write the tool as a typed function; the decorator builds the schema from the type hints and the docstring. The runner calls the API, runs the tools and loops until Claude stops. You can still gate approvals and modify results in its per-turn hooks. It loops only over tools you define; it has no built-in file or shell tools.">
+  <div class="slide-head"><span class="crumb">Own agent · tool runner</span><span class="snum"></span></div>
+  <h2>Or let the SDK run the loop</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>agent_runner.py</span><span>PYTHON</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tk">import</span> anthropic, json</span>
+        <span class="l"><span class="tk">from</span> anthropic <span class="tk">import</span> beta_tool</span>
+        <span class="l">client = anthropic.<span class="tf">Anthropic</span>()</span>
+        <span class="l">@<span class="tf">beta_tool</span></span>
+        <span class="l"><span class="tk">def</span> <span class="tf">get_order</span>(order_id: str) -&gt; str:</span>
+        <span class="l">    <span class="ts">"""Look up one order by ID. Returns net, VAT rate and customer as JSON."""</span></span>
+        <span class="l">    <span class="tk">return</span> json.<span class="tf">dumps</span>(orders.<span class="tf">lookup</span>(order_id))</span>
+        <span class="l hl">runner = client.beta.messages.<span class="tf">tool_runner</span>(model=<span class="ts">"claude-opus-5-5"</span>, max_tokens=<span class="tn">16000</span>,</span>
+        <span class="l">    tools=[get_order], messages=[{<span class="ts">"role"</span>: <span class="ts">"user"</span>, <span class="ts">"content"</span>: task}])</span>
+        <span class="l">final = runner.<span class="tf">until_done</span>()</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Beta. The schema comes from the type hints and the docstring.</p>
+</section>
+
+<!-- 10 · Agent SDK query -->
+<section class="slide" data-slide-id="agent-sdk-query" data-label="Agent SDK query" data-speaker-notes="The Claude Agent SDK is Claude Code as a library: pip install claude-agent-sdk. query is an async generator of messages. The options mirror what you configure in Claude Code: the working directory, which tools are auto-approved, a turn limit, and a system prompt; the preset form reuses Claude Code's own system prompt and appends your rule. allowed_tools auto-approves those tools; it does not restrict Claude to them, so pair it with disallowed tools or a permission mode for anything else. The final ResultMessage reports the outcome subtype, the number of turns and the cost in dollars. Run it in a sandbox or disposable environment, as in module 9.">
+  <div class="slide-head"><span class="crumb">Own agent · Agent SDK</span><span class="snum"></span></div>
+  <h2>The Agent SDK runs Claude Code’s loop</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>fix_invoice.py</span><span>PYTHON</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tk">from</span> claude_agent_sdk <span class="tk">import</span> query, ClaudeAgentOptions, ResultMessage</span>
+        <span class="l"></span>
+        <span class="l">options = <span class="tf">ClaudeAgentOptions</span>(</span>
+        <span class="l">    cwd=<span class="ts">"invoice-app"</span>,</span>
+        <span class="l">    allowed_tools=[<span class="ts">"Read"</span>, <span class="ts">"Grep"</span>, <span class="ts">"Edit"</span>, <span class="ts">"Bash"</span>],</span>
+        <span class="l">    max_turns=<span class="tn">20</span>,</span>
+        <span class="l">    system_prompt={<span class="ts">"type"</span>: <span class="ts">"preset"</span>, <span class="ts">"preset"</span>: <span class="ts">"claude_code"</span>,</span>
+        <span class="l">                   <span class="ts">"append"</span>: <span class="ts">"VAT rates come from the order record."</span>})</span>
+        <span class="l hl"><span class="tk">async for</span> message <span class="tk">in</span> <span class="tf">query</span>(prompt=<span class="ts">"Fix the zero-VAT export bug"</span>, options=options):</span>
+        <span class="l">    <span class="tk">if</span> <span class="tf">isinstance</span>(message, ResultMessage):</span>
+        <span class="l">        <span class="tf">print</span>(message.subtype, message.num_turns, message.total_cost_usd)</span>
+      </div>
+    </div>
+  </div>
+  <p class="note"><code>allowed_tools</code> auto-approves those tools; it does not restrict Claude to them.</p>
+  <p class="src">Source: <a href="https://code.claude.com/docs/en/agent-sdk/python">Agent SDK reference · Python</a></p>
+</section>
+
+<!-- 11 · What the SDK provides -->
+<section class="slide" data-slide-id="agent-sdk-provides" data-label="What the SDK provides" data-speaker-notes="What you get by using the Agent SDK instead of your own loop. Built-in tools for files, shell, search and the web. The same permission modes, allowed and disallowed tool lists and hooks as Claude Code. Context management: automatic compaction when the context limit approaches, subagents, and sessions you can resume. And extension through MCP servers and custom tools. Anthropic describes the loop it supports as gather context, take action, verify work, repeat. The verify step is still yours to define: tests, linting or screenshots.">
+  <div class="slide-head"><span class="crumb">Own agent · Agent SDK</span><span class="snum"></span></div>
+  <h2>What the harness gives you</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Tools</b><span>Read, write and edit files, run bash, search and fetch, already built.</span></li>
+      <li><b>Control</b><span>Permission modes, allowed and disallowed tools, hooks.</span></li>
+      <li><b>Context</b><span>Automatic compaction, subagents and resumable sessions.</span></li>
+      <li><b>Extension</b><span>MCP servers and your own tools.</span></li>
+    </ol>
+  </div>
+  <p class="note">Anthropic’s loop for it: gather context → take action → verify work → repeat.</p>
+  <p class="src">Source: <a href="https://claude.com/blog/building-agents-with-the-claude-agent-sdk">Anthropic · Building agents with the Claude Agent SDK</a></p>
+</section>
+
+<!-- 12 · SDK custom tool -->
+<section class="slide" data-slide-id="sdk-custom-tool" data-label="SDK custom tool" data-speaker-notes="Custom tools in the Agent SDK are served by an in-process MCP server. The tool decorator takes a name, a description and an input schema; the function returns MCP content blocks. create_sdk_mcp_server bundles the tools. One detail catches people out: the tool name in allowed_tools uses the key you give in mcp_servers, here inv, not the name passed to create_sdk_mcp_server. So the tool is mcp__inv__get_order.">
+  <div class="slide-head"><span class="crumb">Own agent · Agent SDK</span><span class="snum"></span></div>
+  <h2>Add your own tool in-process</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>invoice_tools.py</span><span>PYTHON</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tk">from</span> claude_agent_sdk <span class="tk">import</span> tool, create_sdk_mcp_server, ClaudeAgentOptions</span>
+        <span class="l"></span>
+        <span class="l">@<span class="tf">tool</span>(<span class="ts">"get_order"</span>, <span class="ts">"Look up one order: net, VAT rate, customer"</span>, {<span class="ts">"order_id"</span>: str})</span>
+        <span class="l"><span class="tk">async def</span> <span class="tf">get_order</span>(args):</span>
+        <span class="l">    order = orders.<span class="tf">lookup</span>(args[<span class="ts">"order_id"</span>])</span>
+        <span class="l">    <span class="tk">return</span> {<span class="ts">"content"</span>: [{<span class="ts">"type"</span>: <span class="ts">"text"</span>, <span class="ts">"text"</span>: json.<span class="tf">dumps</span>(order)}]}</span>
+        <span class="l"></span>
+        <span class="l">invoices = <span class="tf">create_sdk_mcp_server</span>(name=<span class="ts">"invoices"</span>, tools=[get_order])</span>
+        <span class="l">options = <span class="tf">ClaudeAgentOptions</span>(mcp_servers={<span class="ts">"inv"</span>: invoices},</span>
+        <span class="l hl">                             allowed_tools=[<span class="ts">"mcp__inv__get_order"</span>])</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Tool names use the <code>mcp_servers</code> key: <code>mcp__inv__get_order</code>, not the server’s name.</p>
+  <p class="src">Source: <a href="https://code.claude.com/docs/en/agent-sdk/python">Agent SDK reference · Python</a></p>
+</section>
+
+<!-- 13 · MCP server -->
+<section class="slide" data-slide-id="mcp-server" data-label="MCP server" data-speaker-notes="To share the same tool with Claude Code, other agents or other teams, serve it over MCP instead. With the Python MCP SDK, FastMCP builds the schema from the type hints and the docstring, and run uses stdio by default. Register it in Claude Code with claude mcp add, giving a name and the command that starts it. The tool code is the same lookup; only where it lives changes.">
+  <div class="slide-head"><span class="crumb">Own agent · MCP</span><span class="snum"></span></div>
+  <h2>Or share it as an MCP server</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>invoice_mcp.py</span><span>PYTHON</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tk">from</span> mcp.server.fastmcp <span class="tk">import</span> FastMCP</span>
+        <span class="l"></span>
+        <span class="l">mcp = <span class="tf">FastMCP</span>(<span class="ts">"invoices"</span>)</span>
+        <span class="l"></span>
+        <span class="l">@mcp.<span class="tf">tool</span>()</span>
+        <span class="l"><span class="tk">def</span> <span class="tf">get_order</span>(order_id: str) -&gt; dict:</span>
+        <span class="l">    <span class="ts">"""Look up one order: net amount, VAT rate and customer."""</span></span>
+        <span class="l">    <span class="tk">return</span> orders.<span class="tf">lookup</span>(order_id)</span>
+        <span class="l"></span>
+        <span class="l"><span class="tk">if</span> __name__ == <span class="ts">"__main__"</span>:</span>
+        <span class="l hl">    mcp.<span class="tf">run</span>()                                   <span class="tc"># stdio by default</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Register it in Claude Code: <code>claude mcp add invoices -- python invoice_mcp.py</code></p>
+  <p class="src">Source: <a href="https://modelcontextprotocol.io">Model Context Protocol · spec and SDKs</a></p>
+</section>
+
+<!-- 14 · Where tools live -->
+<section class="slide" data-slide-id="where-tools-live" data-label="Where tools live" data-speaker-notes="Three homes for the same get_order tool. A plain function in your own loop is the quickest for one app. An in-process tool in the Agent SDK can use your application's state directly. An MCP server can be shared by any MCP client: Claude Code, the Agent SDK, other agents and other teams, at the cost of running and securing a server. Choose by who else needs the tool.">
+  <div class="slide-head"><span class="crumb">Own agent · tools</span><span class="snum"></span></div>
+  <h2>Choose where the tool lives</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Home</th><th scope="col">Who can use it</th><th scope="col">Use when</th></tr></thead>
+      <tbody>
+        <tr><td>Function in your loop</td><td>This agent only</td><td>One app, quick to change</td></tr>
+        <tr><td>In-process SDK tool</td><td>One Agent SDK app</td><td>It needs your app’s state</td></tr>
+        <tr><td>MCP server</td><td>Any MCP client</td><td>Several agents or teams share it</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Choose by who else needs the tool. A shared server also needs its own authentication and review.</p>
+</section>
+
+<!-- 15 · Cache your loop -->
+<section class="slide" data-slide-id="cache-own-loop" data-label="Cache your loop" data-speaker-notes="Your loop resends the whole history on every call, exactly as module 3 showed, so cache it. The request renders tools, then system, then messages, and the cache is a prefix match: any byte change invalidates everything after it. Put one breakpoint on the stable system prompt and use top-level automatic caching for the growing conversation. Keep timestamps out of the system prompt and keep the tool list in the same order on every call. Then check usage.cache_read_input_tokens: if it stays at zero, something in the prefix is changing.">
+  <div class="slide-head"><span class="crumb">Own agent · cost</span><span class="snum"></span></div>
+  <h2>Cache what your loop resends</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>agent.py</span><span>PYTHON</span></div>
+      <div class="snip-body">
+        <span class="l">response = client.messages.<span class="tf">create</span>(</span>
+        <span class="l">    model=<span class="ts">"claude-opus-5-5"</span>, max_tokens=<span class="tn">16000</span>,</span>
+        <span class="l hl">    cache_control={<span class="ts">"type"</span>: <span class="ts">"ephemeral"</span>},          <span class="tc"># caches the growing conversation</span></span>
+        <span class="l">    system=[{<span class="ts">"type"</span>: <span class="ts">"text"</span>, <span class="ts">"text"</span>: INVOICE_RULES,     <span class="tc"># stable: no timestamps</span></span>
+        <span class="l">             <span class="ts">"cache_control"</span>: {<span class="ts">"type"</span>: <span class="ts">"ephemeral"</span>}}],</span>
+        <span class="l">    tools=tools,                                   <span class="tc"># same tools, same order</span></span>
+        <span class="l">    messages=messages)</span>
+        <span class="l"><span class="tf">print</span>(response.usage.cache_read_input_tokens)   <span class="tc"># zero every time? find the change</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">The prefix renders tools → system → messages. Any change in it invalidates what follows.</p>
+  <p class="src">Source: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude API · Prompt caching</a></p>
+</section>
+
+<!-- 16 · Long runs -->
+<section class="slide" data-slide-id="long-runs" data-label="Long runs" data-speaker-notes="Three API features for runs that grow long, all of which you would otherwise build yourself. Context editing, in beta, clears old tool results or thinking blocks before the model sees the conversation; it removes, it does not summarise. Compaction, in beta, summarises earlier context on the server when the conversation approaches a threshold. The critical detail: append the full response content every turn, because the compaction block lives there; if you keep only the text, the summary is lost. The memory tool lets Claude read and write files in a memory directory that you host, so state survives across sessions. Many long-running agents use all three.">
+  <div class="slide-head"><span class="crumb">Own agent · context</span><span class="snum"></span></div>
+  <h2>Long runs: clear, compact or remember</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Feature</th><th scope="col">What it does</th><th scope="col">Use when</th></tr></thead>
+      <tbody>
+        <tr><td>Context editing (beta)</td><td>Clears old tool results or thinking</td><td>Old tool output has gone stale</td></tr>
+        <tr><td>Compaction (beta)</td><td>Summarises earlier context on the server</td><td>The run may outgrow the window</td></tr>
+        <tr><td>Memory tool</td><td>Claude reads and writes files you host</td><td>State must survive across sessions</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">With compaction, append the full <code>response.content</code> each turn, or the summary is lost.</p>
+  <p class="src">Docs: <a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Context editing</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/compaction">Compaction</a> · <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">Memory tool</a></p>
+</section>
+
+<!-- 17 · Own agent safety -->
+<section class="slide" data-slide-id="own-agent-safety" data-label="Own agent safety" data-speaker-notes="In Claude Code, the harness already enforces these. In your own agent, you do. Cap turns, tokens and time in code; a limit written in the prompt is only a request. Gate irreversible tools such as send, delete and publish behind an approval step before they run. Run tool execution in a sandbox or a disposable environment with scoped credentials. And treat tool results and fetched pages as data, never as instructions, because of the prompt-injection risk from module 9.">
+  <div class="slide-head"><span class="crumb">Own agent · safety</span><span class="snum"></span></div>
+  <h2>Your harness owns the safety rules</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Budget</b><span>Cap turns, tokens and time in code. A limit in the prompt is a request.</span></li>
+      <li><b>Approval</b><span>Gate irreversible tools, such as send, delete and publish, before they run.</span></li>
+      <li><b>Isolation</b><span>Run tools in a sandbox or disposable environment with scoped credentials.</span></li>
+      <li><b>Input</b><span>Treat tool results and fetched pages as data, not instructions.</span></li>
+    </ol>
+  </div>
+  <p class="note">Module 9 covers the layers. In your own agent, you implement each one.</p>
+</section>
+
+<!-- 18 · Own agent evals -->
+<section class="slide" data-slide-id="own-agent-evals" data-label="Own agent evals" data-speaker-notes="Evaluate your agent the way module 10 evaluates any change. Fixed cases with expected outcomes: the four invoice cases. Grade the final state, the CSV and the test results, not the agent's own summary. Repeat trials, because one success answers a different question. Record turns, tokens, tool errors and cost: the Messages API returns usage on every response, and the Agent SDK's ResultMessage reports num_turns and total_cost_usd per run. Then change one thing at a time: the prompt, a tool, the model or the effort setting.">
+  <div class="slide-head"><span class="crumb">Own agent · evaluation</span><span class="snum"></span></div>
+  <h2>Evaluate the agent like any change</h2>
+  <div class="zone">
+    <ol class="bul">
+      <li>Fix the cases and expected outcomes: the four invoice cases.</li>
+      <li>Grade the final state, the CSV and the tests, not the agent’s summary.</li>
+      <li>Repeat trials; record turns, tokens, tool errors and cost per run.</li>
+      <li>Change one thing at a time: prompt, tool, model or effort.</li>
+    </ol>
+  </div>
+  <p class="note">The Agent SDK’s <code>ResultMessage</code> reports <code>num_turns</code> and <code>total_cost_usd</code> for each run.</p>
+</section>
+
+<!-- 19 · Own agent exercise -->
+<section class="slide" data-slide-id="own-agent-exercise" data-label="Own agent exercise" data-speaker-notes="Fifteen minutes with a runtime, or steps one to three on paper without one. Start from the manual loop or the Agent SDK example. Add a run_tests tool that returns pass and fail counts and the first failure, not the whole log. Make a command that fails to start return an is_error result with a hint. Stop after three failed repairs and report the last failure and what was not checked. Then run it twice on the four invoice cases and compare turns and cost between the runs.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>Exercise · extend the invoice agent</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>worksheet</span><span>15 MIN</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tn">1.</span> Add <span class="tf">run_tests</span>: return pass/fail counts and the first failure, not the whole log</span>
+        <span class="l"><span class="tn">2.</span> Return <span class="tp">is_error</span> with a hint when the command fails to start</span>
+        <span class="l hl"><span class="tn">3.</span> Stop after 3 failed repairs; report the last failure and what is unchecked</span>
+        <span class="l"><span class="tn">4.</span> Run the four invoice cases twice; compare turns and cost</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">No account? Do steps 1–3 on paper: write the tool schema and the stop rule.</p>
+</section>
+
+<!-- 20 · Close -->
+<section data-slide-id="m12-close" class="slide" data-label="Close" data-speaker-notes="End of the course. Point back to module 2: the finish line comes first, whichever harness runs the loop.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Build the smallest agent that passes the cases</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Start</b><span>The manual loop, or the Agent SDK with one tool.</span></li>
+      <li><b>Bound</b><span>A turn budget, approval on irreversible tools, a sandbox.</span></li>
+      <li><b>Prove</b><span>Run the four invoice cases repeatedly and compare.</span></li>
+    </ol>
+  </div>
+  <p class="note"><a href="new/">End of the course · back to the course overview</a></p>
+</section>
+
+<!-- 21 · Sources -->
+<section data-slide-id="m12-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Claude API docs</h3>
+        <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Claude API · tool use overview<span class="u">platform.claude.com/docs/en/agents-and-tools/tool-use/o…</span></a>
+        <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching<span class="u">platform.claude.com/docs/en/build-with-claude/prompt-ca…</span></a>
+        <a href="https://platform.claude.com/docs/en/build-with-claude/compaction">Claude API · compaction<span class="u">platform.claude.com/docs/en/build-with-claude/compaction</span></a>
+        <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">Claude API · memory tool<span class="u">platform.claude.com/docs/en/agents-and-tools/tool-use/m…</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Agent SDK and MCP</h3>
+        <a href="https://code.claude.com/docs/en/agent-sdk/python">Agent SDK reference · Python<span class="u">code.claude.com/docs/en/agent-sdk/python</span></a>
+        <a href="https://claude.com/blog/building-agents-with-the-claude-agent-sdk">Building agents with the Claude Agent SDK<span class="u">claude.com/blog/building-agents-with-the-claude-agent-s…</span></a>
+        <a href="https://modelcontextprotocol.io">Model Context Protocol · spec and SDKs<span class="u">modelcontextprotocol.io</span></a>
+        <a href="https://www.anthropic.com/research/managed-agents">Further reading · Scaling Managed Agents<span class="u">anthropic.com/research/managed-agents</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sources checked October–November 2026. Examples are illustrative unless attributed. <a href="new/">Course overview</a>.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!-- New slides for M6 · Make it repeatable. Migration input; the module deck is the editable source after migration. -->
+
+<section class="slide" data-slide-id="advice-vs-enforcement" data-label="Advice vs enforcement" data-speaker-notes="Four places to put a rule, and they give different guarantees. CLAUDE.md and skills are text the model reads: advice it usually follows, and occasionally does not. A hook is code the harness runs on an event, every time, for example running the invoice check after each edit. A permission rule is checked before a tool call runs. Use the weakest mechanism that is good enough: most rules belong in CLAUDE.md. Promote a rule to a hook or a permission only when breaking it must be impossible, not just unlikely.">
+  <div class="slide-head"><span class="crumb">Repeatable · hooks</span><span class="snum"></span></div>
+  <h2>A skill advises. A hook runs every time.</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Mechanism</th><th scope="col">When it acts</th><th scope="col" class="key">What it guarantees</th></tr></thead>
+      <tbody>
+        <tr><td>CLAUDE.md</td><td>Loaded into every session</td><td>Advice the model usually follows</td></tr>
+        <tr><td>Skill</td><td>Loaded when the task matches</td><td>Advice, for one kind of task</td></tr>
+        <tr><td>Hook</td><td>On a harness event, such as after an edit</td><td>The script runs every time</td></tr>
+        <tr><td>Permission rule</td><td>Before each tool call</td><td>The call is allowed, asked or denied</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Move a rule into a hook or a permission only when breaking it must be impossible, not just unlikely.</p>
+  <p class="src">Source: <a href="https://code.claude.com/docs/en/hooks">Claude Code · Hooks reference</a></p>
+</section>

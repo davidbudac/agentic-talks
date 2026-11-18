@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Working Smarter with Agents</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+<!--
+  PLAYLIST SOURCE for working-smarter-ivory.html. Slides marked data-include come from the
+  course module decks (course-*.html); the others belong to this talk only.
+  Rebuild with `python3 course/build.py`. See course/README.md.
+-->
+
+<!--
+  Working Smarter with Agents: the half-day practice session for the Agentic Development
+  course. Each block opens with a recap that points to the full module, then runs that
+  module's exercises. Ivory design system (DESIGN.md, ivory_design_system/).
+-->
+
+<deck-stage width="1920" height="1080">
+
+<section class="slide title-slide" data-label="Title" data-speaker-notes="Half-day workshop, 210 minutes including a break. It is the practice session for the course: each block recaps its modules in one slide and then runs their exercises. No paid accounts are required for the static route; with a runtime, use disposable copies and approved access.">
+  <div class="slide-head"><span class="crumb">Workshop · developers</span><span class="snum"></span></div>
+  <h1>Working Smarter<br>with Agents</h1>
+  <p class="sub">A half-day workshop: define, measure, improve and verify one workflow.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>Half day · {{SLIDE_COUNT}} slides</div>
+  </div>
+</section>
+
+<section class="slide" data-label="Workshop route" data-speaker-notes="Facilitator uses the self-contained invoice exercise. No paid accounts are required for the static route. With a runtime, use disposable copies and approved access. Keep the participant output visible in each block. Participants who have not taken the course get the essentials from each block's recap slide; the linked modules hold the full material.">
+  <div class="slide-head"><span class="crumb">Workshop route</span><span class="snum"></span></div>
+  <h2>Leave with concrete artifacts</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Block</th><th scope="col">Time</th><th scope="col">Participant output</th></tr></thead>
+      <tbody>
+        <tr><td>Define done and evaluate</td><td>50 min</td><td>Task contract + scored worksheet</td></tr>
+        <tr><td>Cost and context</td><td>45 min</td><td>Usage sheet + revised instructions</td></tr>
+        <tr><td>Break</td><td>15 min</td><td></td></tr>
+        <tr><td>Coordinate and package</td><td>55 min</td><td>Ticket walkthrough + verification skill</td></tr>
+        <tr><td>Tools and next experiment</td><td>45 min</td><td>Interface comparison + one experiment plan</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Total: 210 minutes. Each block opens with a recap that links to the full course module.</p>
+</section>
+
+<section class="slide" data-label="Block 1 recap" data-speaker-notes="Two minutes. If the group has taken modules 2 and 10, use this as a reminder; otherwise read the first two rows as the essentials. Then go straight into the contract exercise.">
+  <div class="slide-head"><span class="crumb">Block 1 · 50 min</span><span class="snum"></span></div>
+  <h2>Define done, then grade the result</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>From module 2</b><span>A task needs a finish line and a check that would fail if it were broken.</span></li>
+      <li><b>From module 10</b><span>Separate the case, the grader and the trial; keep failed runs in the count.</span></li>
+      <li><b>You leave with</b><span>A task contract and a scored grading worksheet.</span></li>
+    </ol>
+  </div>
+  <p class="note">Full material: <a href="course-02-define-done.html">module 2 · Define done</a> · <a href="course-10-measuring-what-works.html">module 10 · Measuring what works</a></p>
+</section>
+<section data-include="contract-exercise"></section>
+<section data-include="acceptance-cases"></section>
+<section data-include="grading-methods"></section>
+<section data-include="grading-exercise"></section>
+<section data-include="exercise-debrief"></section>
+
+<section class="slide" data-label="Block 2 recap" data-speaker-notes="Two minutes. The worked bill on the next slides gives everyone the same vocabulary for the usage sheet. The instruction comparison is the block's exercise.">
+  <div class="slide-head"><span class="crumb">Block 2 · 45 min</span><span class="snum"></span></div>
+  <h2>Count the cost, trim the context</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>From module 5</b><span>Count uncached input, cache writes, cache reads and output separately.</span></li>
+      <li><b>From module 6</b><span>A shorter instruction file wins only if behavior on the same tasks holds.</span></li>
+      <li><b>You leave with</b><span>A usage sheet and a revised instruction file.</span></li>
+    </ol>
+  </div>
+  <p class="note">Full material: <a href="course-05-cost-and-caching.html">module 5 · Cost &amp; caching</a> · <a href="course-06-make-it-repeatable.html">module 6 · Make it repeatable</a></p>
+</section>
+<section data-include="token-volume-and-cost"></section>
+<section data-include="worked-cost-example"></section>
+<section data-include="compare-instruction-variants"></section>
+<section data-include="static-comparison-worksheet"></section>
+
+<section class="slide" data-label="Block 3 recap" data-speaker-notes="Two minutes after the break. Make the distinction between coordination and containment early; the ticket walkthrough depends on it. The skill exercise produces the second artifact of the block.">
+  <div class="slide-head"><span class="crumb">Block 3 · 55 min</span><span class="snum"></span></div>
+  <h2>Coordinate the work, package the check</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>From module 8</b><span>One owner per ticket, explicit state transitions, review capacity as the limit.</span></li>
+      <li><b>From module 9</b><span>Coordination and containment are separate decisions.</span></li>
+      <li><b>From module 6</b><span>Save the repeated verification as a skill and test its trigger.</span></li>
+    </ol>
+  </div>
+  <p class="note">Full material: <a href="course-08-delegation-and-orchestration.html">module 8</a> · <a href="course-09-permissions-and-containment.html">module 9</a> · <a href="course-06-make-it-repeatable.html">module 6</a></p>
+</section>
+<section data-include="coordination-and-containment"></section>
+<section data-include="ticket-lifecycle"></section>
+<section data-include="static-ticket-walkthrough"></section>
+<section data-include="skill-exercise"></section>
+<section data-include="skill-file-example"></section>
+
+<section class="slide" data-label="Block 4 recap" data-speaker-notes="Two minutes. Three short exercises, then the closing worksheet. Keep the interface comparison as an experiment design: nobody needs to run it today.">
+  <div class="slide-head"><span class="crumb">Block 4 · 45 min</span><span class="snum"></span></div>
+  <h2>Compare tools, plan the next experiment</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>From module 7</b><span>Compare MCP and CLI on the whole interaction, not definitions alone.</span></li>
+      <li><b>From module 11</b><span>Choose model, route and hardware from measured results.</span></li>
+      <li><b>You leave with</b><span>An interface comparison and one experiment plan.</span></li>
+    </ol>
+  </div>
+  <p class="note">Full material: <a href="course-07-tools-and-mcp.html">module 7 · Tools &amp; MCP</a> · <a href="course-11-models-and-where-to-run.html">module 11 · Models &amp; where to run</a></p>
+</section>
+<section data-include="interface-comparison-exercise"></section>
+<section data-include="local-model-memory"></section>
+<section data-include="static-hardware-exercise"></section>
+<section data-include="static-voice-exercise"></section>
+
+<section class="slide" data-label="Workshop close" data-speaker-notes="Use the final discussion to check whether each participant has a feasible experiment. Do not require a model purchase, deployment or organization change to complete the workshop.">
+  <div class="slide-head"><span class="crumb">Workshop close</span><span class="snum"></span></div>
+  <h2>Choose one experiment to take back</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Worksheet</span><span>ONE EXPERIMENT</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tp">My task and acceptance cases:</span></span>
+        <span class="l"><span class="tp">The one change I will compare:</span></span>
+        <span class="l"><span class="tp">What I will keep constant:</span></span>
+        <span class="l"><span class="tp">Evidence I will record:</span></span>
+        <span class="l"><span class="tp">Budget and stop condition:</span></span>
+        <span class="l"><span class="tp">Who reviews the result:</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Output: one experiment plan with a clear owner and review date.</p>
+  <p class="src"><a href="working-smarter-reference.html">Optional reference material</a> · <a href="new/">Course overview</a></p>
+</section>
+
+<section class="slide" data-label="Sources" data-speaker-notes="Leave the sources visible for questions. These links support the mechanisms and qualifications; the examples are teaching material, not benchmark measurements. The course modules carry the detailed source list for each topic.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Agent evaluation</a></li>
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Context engineering</a></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching</a></li>
+      <li><a href="https://code.claude.com/docs/en/skills">Skills</a></li>
+      <li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP architecture</a></li>
+    </ul>
+  </div>
+  <p class="note">Primary documentation checked October–November 2026. Examples are illustrative unless attributed.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

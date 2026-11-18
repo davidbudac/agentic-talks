@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Delegation &amp; orchestration · Module 8</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Delegation & orchestration: module 8 of the Agentic Development course (part III, 60 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m08-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 8, sixty minutes. Builds on modules 2, 4 and 5. Three sections: subagents, workflow patterns, and orchestrating tickets across workers. Backbone: Anthropic&#x27;s Building effective agents and How we built our multi-agent research system.">
+  <div class="slide-head"><span class="crumb">Agentic development · part III · module 8</span><span class="snum"></span></div>
+  <h1>Delegation &amp;<br>orchestration</h1>
+  <p class="sub">Split the work, choose a pattern, and keep one owner for the result.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>60 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · Agenda -->
+<section data-slide-id="m08-agenda" class="slide" data-label="Agenda" data-speaker-notes="Roughly twenty minutes per section, including the ticket walkthrough.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Split work without losing ownership</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Subagents</b><span>Fresh or forked, a return contract, the economics.</span></li>
+      <li><b>Patterns</b><span>Workflows vs agents, five patterns, when multi-agent pays.</span></li>
+      <li><b>Orchestration</b><span>Tickets, ownership and review capacity.</span></li>
+    </ol>
+  </div>
+  <p class="note">Same invoice change: investigate, implement, verify, review.</p>
+</section>
+
+<!-- 03 · Subagents -->
+<section data-slide-id="subagents" data-origin="SP#4" class="slide" data-label="Subagents" data-speaker-notes="The animation shows separation of intermediate output, not a guarantee of empty input context. Fresh agents also receive system instructions and tool definitions. Worktrees separate edits, not security boundaries. Avoid delegating a trivial step when coordination costs more than the work.">
+  <div class="slide-head"><span class="crumb">Split the work · subagents</span><span class="snum"></span></div>
+  <h2>Delegate a question; ask for evidence back</h2>
+  <div class="zone">
+    <div class="split">
+      <ul class="bul">
+        <li>Fresh helpers need a self-contained task and relevant inputs. Forks can inherit existing history.</li>
+        <li>Keep intermediate investigation in the helper’s context; return findings with file references.</li>
+        <li>Review the result. Delegation adds coordination cost and does not itself isolate filesystem access.</li>
+      </ul>
+      <div class="fig">
+        <!-- Remotion animation (remotion/src/Subagents.tsx), ivory render -->
+        <video src="assets/anim/subagents-ivory.mp4" width="1176" height="756" autoplay muted loop playsinline aria-label="A main agent delegates messy work to sub-agents that have their own context and return only a short summary"></video>
+      </div>
+    </div>
+  </div>
+  <p class="note">Example return: VAT calculation locations, the failing path, supporting lines and unresolved questions.</p>
+</section>
+
+<!-- 04 · Delegation lifecycle -->
+<section data-slide-id="delegation-lifecycle" data-origin="SP#5" class="slide" data-label="Delegation lifecycle" data-speaker-notes="The previous four-crossings label mixed message transfers and local steps. A harness can expose helper transcripts or messaging; visibility is a product choice. Separate contexts do not imply separate filesystem permissions.">
+  <div class="slide-head"><span class="crumb">Subagents · lifecycle</span><span class="snum"></span></div>
+  <h2>Delegate → investigate → return → integrate</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>Delegate</h3><p>Task, inputs, limits and expected return.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>Investigate</h3><p>Helper uses tools within its own working context.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>Integrate</h3><p>Lead checks the returned evidence and resolves conflicts.</p></div>
+    </div>
+  </div>
+  <p class="note">These are lifecycle steps. The investigation is not a network crossing.</p>
+</section>
+
+<!-- 05 · Fresh or forked -->
+<section data-slide-id="fresh-or-forked" data-origin="SP#6" class="slide" data-label="Fresh or forked" data-speaker-notes="Do not describe a fresh helper as literally empty or a fork as isolated from parent input. The exact inheritance and model controls are harness specific.">
+  <div class="slide-head"><span class="crumb">Subagents · inheritance</span><span class="snum"></span></div>
+  <h2>Choose what the helper inherits</h2>
+  <div class="zone">
+    <table class="tbl lg">
+      <thead><tr><th scope="col">Fresh helper</th><th scope="col">Conversation fork</th></tr></thead>
+      <tbody>
+        <tr><td>Task prompt plus its configured instructions and tools.</td><td>Existing conversation and configured environment.</td></tr>
+        <tr><td>Provide the invoice rule and paths explicitly.</td><td>Useful when the background is expensive to restate.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">In both cases, specify scope and the evidence to return. <a href="https://code.claude.com/docs/en/sub-agents">Claude Code subagents and forks</a></p>
+</section>
+
+<!-- 06 · Return contract -->
+<section data-slide-id="return-contract" data-origin="SP#7" class="slide" data-label="Return contract" data-speaker-notes="This is an illustrative delegation prompt. Keep factual evidence and uncertainty in the return. The lead still verifies the findings before relying on them.">
+  <div class="slide-head"><span class="crumb">Subagents · return</span><span class="snum"></span></div>
+  <h2>Ask for an answer you can inspect</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>helper prompt</span><span>MARKDOWN</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tp">## Task</span></span>
+        <span class="l">Locate the invoice VAT and CSV formatting paths.</span>
+        <span class="l"></span>
+        <span class="l"><span class="tp">## Return</span></span>
+        <span class="l"><span class="tk">-</span> finding + <span class="ts">`file:line`</span> reference</span>
+        <span class="l"><span class="tk">-</span> relevant test or observed output</span>
+        <span class="l"><span class="tk">-</span> uncertainty and missing evidence</span>
+        <span class="l"><span class="tk">-</span> suggested next check</span>
+        <span class="l"></span>
+        <span class="l"><span class="tp">## Scope</span></span>
+        <span class="l">Read-only investigation; <span class="tk">do not change files.</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">A short unsupported conclusion saves tokens by discarding the part you need.</p>
+</section>
+
+<!-- 07 · Parallel work -->
+<section data-slide-id="parallel-work" data-origin="SP#8" class="slide" data-label="Parallel work" data-speaker-notes="Other architectures may allow direct helper messaging or shared state. Define that coordination explicitly rather than claiming all helpers are mutually invisible.">
+  <div class="slide-head"><span class="crumb">Subagents · parallel</span><span class="snum"></span></div>
+  <h2>Parallelize independent investigations</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">Helper A</span><p>Locate VAT calculation and its tests.</p></div>
+      <div class="tile"><span class="lab">Helper B</span><p>Locate CSV formatting and escaping tests.</p></div>
+      <div class="tile"><span class="lab">Lead</span><p>Resolve the shared contract and own the final patch.</p></div>
+    </div>
+  </div>
+  <p class="note">Independent reads can overlap. Edits need ownership and an integration step.</p>
+</section>
+
+<!-- 08 · Illustrative helper return -->
+<section data-slide-id="illustrative-helper-return" data-origin="SP#11" class="slide" data-label="Illustrative helper return" data-speaker-notes="Replace the invented precise transcript statistics. The claim here is how to read the returned evidence, not that the helper has proven the bug.">
+  <div class="slide-head"><span class="crumb">Subagents · trace</span><span class="snum"></span></div>
+  <h2>A compact trace still needs evidence</h2>
+  <div class="zone">
+    <div class="cc">
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/invoice-app</span></div>
+      <div class="cc-body">
+        <div class="u">investigate invoice calculation and export</div>
+        <div class="m">I'll run two read-only investigations in parallel.</div>
+        <div class="t">2 <b>Explore</b> agents finished</div>
+        <div class="tree">   ├─ Find where VAT is applied</div>
+        <div class="tree">   │<span class="r">calc.py applies no VAT; see invoice rule</span></div>
+        <div class="tree">   └─ Trace CSV export of totals</div>
+        <div class="tree">    <span class="r">export.py writes the calculated total unchanged</span></div>
+        <div class="m">Both point at calc.py. Verifying before I plan one scoped patch.</div>
+        <div class="t"><b>Read</b>(src/calc.py)</div>
+        <div class="spin">Verifying… <small>(esc to interrupt)</small></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Tool counts, timings and costs should come from a real run if you quote them.</p>
+</section>
+
+<!-- 09 · Delegation economics -->
+<section data-slide-id="delegation-economics" data-origin="SP#9" class="slide" data-label="Delegation economics" data-speaker-notes="Avoid the claim that a deep task automatically pays for itself. A trivial lookup often does not justify the coordination, but measure the relevant workflow.">
+  <div class="slide-head"><span class="crumb">Subagents · economics</span><span class="snum"></span></div>
+  <h2>Count the setup and the review</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Potential benefit</span><p>Less raw investigation in the lead context; shorter elapsed time for independent work.</p></div>
+      <div class="tile"><span class="lab">Additional work</span><p>Helper input, generated output, coordination and checking the returned findings.</p></div>
+    </div>
+  </div>
+  <p class="note">Delegation can be worthwhile without being cheaper. Compare accepted outcomes.</p>
+</section>
+
+<!-- 10 · Workflows vs agents -->
+<section class="slide" data-slide-id="workflows-vs-agents" data-label="Workflows vs agents" data-speaker-notes="Anthropic's Building effective agents post draws one line that the rest of this section uses. Workflows are systems where LLMs and tools are orchestrated through predefined code paths: you own the control flow. Agents are systems where the LLM dynamically directs its own process and tool use. Agents fit open-ended problems where you cannot predict the steps, at the price of higher cost and the potential for compounding errors. The post is from December 2024 and notes the tooling has changed since, but this distinction and the patterns on the next slide still hold.">
+  <div class="slide-head"><span class="crumb">Patterns</span><span class="snum"></span></div>
+  <h2>Workflows follow your code. Agents choose their steps.</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Workflow</span><h3>Predefined code paths</h3><p>You own the control flow. Predictable and easy to test.</p></div>
+      <div class="tile"><span class="lab">Agent</span><h3>Model-directed</h3><p>The model picks its own steps. Flexible, costlier, and errors can compound.</p></div>
+    </div>
+  </div>
+  <p class="note">Anthropic: find the simplest solution possible, and add complexity only when it falls short.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Building effective agents</a></p>
+</section>
+
+<!-- 11 · Five patterns -->
+<section class="slide" data-slide-id="five-patterns" data-label="Five patterns" data-speaker-notes="The five workflow patterns from Building effective agents, each mapped to the invoice task. Prompt chaining: each call works on the previous output, with programmatic checks between steps. Routing: classify the input and send it to a specialised follow-up. Parallelization comes in two forms: sectioning splits independent subtasks, voting runs the same task several times. Orchestrator-workers: a lead breaks down work it could not predict and delegates it. Evaluator-optimizer: one call generates, another evaluates and feeds back, in a loop. Real setups usually combine two or three of these.">
+  <div class="slide-head"><span class="crumb">Patterns</span><span class="snum"></span></div>
+  <h2>Five workflow patterns on the invoice task</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Pattern</th><th scope="col">Shape</th><th scope="col">Invoice example</th></tr></thead>
+      <tbody>
+        <tr><td>Prompt chaining</td><td>Each step uses the last output; checks in between</td><td>Spec → implement → generate cases</td></tr>
+        <tr><td>Routing</td><td>Classify, then send to a specialised path</td><td>VAT question, CSV bug or schema change</td></tr>
+        <tr><td>Parallelization</td><td>Sections run at once, or votes compared</td><td>Inspect rule, calculation and export together</td></tr>
+        <tr><td>Orchestrator–workers</td><td>A lead splits work it could not predict</td><td>Lead assigns each file that computes totals</td></tr>
+        <tr><td>Evaluator–optimizer</td><td>Generate, critique, revise</td><td>Patch, then review against the four cases</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Patterns compose: most real setups combine two or three of them.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Building effective agents</a></p>
+</section>
+
+<!-- 12 · Worker and reviewer -->
+<section data-slide-id="worker-and-reviewer" data-origin="AE#23" class="slide" data-label="Worker and reviewer" data-speaker-notes="This preserves the useful advisor/executor idea without a vendor-specific command or hierarchy. The reviewer can miss the same issue as the worker. Require actionable findings and let deterministic checks carry the claims they can actually establish.">
+  <div class="slide-head"><span class="crumb">Split the work</span><span class="snum"></span></div>
+  <h2>Assign a role and a return contract</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Worker</span><p>Implement the bounded invoice change. Return the diff, test output and known gaps.</p></div>
+      <div class="tile"><span class="lab">Reviewer</span><p>Check the tax rule, changed tests and edge cases. Return findings with evidence and severity.</p></div>
+    </div>
+  </div>
+  <p class="note">Choose configurations from measured performance in each role. A second model’s opinion is not a verifier.</p>
+</section>
+
+<!-- 13 · Workflows -->
+<section data-slide-id="workflows" data-origin="AE#24" class="slide" data-label="Workflows" data-speaker-notes="Use the existing workflow diagram with role labels rather than brand tiers. Each stage needs explicit inputs; a fresh context is optional, not automatic. The retry edge is bounded at three repair attempts. Passing tests leads to review, not automatic publication.">
+  <div class="slide-head"><span class="crumb">Split the work · dynamic workflows</span><span class="snum"></span></div>
+  <h2>One workflow for the invoice change</h2>
+  <div class="zone">
+    <div class="split">
+      <ul class="bul">
+        <li><b>Explore:</b> independently inspect the rule, calculation and export path; return evidence.</li>
+        <li><b>Plan and build:</b> reconcile findings, then give one owner the implementation.</li>
+        <li><b>Verify:</b> run acceptance checks and inspect the diff. Retry only within the remaining budget.</li>
+      </ul>
+      <div class="fig">
+        <svg viewBox="0 0 828 562" role="img" aria-label="A workflow: parallel investigation, planning, implementation, tests and review, with bounded repair on failure">
+          <!-- drawn 1:1 for a split figure under a one-line headline: 828 × 562 -->
+          <defs><marker id="workflows-s23-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker></defs>
+          <rect class="dg-box mid" x="1" y="56" width="239" height="64" rx="2"/>
+          <rect class="dg-box mid" x="1" y="152" width="239" height="64" rx="2"/>
+          <rect class="dg-box mid" x="1" y="248" width="239" height="64" rx="2"/>
+          <text class="dg-t acc" x="120" y="95" text-anchor="middle">INSPECT RULE</text>
+          <text class="dg-t acc" x="120" y="191" text-anchor="middle">INSPECT CALC</text>
+          <text class="dg-t acc" x="120" y="287" text-anchor="middle">INSPECT EXPORT</text>
+          <text class="dg-t mut" x="120" y="350" text-anchor="middle">∥ parallel</text>
+          <path class="dg-line" d="M240,88 H280 V280 H240"/>
+          <path class="dg-line" d="M280,184 H319" marker-end="url(#workflows-s23-a)"/>
+          <rect class="dg-box" x="320" y="152" width="300" height="64" rx="2"/>
+          <rect class="dg-box key" x="320" y="276" width="300" height="64" rx="2"/>
+          <rect class="dg-box" x="320" y="400" width="300" height="64" rx="2"/>
+          <text class="dg-t" x="470" y="193" text-anchor="middle">PLAN</text>
+          <text class="dg-t key" x="470" y="317" text-anchor="middle">BUILD</text>
+          <text class="dg-t" x="470" y="441" text-anchor="middle">VERIFY · TESTS</text>
+          <path class="dg-line" d="M470,216 V275" marker-end="url(#workflows-s23-a)"/>
+          <path class="dg-line" d="M470,340 V399" marker-end="url(#workflows-s23-a)"/>
+          <path class="dg-line" d="M620,432 H670 V308 H621" marker-end="url(#workflows-s23-a)"/>
+          <text class="dg-t mut" x="686" y="364">fail →</text>
+          <text class="dg-t mut" x="686" y="392">if budget</text>
+          <path class="dg-line" d="M470,464 V535" marker-end="url(#workflows-s23-a)"/>
+          <text class="dg-t mut" x="490" y="528">pass → review</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <p class="note">Pass evidence between stages. Parallelize independent investigation; coordinate edits and integration.</p>
+</section>
+
+<!-- 14 · Choose the workflow -->
+<section data-slide-id="choose-the-workflow" data-origin="AE#25" class="slide" data-label="Choose the workflow" data-speaker-notes="This is an engineering choice, not a product command catalogue. Multi-agent work is useful for independent investigation and separately owned edits, but parallel work still needs someone accountable for integration.">
+  <div class="slide-head"><span class="crumb">Split the work</span><span class="snum"></span></div>
+  <h2>Use the simplest shape that fits</h2>
+  <div class="zone">
+    <table class="tbl">
+      <thead><tr><th scope="col">Task shape</th><th scope="col">Starting point</th></tr></thead>
+      <tbody>
+        <tr><td>Explain the VAT rule</td><td>One question with the relevant source.</td></tr>
+        <tr><td>Fix the invoice calculation</td><td>One agent with tools and acceptance checks.</td></tr>
+        <tr><td>Repeat a repair cycle</td><td>A bounded loop with a meaningful stop condition.</td></tr>
+        <tr><td>Investigate independent areas</td><td>Helpers with explicit inputs, returns and an integration owner.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Add orchestration when it resolves a real bottleneck. Measure its coordination cost too.</p>
+</section>
+
+<!-- 15 · Multi-agent cost -->
+<section class="slide" data-slide-id="multi-agent-cost" data-label="Multi-agent cost" data-speaker-notes="Figures from Anthropic's multi-agent research system post. Agents typically use about four times the tokens of a chat interaction, and multi-agent systems about fifteen times. In their research evaluation, token usage alone explained 80 percent of the performance variance, and token usage, number of tool calls and model choice together explained 95 percent. A lead agent with subagents outperformed a single agent by 90.2 percent on their internal research eval. The post is explicit about fit: multi-agent excels at breadth-first work with heavy parallelization and more information than one context holds. Most coding tasks are a poorer fit, because their steps depend on each other.">
+  <div class="slide-head"><span class="crumb">Patterns · multi-agent</span><span class="snum"></span></div>
+  <h2>Multi-agent pays on broad, parallel work</h2>
+  <div class="zone">
+    <div class="split even">
+      <div class="hero">
+        <div class="big">~15×</div>
+        <div class="bars">
+          <div class="bar" style="--v:.0567"><span class="lab">Chat</span><div class="track"><i></i><b>1×</b></div></div>
+          <div class="bar" style="--v:.2267"><span class="lab">Single agent</span><div class="track"><i></i><b>~4×</b></div></div>
+          <div class="bar key" style="--v:.85"><span class="lab">Multi-agent system</span><div class="track"><i></i><b>~15×</b></div></div>
+          <div class="axis"><span style="--v:0">0×</span><span style="--v:.2833">5×</span><span style="--v:.5667">10×</span><span style="--v:.85">15×</span></div>
+        </div>
+      </div>
+      <table class="tbl num">
+        <thead><tr><th scope="col">Anthropic research system</th><th scope="col">Reported</th></tr></thead>
+        <tbody>
+          <tr><td>Gain over a single agent on their research eval</td><td>90.2%</td></tr>
+          <tr><td>Performance variance explained by token usage</td><td>80%</td></tr>
+          <tr><td>…by tokens, tool calls and model together</td><td>95%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="note">Tokens per task relative to chat. Most coding has fewer parallel parts and fits less well.</p>
+  <p class="src">Source: <a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic · How we built our multi-agent research system</a></p>
+</section>
+
+<!-- 16 · Workflow choice -->
+<section data-slide-id="workflow-choice" data-origin="OA#4" class="slide" data-label="Workflow choice" data-speaker-notes="This replaces three product biographies and a brand-based decision table. Product examples remain as links in reference.">
+  <div class="slide-head"><span class="crumb">Orchestration</span><span class="snum"></span></div>
+  <h2>Choose from the bottleneck</h2>
+  <div class="zone">
+    <table class="tbl">
+      <thead><tr><th scope="col">Bottleneck</th><th scope="col">Useful capability</th></tr></thead>
+      <tbody>
+        <tr><td>Too many sessions to track</td><td>A monitor with task state and evidence links.</td></tr>
+        <tr><td>Independent changes collide</td><td>Separate workspaces plus explicit file ownership.</td></tr>
+        <tr><td>Ready work waits unclaimed</td><td>A queue with leases, retries and review gates.</td></tr>
+        <tr><td>Tools can touch too much</td><td>A restricted environment with scoped credentials.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Choose products only after these requirements are clear.</p>
+</section>
+
+<!-- 17 · Ticket lifecycle -->
+<section data-slide-id="ticket-lifecycle" data-origin="OA#5" class="slide" data-label="Ticket lifecycle" data-speaker-notes="A lease or equivalent ownership control prevents duplicate claims. Persist task state. A real integration still needs authentication, idempotency and recovery; this is a teaching lifecycle.">
+  <div class="slide-head"><span class="crumb">Orchestration · tickets</span><span class="snum"></span></div>
+  <h2>One ticket, explicit state transitions</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Ticket lifecycle</span><span>INVOICE TICKET</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tp">Ready:</span>    invoice rule + scope + acceptance cases</span>
+        <span class="l"><span class="tp">Claimed:</span>  one owner + lease + retry budget</span>
+        <span class="l"><span class="tp">Working:</span>  permitted workspace + progress evidence</span>
+        <span class="l"><span class="tp">Review:</span>   patch + checks + unresolved gaps</span>
+        <span class="l"><span class="tp">Accepted:</span> reviewer confirms the requested behavior</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Failed or blocked work returns with evidence. A green tool run does not automatically publish a change.</p>
+</section>
+
+<!-- 18 · Static ticket walkthrough -->
+<section data-slide-id="static-ticket-walkthrough" data-origin="OA#6" class="slide" data-label="Static ticket walkthrough" data-speaker-notes="Replaces the empty Symphony recording placeholder. This is a tabletop exercise, not a trace from an orchestrator.">
+  <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
+  <h2>Walk the invoice ticket without a live service</h2>
+  <div class="zone">
+    <table class="tbl lg">
+      <thead><tr><th scope="col">Event</th><th scope="col">Expected state or action</th></tr></thead>
+      <tbody>
+        <tr><td>Worker finds missing VAT rule</td><td>Blocked; request the rule before changing behavior.</td></tr>
+        <tr><td>Two workers claim the same ticket</td><td>One claim wins; the other does not start editing.</td></tr>
+        <tr><td>Tests pass but escaping is untested</td><td>Review records the gap and adds an acceptance check.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Exercise: explain who owns each decision and what evidence is attached.</p>
+</section>
+
+<!-- 19 · Review capacity -->
+<section data-slide-id="review-capacity" data-origin="OA#9" class="slide" data-label="Review capacity" data-speaker-notes="Do not equate PR count with throughput. A small concurrency limit can outperform unconstrained generation when integration dominates.">
+  <div class="slide-head"><span class="crumb">Orchestration · review</span><span class="snum"></span></div>
+  <h2>Limit work in progress to what can be reviewed</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>Before starting</h3><p>Assign the reviewer and agree on the return format.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>While work runs</h3><p>Stop filling the queue when review capacity is exhausted.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>At acceptance</h3><p>Inspect the integrated result, including interactions between patches.</p></div>
+    </div>
+  </div>
+  <p class="note">More workers can move the queue downstream. Measure completed, accepted work.</p>
+</section>
+
+<!-- 20 · Close -->
+<section data-slide-id="m08-close" data-origin="OA#18" class="slide" data-label="Close" data-speaker-notes="Close with the ticket example: the result is a reviewed invoice export, not a busy dashboard.">
+  <div class="slide-head"><span class="crumb">Take it back to work</span><span class="snum"></span></div>
+  <h2>Design the return and the review before fan-out</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li>One owner per task and a clear integration point.</li>
+      <li>Enforced boundaries and a finite retry budget.</li>
+      <li>Evidence-bearing returns, checked against the original acceptance cases.</li>
+    </ul>
+  </div>
+  <p class="note">Choose interface and orchestration tools from observed needs.</p>
+  <p class="src"><a href="course-09-permissions-and-containment.html">Next: module 9 · Permissions &amp; containment</a></p>
+</section>
+
+<!-- 21 · Sources -->
+<section data-slide-id="m08-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Anthropic engineering</h3>
+        <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents<span class="u">anthropic.com/engineering/building-effective-agents</span></a>
+        <a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system<span class="u">anthropic.com/engineering/multi-agent-research-system</span></a>
+        <a href="https://claude.dev/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code/">Dynamic workflows in Claude Code<span class="u">claude.dev/blog/a-harness-for-every-task-dynamic-workfl…</span></a>
+        <a href="https://code.claude.com/docs/en/sub-agents">Claude Code · subagents and forks<span class="u">code.claude.com/docs/en/sub-agents</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Further reading</h3>
+        <a href="https://www.anthropic.com/research/building-c-compiler">Further reading · A C compiler from parallel Claudes<span class="u">anthropic.com/research/building-c-compiler</span></a>
+        <a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/">Further reading · Safely scaling multi-agent teams<span class="u">claude.dev/blog/safely-scaling-multi-agent-teams-with-f…</span></a>
+        <a href="https://www.anthropic.com/research/managed-agents">Further reading · Scaling Managed Agents<span class="u">anthropic.com/research/managed-agents</span></a>
+        <a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents<span class="u">anthropic.com/engineering/effective-harnesses-for-long-…</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Further-reading posts are listed by title; the slides cite only the posts named on them. <a href="new/">Course overview</a>.</p>
+</section>
+
+<!-- 22 · Workflow sketch -->
+<section data-slide-id="workflow-sketch" data-origin="AEr#6" class="slide" data-label="Workflow sketch" data-speaker-notes="A shape to discuss, not runnable Python or a product command. The workflow starts with an empty failure list and known acceptance cases. Passing checks returns a review candidate. Stop if a required permission or missing fact prevents a meaningful next step.">
+  <div class="slide-head"><span class="crumb">Appendix · workflow sketch</span><span class="snum"></span></div>
+  <h2>Make the retry edge explicit</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>invoice_workflow.py</span><span>PSEUDOCODE — NOT A HARNESS API</span></div>
+      <div class="snip-body">
+        <span class="l">findings = <span class="tf">investigate</span>(rule, calculation, export)</span>
+        <span class="l">plan = <span class="tf">reconcile</span>(findings, acceptance_cases)</span>
+        <span class="l">latest_failures = []</span>
+        <span class="l"><span class="tk">for</span> attempt <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">3</span>):</span>
+        <span class="l">    patch = <span class="tf">implement</span>(plan, latest_failures)</span>
+        <span class="l">    result = <span class="tf">run_acceptance_checks</span>(patch)</span>
+        <span class="l">    <span class="tk">if</span> result.passed: <span class="tk">return</span> <span class="tf">request_review</span>(patch, result)</span>
+        <span class="l hl">    latest_failures = result.failures</span>
+        <span class="l"><span class="tk">return</span> <span class="tf">report_blocked</span>(latest_failures)</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Use enforced tool, time and cost limits around the workflow. Assign an owner to integration.</p>
+</section>
+
+<!-- 23 · Tool examples -->
+<section data-slide-id="tool-examples" data-origin="OAr#2" class="slide" data-label="Tool examples" data-speaker-notes="The brand biographies were removed from the spoken path. No product is assumed to implement every requirement from the talk.">
+  <div class="slide-head"><span class="crumb">Appendix · orchestration tools</span><span class="snum"></span></div>
+  <h2>Evaluate tools against the workflow requirements</h2>
+  <div class="zone">
+    <ul class="bul">
+      <li><a href="https://herdr.org">Herdr</a> — inspect monitoring and coordination behavior.</li>
+      <li><a href="https://conductor.build">Conductor</a> — inspect workspace and review behavior.</li>
+      <li><a href="https://github.com/openai/symphony">Symphony</a> — inspect task lifecycle and tracker support.</li>
+      <li><a href="https://github.com/mattpocock/sandcastle">Sandcastle</a> — inspect its configured environment boundary.</li>
+    </ul>
+  </div>
+  <p class="note">Reference links, not a current product comparison. Check supported versions and integrations.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

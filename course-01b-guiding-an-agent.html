@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Guiding an agent · Module 1b</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Guiding an agent: module 1b of the Agentic Development course (part I, 30 minutes).
+  CANONICAL SOURCE. Each slide here exists only here; the standalone talks
+  (*-ivory.html) include it by data-slide-id. Edit slides in this file, then run
+  `python3 course/build.py` to rebuild the talks. See course/README.md.
+  data-origin records where a slide came from before the November 2026 restructure.
+  Ivory design system (DESIGN.md, ivory_design_system/). Keys: ←/→, N notes,
+  P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section data-slide-id="m01b-title" class="slide title-slide" data-label="Title" data-speaker-notes="Module 1b, thirty minutes. Builds on 1a: the model proposes, the harness runs, the result returns as context. Same invoice example. This module touches each topic once at overview level; modules 4 to 9 go deeper on each.">
+  <div class="slide-head"><span class="crumb">Agentic development · part I · module 1b</span><span class="snum"></span></div>
+  <h1>Guiding<br>an agent</h1>
+  <p class="sub">Context, permissions, project rules and tools for one bounded task.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>30 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · Agenda -->
+<section data-slide-id="m01b-agenda" class="slide" data-label="Agenda" data-speaker-notes="Use the first row as the recap of module 1a; do not re-teach the loop.">
+  <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
+  <h2>Guide one bounded task</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Recap from 1a</b><span>The model proposes, the harness runs, the result returns as context.</span></li>
+      <li><b>Context</b><span>What enters the request, and how to keep it useful.</span></li>
+      <li><b>Control</b><span>Permissions, project rules and skills.</span></li>
+      <li><b>Reach</b><span>CLI, API and MCP access to the next fact.</span></li>
+    </ol>
+  </div>
+  <p class="note">Same example: the invoice total is missing 21% VAT.</p>
+</section>
+
+<!-- 03 · What context is -->
+<section data-slide-id="what-context-is" data-origin="AI#14" class="slide" data-label="What context is" data-speaker-notes="Use the stacked diagram to revisit the payload. Avoid equating context with all learned knowledge: the model also has pretrained knowledge. What it lacks is access to project facts that have not been supplied or retrieved. The diagram is conceptual, not a measurement of this session.">
+  <div class="slide-head"><span class="crumb">Context · what it is</span><span class="snum"></span></div>
+  <h2>Context = the model's short-term memory</h2>
+  <div class="zone">
+    <div class="split">
+      <ul class="bul">
+        <li>Context contains the instructions, conversation and tool results supplied for <b>this call</b>.</li>
+        <li>The <b>context window</b> is the maximum capacity. Its size depends on the model and configuration.</li>
+        <li>Supply the relevant test and invoice code. An unread file cannot guide the model through this request.</li>
+      </ul>
+      <div class="fig">
+        <svg viewBox="0 0 828 480" role="img" aria-label="The context window is a fixed-size box filled by system prompt, rules, history, files and tool output">
+          <!-- drawn 1:1 for a split figure under a two-line headline: 828 × 480. Equal parts: no clay. -->
+          <rect class="dg-box mid" x="1" y="1" width="826" height="478" rx="2"/>
+          <text class="dg-t acc" x="32" y="46">CONTEXT WINDOW · finite capacity</text>
+          <rect class="dg-box" x="32" y="76" width="764" height="64" rx="2"/>
+          <rect class="dg-box" x="32" y="154" width="764" height="64" rx="2"/>
+          <rect class="dg-box" x="32" y="232" width="764" height="64" rx="2"/>
+          <rect class="dg-box" x="32" y="310" width="764" height="64" rx="2"/>
+          <rect class="dg-box" x="32" y="388" width="504" height="64" rx="2"/>
+          <rect class="dg-box outer" x="560" y="388" width="236" height="64" rx="2"/>
+          <text class="dg-t" x="60" y="117">system prompt</text>
+          <text class="dg-t" x="60" y="195">CLAUDE.md · rules</text>
+          <text class="dg-t" x="60" y="273">conversation history</text>
+          <text class="dg-t" x="60" y="351">files you opened</text>
+          <text class="dg-t" x="60" y="429">tool output</text>
+          <text class="dg-t mut" x="678" y="427" text-anchor="middle">free space</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · Context quality -->
+<section data-slide-id="context-quality" data-origin="AI#15" class="slide" data-label="Context quality" data-speaker-notes="Replace the old quality animation here: its fixed curve can suggest a numerical threshold the evidence does not establish. Context behavior depends on task, model and distractors. The context research remains linked on the sources slide.">
+  <div class="slide-head"><span class="crumb">Context</span><span class="snum"></span></div>
+  <h2>More context is not always more useful</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Useful context</span><p>The failing test, the VAT rule and the code path that computes the total.</p></div>
+      <div class="tile"><span class="lab">Distracting context</span><p>Old tasks, duplicate file dumps and unrelated logs that obscure those facts.</p></div>
+    </div>
+  </div>
+  <p class="note">Watch for ignored requirements, repeated work and missed evidence. There is no universal percentage at which quality fails.</p>
+</section>
+
+<!-- 05 · Keep context useful -->
+<section data-slide-id="keep-context-useful" data-origin="AI#16" class="slide" data-label="Keep context useful" data-speaker-notes="No live checkpoint is required. Show a completed transcript if useful. Do not prescribe a fixed 40 or 50 percent reset rule. Preserve requirements and evidence during a handoff.">
+  <div class="slide-head"><span class="crumb">Context</span><span class="snum"></span></div>
+  <h2>Choose the next step from the task state</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>New task</h3><p>Start a fresh conversation when the previous task is complete.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>Same task</h3><p>Summarize the goal, decisions, failures and next check before continuing.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>Broad search</h3><p>Delegate investigation and request findings with file references.</p></div>
+    </div>
+  </div>
+  <p class="note">Inspect the context display as a capacity indicator. Check behavior and results before deciding what to remove.</p>
+</section>
+
+<!-- 06 · Caching and compaction -->
+<section data-slide-id="caching-and-compaction" data-origin="AI#17" class="slide" data-label="Caching and compaction" data-speaker-notes="These mechanisms solve different problems. Their implementation and activation depend on the harness/provider. Do not describe cached content as permanent model memory or imply compaction preserves every detail.">
+  <div class="slide-head"><span class="crumb">Context</span><span class="snum"></span></div>
+  <h2>Cheaper reuse and shorter context</h2>
+  <div class="zone">
+    <div class="cards c2">
+      <div class="tile"><span class="lab">Caching</span><p>Reuses computed state for a matching prefix. It can reduce processing cost and latency; the content is still input.</p></div>
+      <div class="tile"><span class="lab">Compaction</span><p>Replaces older material with a summary. It frees room, but details omitted from that summary may be lost.</p></div>
+    </div>
+  </div>
+  <p class="note">For the invoice task, preserve the VAT rule, failing test, attempted changes and verification command.</p>
+</section>
+
+<!-- 07 · Sub-agents -->
+<section data-slide-id="sub-agents" data-origin="AI#18" class="slide" data-label="Sub-agents" data-speaker-notes="Preserve the animation as an illustration of output isolation. It is not a universal statement about input inheritance: fresh subagents and forks differ. Claude Code subagent documentation, checked 2026-10-03, describes both. Ask for file locations and uncertainty, not a bare conclusion. Delegation has coordination and token costs.">
+  <div class="slide-head"><span class="crumb">Context · sub-agents</span><span class="snum"></span></div>
+  <h2>Sub-agents keep the main context clean</h2>
+  <div class="zone">
+    <div class="split">
+      <ul class="bul">
+        <li>Delegate a focused investigation, such as finding every place invoice totals are calculated.</li>
+        <li>The helper’s intermediate tool output stays in its own working context. Ask for a concise result with evidence.</li>
+        <li>A fresh subagent needs a self-contained task. A conversation fork can inherit the existing history.</li>
+      </ul>
+      <div class="fig">
+        <!-- Remotion animation (remotion/src/Subagents.tsx), ivory render -->
+        <video src="assets/anim/subagents-ivory.mp4" width="1176" height="756" autoplay muted loop playsinline aria-label="A main agent delegates messy work to sub-agents that have their own context and return only a short summary"></video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · Permissions -->
+<section data-slide-id="permissions" data-origin="AI#19" class="slide" data-label="Permissions" data-speaker-notes="Use an actual permission decision from the prepared demo if available. Product mode names differ and should not be presented as identical. A worktree separates edits; it is not by itself a security sandbox. Keep the default approval flow for the demo.">
+  <div class="slide-head"><span class="crumb">Permissions</span><span class="snum"></span></div>
+  <h2>Decide what the agent may touch</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>Scope the work</h3><p>Allow the project files and test commands needed for the task.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>Keep approval points</h3><p>Ask before destructive actions, access changes or publishing outside the task.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>Contain mistakes</h3><p>For unattended experiments, restrict filesystem, network and credentials in an actual sandbox.</p></div>
+    </div>
+  </div>
+  <p class="note">A separate folder or Git branch protects neither credentials nor the rest of the machine. Check the configured boundary.</p>
+</section>
+
+<!-- 09 · Project rules -->
+<section data-slide-id="project-rules" data-origin="AI#20" class="slide" data-label="Project rules" data-speaker-notes="This is an illustrative project file, not the actual repository test command. Use the same invoice example. Persistent notes become useful only when the harness loads the relevant information; avoid repeating the no-memory analogy.">
+  <div class="slide-head"><span class="crumb">Project knowledge</span><span class="snum"></span></div>
+  <h2>Teach it the rules it cannot infer</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>CLAUDE.md</span><span>~/invoice-app</span></div>
+      <div class="snip-body">
+        <span class="l"><span class="tp"># Invoice project</span></span>
+        <span class="l"></span>
+        <span class="l"><span class="tk">-</span> Run invoice checks with: <span class="ts">`python -m unittest`</span></span>
+        <span class="l"><span class="tk">-</span> VAT rates come from the order record.</span>
+        <span class="l"><span class="tk">-</span> Do not replace the tests to make a fix pass.</span>
+        <span class="l"><span class="tk">-</span> Ask before changing the stored invoice schema.</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Keep standing rules short. Use the instruction-file convention supported by your harness, such as CLAUDE.md or AGENTS.md.</p>
+</section>
+
+<!-- 10 · Skills and plugins -->
+<section data-slide-id="skills-and-plugins" data-origin="AI#21" class="slide" data-label="Skills and plugins" data-speaker-notes="The skill could check VAT, zero-value invoices and rounding, then report the test output and unverified cases. Its description helps the agent discover it. Descriptions and loaded content still have context cost. Keep detailed installation steps for a deeper talk.">
+  <div class="slide-head"><span class="crumb">Project knowledge</span><span class="snum"></span></div>
+  <h2>Save a repeatable check as a skill</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>skill folder</span><span>.claude/skills/</span></div>
+      <div class="snip-body">
+        <span class="l">invoice-check/</span>
+        <span class="l">├── SKILL.md      <span class="tc"># when to run + how to verify</span></span>
+        <span class="l">├── scripts/      <span class="tc"># optional deterministic checks</span></span>
+        <span class="l">└── references/   <span class="tc"># VAT and rounding rules</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note"><b>Skill:</b> a reusable procedure loaded when relevant. <b>Plugin:</b> a way to distribute a toolkit to a team.</p>
+</section>
+
+<!-- 11 · Tools for the invoice task -->
+<section data-slide-id="tools-for-the-invoice-task" data-origin="AI#22" class="slide" data-label="Tools for the invoice task" data-speaker-notes="These are access mechanisms, not competing intelligence levels. CLIs can call remote APIs too. For this example, the agent might read the issue that defines the invoice bug; it should not modify financial production data.">
+  <div class="slide-head"><span class="crumb">External tools</span><span class="snum"></span></div>
+  <h2>Give the agent access to the next fact</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">01</span><h3>CLI</h3><p>Run the project’s invoice tests and inspect Git changes.</p></div>
+      <div class="tile"><span class="lab">02</span><h3>API</h3><p>Fetch a permitted record through a service interface.</p></div>
+      <div class="tile"><span class="lab">03</span><h3>MCP connection</h3><p>Expose supported issue-tracker or document tools to the agent.</p></div>
+    </div>
+  </div>
+  <p class="note">Choose the narrowest useful access. A connector does not grant permission to publish or change unrelated records.</p>
+</section>
+
+<!-- 12 · MCP -->
+<section data-slide-id="mcp" data-origin="AI#23" class="slide" data-label="MCP" data-speaker-notes="Use the integration diagram briefly. Explain that MCP standardizes the interface between a client and server; it does not guarantee every app supports every tool. The invoice task remains the example, and posting results is a separate authorized action.">
+  <div class="slide-head"><span class="crumb">Reaching out · MCP</span><span class="snum"></span></div>
+  <h2>MCP = "USB-C for agents"</h2>
+  <div class="zone">
+    <div class="split flip">
+      <div class="fig">
+        <svg viewBox="0 0 828 562" role="img" aria-label="Without MCP every app needs a custom connector to every tool; with MCP each connects once through a shared hub">
+          <!-- drawn 1:1 for a split figure under a one-line headline: 828 × 562.
+               Left: 3 × 3 point-to-point routes (hairline, orthogonal). Right: one hub, the clay element. -->
+          <text class="dg-t mut" x="195" y="40" text-anchor="middle">without MCP — N×M glue</text>
+          <text class="dg-t acc" x="633" y="40" text-anchor="middle">with MCP — connect once</text>
+          <!-- left: every app wired to every tool -->
+          <path class="dg-line dim" d="M96,134 H120 V134 H293 M96,150 H139 V314 H293 M96,166 H158 V494 H293 M96,314 H177 V150 H293 M96,330 H196 V330 H293 M96,346 H215 V510 H293 M96,494 H234 V166 H293 M96,510 H253 V346 H293 M96,526 H272 V526 H293"/>
+          <rect class="dg-box" x="1" y="120" width="95" height="60" rx="2"/>
+          <rect class="dg-box" x="1" y="300" width="95" height="60" rx="2"/>
+          <rect class="dg-box" x="1" y="480" width="95" height="60" rx="2"/>
+          <rect class="dg-box" x="294" y="120" width="96" height="60" rx="2"/>
+          <rect class="dg-box" x="294" y="300" width="96" height="60" rx="2"/>
+          <rect class="dg-box" x="294" y="480" width="96" height="60" rx="2"/>
+          <!-- right: each side connects once through the hub -->
+          <path class="dg-line" d="M534,150 H561 V510 H534 M534,330 H587 M681,330 H706 M731,150 H706 V510 H731 M706,330 H730"/>
+          <rect class="dg-box" x="438" y="120" width="96" height="60" rx="2"/>
+          <rect class="dg-box" x="438" y="300" width="96" height="60" rx="2"/>
+          <rect class="dg-box" x="438" y="480" width="96" height="60" rx="2"/>
+          <rect class="dg-box key" x="588" y="300" width="92" height="60" rx="2"/>
+          <text class="dg-t" x="634" y="339" text-anchor="middle">MCP</text>
+          <rect class="dg-box" x="731" y="120" width="96" height="60" rx="2"/>
+          <rect class="dg-box" x="731" y="300" width="96" height="60" rx="2"/>
+          <rect class="dg-box" x="731" y="480" width="96" height="60" rx="2"/>
+          <text class="dg-t mut" x="48.5" y="157" text-anchor="middle">app</text>
+          <text class="dg-t mut" x="48.5" y="337" text-anchor="middle">app</text>
+          <text class="dg-t mut" x="48.5" y="517" text-anchor="middle">app</text>
+          <text class="dg-t mut" x="486.0" y="157" text-anchor="middle">app</text>
+          <text class="dg-t mut" x="486.0" y="337" text-anchor="middle">app</text>
+          <text class="dg-t mut" x="486.0" y="517" text-anchor="middle">app</text>
+          <text class="dg-t mut" x="342.0" y="157" text-anchor="middle">tool</text>
+          <text class="dg-t mut" x="342.0" y="337" text-anchor="middle">tool</text>
+          <text class="dg-t mut" x="342.0" y="517" text-anchor="middle">tool</text>
+          <text class="dg-t mut" x="779.0" y="157" text-anchor="middle">tool</text>
+          <text class="dg-t mut" x="779.0" y="337" text-anchor="middle">tool</text>
+          <text class="dg-t mut" x="779.0" y="517" text-anchor="middle">tool</text>
+        </svg>
+      </div>
+      <ul class="bul">
+        <li>MCP standardizes how a supported client discovers and calls tools exposed by a server.</li>
+        <li>Example: read the issue describing the invoice bug, then propose an update with verification evidence.</li>
+        <li>Each integration still needs compatible support, authentication and scoped permissions.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · Your first agent task -->
+<section data-slide-id="your-first-agent-task" data-origin="AI#24" class="slide" data-label="Your first agent task" data-speaker-notes="End here for questions. Ask the audience to choose one small task with a check they can run. The following two slides are source references, not another recap.">
+  <div class="slide-head"><span class="crumb">Try this next</span><span class="snum"></span></div>
+  <h2>Give a bounded task. Check the result.</h2>
+  <div class="zone">
+    <ol class="bul def wide">
+      <li><b>Goal:</b> name the result and the files or system in scope.</li>
+      <li><b>Context:</b> supply the relevant examples, rules and failure evidence.</li>
+      <li><b>Permissions:</b> decide what can run and where approval is needed.</li>
+      <li><b>Acceptance:</b> inspect the diff, run the relevant check, record what remains unverified.</li>
+    </ol>
+  </div>
+  <p class="note"><a href="course-02-define-done.html">Next: module 2 · Define done</a> · <a href="course-landscape-snapshot.html">Landscape snapshot</a></p>
+</section>
+
+<!-- 14 · Sources -->
+<section data-slide-id="m01b-sources" class="slide" data-label="Sources" data-speaker-notes="Leave the sources up for questions. The slides cite the specific post or documentation page they draw on; this list collects them, plus related further reading.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Sources and further reading</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>Context and caching</h3>
+        <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents<span class="u">anthropic.com/engineering/effective-context-engineering…</span></a>
+        <a href="https://www.trychroma.com/research/context-rot">Chroma · Context Rot<span class="u">trychroma.com/research/context-rot</span></a>
+        <a href="https://arxiv.org/abs/2307.03172">Liu et al. · Lost in the Middle<span class="u">arxiv.org/abs/2307.03172</span></a>
+        <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching<span class="u">platform.claude.com/docs/en/build-with-claude/prompt-ca…</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Rules, skills and MCP</h3>
+        <a href="https://code.claude.com/docs/en/memory">Claude Code · CLAUDE.md and auto memory<span class="u">code.claude.com/docs/en/memory</span></a>
+        <a href="https://code.claude.com/docs/en/sub-agents">Claude Code · subagents and forks<span class="u">code.claude.com/docs/en/sub-agents</span></a>
+        <a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">Equipping agents with Agent Skills<span class="u">anthropic.com/engineering/equipping-agents-for-the-real…</span></a>
+        <a href="https://www.anthropic.com/news/model-context-protocol">Introducing the Model Context Protocol<span class="u">anthropic.com/news/model-context-protocol</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sources checked October–November 2026. Examples are illustrative unless attributed. <a href="new/">Course overview</a>.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>
