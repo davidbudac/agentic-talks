@@ -46,7 +46,7 @@
 </section>
 
 <!-- 03 · Reusable prompts -->
-<section data-slide-id="reusable-prompts" data-origin="AE#26" class="slide" data-label="Reusable prompts" data-speaker-notes="Change of topic. So far every instruction lived in the prompt you typed. Now: instructions you write once and reuse. There are four in Claude Code, and the key point is that all four are just text that ends up in the context window. What differs is who writes it, when it gets loaded, and what it is for. CLAUDE.md is yours and loads every session. MEMORY.md is Claude's own notebook, also loaded every session. A skill loads only when the task needs it. A plugin is the package that ships skills and friends to other people. We take them one at a time.">
+<section data-slide-id="reusable-prompts" data-origin="AE#26" class="slide" data-label="Reusable prompts" data-speaker-notes="Change of topic. So far every instruction lived in the prompt you typed. Now: instructions you write once and reuse. There are four in Claude Code, and the key point is that the first three are just text that ends up in the context window, while a plugin can also ship code the harness runs. What differs is who writes it, when it gets loaded, and what it is for. CLAUDE.md is yours and loads every session. MEMORY.md is Claude's own notebook, also loaded every session. A skill loads only when the task needs it. A plugin is the package that ships skills and friends to other people. We take them one at a time.">
   <div class="slide-head"><span class="crumb">Make it repeatable · reusable prompts</span><span class="snum"></span></div>
   <h2>Stop retyping the same instructions</h2>
   <div class="zone">
@@ -60,11 +60,11 @@
       </tbody>
     </table>
   </div>
-  <p class="note">All four end up as text in the context window. They differ in who writes them and when they load.</p>
+  <p class="note">The first three are text in the context window; a plugin can also ship hooks and servers that run as code.</p>
 </section>
 
 <!-- 04 · CLAUDE.md -->
-<section data-slide-id="claude-md" data-origin="AE#27" class="slide" data-label="CLAUDE.md" data-speaker-notes="CLAUDE.md is the file you write. Claude Code loads it at the start of every session: the one in your project, the one in your home directory, and any in parent folders; ones in subfolders load when Claude works there. Because it loads every time, every line costs context on every task, so keep it to the commands and rules that matter on most tasks. The at-sign line imports another file. Other harnesses use AGENTS.md for the same idea, and Claude Code can read that too. It is guidance, not enforcement: to hard-block something, use a permission rule or a hook.">
+<section data-slide-id="claude-md" data-origin="AE#27" class="slide" data-label="CLAUDE.md" data-speaker-notes="CLAUDE.md is the file you write. Claude Code loads it at the start of every session: the one in your project, the one in your home directory, and any in parent folders; ones in subfolders load when Claude works there. Because it loads every time, every line costs context on every task, so keep it to the commands and rules that matter on most tasks. The at-sign line imports another file. Other harnesses use AGENTS.md for the same idea; Claude Code reads it when there is no CLAUDE.md, or you can import it with @AGENTS.md. It is guidance, not enforcement: to hard-block something, use a permission rule or a hook.">
   <div class="slide-head"><span class="crumb">Make it repeatable · CLAUDE.md</span><span class="snum"></span></div>
   <h2>CLAUDE.md: the rules for every session</h2>
   <div class="zone">
@@ -131,7 +131,7 @@
     </div>
   </div>
   <p class="note">Then check the task that originally required the rule.</p>
-  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">supporting documentation</a></p>
+  <p class="src">Applied example · <a href="https://code.claude.com/docs/en/memory">supporting documentation</a></p>
 </section>
 
 <!-- 08 · Compare instruction variants -->
@@ -171,12 +171,12 @@
 </section>
 
 <!-- 10 · MEMORY.md -->
-<section data-slide-id="memory-md" data-origin="AE#28" class="slide" data-label="MEMORY.md" data-speaker-notes="Auto memory is the notebook Claude keeps for itself. When you correct it, or say remember that, it writes a short topic file and adds one line to MEMORY.md, the index. The first 200 lines of the index load at the start of every session; the topic files are read only when needed. It lives in your home directory, per repository, on your machine, so it is personal rather than shared with the team. It is plain markdown: open it with /memory, fix what is wrong, delete what is stale. Rule of thumb: if the whole team needs it, promote it to CLAUDE.md.">
+<section data-slide-id="memory-md" data-origin="AE#28" class="slide" data-label="MEMORY.md" data-speaker-notes="Auto memory is the notebook Claude keeps for itself. When you correct it, or say remember that, it writes a short topic file and adds one line to MEMORY.md, the index. The first 200 lines (or 25KB) of the index load at the start of every session; the topic files are read only when needed. It lives in your home directory, per repository, on your machine, so it is personal rather than shared with the team. It is plain markdown: open it with /memory, fix what is wrong, delete what is stale. Rule of thumb: if the whole team needs it, promote it to CLAUDE.md.">
   <div class="slide-head"><span class="crumb">Make it repeatable · memory</span><span class="snum"></span></div>
   <h2>MEMORY.md: notes Claude keeps for itself</h2>
   <div class="zone">
     <div class="snip">
-      <div class="snip-bar"><span>MEMORY.md</span><span>~/.claude/projects/invoice-app/memory/</span></div>
+      <div class="snip-bar"><span>MEMORY.md</span><span>~/.claude/projects/&lt;project&gt;/memory/</span></div>
       <div class="snip-body">
         <span class="l"><span class="tc"># Written by Claude when you correct it or say “remember …”</span></span>
         <span class="l"></span>
@@ -192,7 +192,7 @@
 </section>
 
 <!-- 11 · A skill -->
-<section data-slide-id="a-skill" data-origin="AE#29" class="slide" data-label="A skill" data-speaker-notes="A skill is a folder with a SKILL.md file, plus optional scripts and reference files. The important line is the description: only the name and description sit in context all the time, which is cheap. When a task matches, Claude loads the body, and only then any scripts or references it points to. That is why a skill can hold a long procedure without costing you context on every unrelated task. You can also run it directly as /invoice-check. A skill describes a procedure; it does not make the agent or the tests infallible.">
+<section data-slide-id="a-skill" data-origin="AE#29" class="slide" data-label="A skill" data-speaker-notes="A skill is a folder with a SKILL.md file, plus optional scripts and reference files. The important line is the description: only the name and description sit in context all the time, which is cheap. When a task matches, Claude loads the body; it reads reference files only as needed and runs scripts without loading their code. That is why a skill can hold a long procedure without costing you context on every unrelated task. You can also run it directly as /invoice-check. A skill describes a procedure; it does not make the agent or the tests infallible.">
   <div class="slide-head"><span class="crumb">Make it repeatable · skills</span><span class="snum"></span></div>
   <h2>A skill: a procedure that loads when it's needed</h2>
   <div class="zone">
@@ -210,7 +210,7 @@
       </div>
     </div>
   </div>
-  <p class="note">Until it's used, only the name and description sit in context. Then the body and its scripts load.</p>
+  <p class="note">Until it's used, only the name and description sit in context. Then the body loads; scripts run without entering context.</p>
 </section>
 
 <!-- 12 · Rules, procedure and tool -->
@@ -305,7 +305,7 @@
 </section>
 
 <!-- 17 · Advice vs enforcement -->
-<section class="slide" data-slide-id="advice-vs-enforcement" data-label="Advice vs enforcement" data-speaker-notes="Four places to put a rule, and they give different guarantees. CLAUDE.md and skills are text the model reads: advice it usually follows, and occasionally does not. A hook is code the harness runs on an event, every time, for example running the invoice check after each edit. A permission rule is checked before a tool call runs. Use the weakest mechanism that is good enough: most rules belong in CLAUDE.md. Promote a rule to a hook or a permission only when breaking it must be impossible, not just unlikely.">
+<section class="slide" data-slide-id="advice-vs-enforcement" data-label="Advice vs enforcement" data-speaker-notes="Four places to put a rule, and they give different guarantees. CLAUDE.md and skills are text the model reads: advice it usually follows, and occasionally does not. A hook is code the harness runs on an event, every time, for example running the invoice check after each edit. A permission rule is checked before a tool call runs. Use the weakest mechanism that is good enough: most rules belong in CLAUDE.md. Promote a rule to a deny rule or a blocking hook only when it must not be broken. A blocking hook runs before the tool (PreToolUse) and exits with code 2; a hook after an edit can only report, because the edit has already happened. For a hard boundary around commands, add the sandbox.">
   <div class="slide-head"><span class="crumb">Repeatable · hooks</span><span class="snum"></span></div>
   <h2>A skill advises. A hook runs every time.</h2>
   <div class="zone">
@@ -319,7 +319,7 @@
       </tbody>
     </table>
   </div>
-  <p class="note">Move a rule into a hook or a permission only when breaking it must be impossible, not just unlikely.</p>
+  <p class="note">Promote a rule to a deny rule or a blocking hook (PreToolUse, exit 2) only when it must not be broken.</p>
   <p class="src">Source: <a href="https://code.claude.com/docs/en/hooks">Claude Code · Hooks reference</a></p>
 </section>
 
@@ -339,7 +339,7 @@
 </section>
 
 <!-- 19 · A plugin -->
-<section data-slide-id="a-plugin" data-origin="AE#30" class="slide" data-label="A plugin" data-speaker-notes="A skill in your repo helps you. A plugin is how you hand it to the team, or to other repos. It is a folder with a manifest that can bundle skills, subagents, hooks and MCP servers, published through a marketplace, which is just a git repo with a catalogue file. Teammates install it with one command and get updates when you bump the version. Hooks matter here: a skill is advice the model may follow, a hook is code the harness always runs, for example running the invoice check after every edit. Installing a plugin does not bypass permissions, but read what its hooks and MCP servers do before you install it.">
+<section data-slide-id="a-plugin" data-origin="AE#30" class="slide" data-label="A plugin" data-speaker-notes="A skill in your repo helps you. A plugin is how you hand it to the team, or to other repos. It is a folder with a manifest that can bundle skills, subagents, hooks and MCP servers, published through a marketplace, usually a git repo with a marketplace.json catalogue. Teammates install it with one command; a version bump reaches them when they update, or automatically if auto-update is on for that marketplace (off by default for team and third-party ones). Hooks matter here: a skill is advice the model may follow, a hook is code the harness always runs, for example running the invoice check after every edit. Permission rules and the sandbox cover Claude's tool calls, not plugin code: a plugin's hooks and MCP servers run with your user privileges, so read them before you install it.">
   <div class="slide-head"><span class="crumb">Make it repeatable · plugins</span><span class="snum"></span></div>
   <h2>A plugin: ship it to the whole team</h2>
   <div class="zone">

@@ -172,12 +172,12 @@
   <p class="note">Delete the first line and the model <b>can't answer.</b> The "memory" lives in the request — not the model.</p>
 </section>
 
-<section data-slide-id="what-one-turn-sends" data-module="course-01a-what-an-agent-is.html" data-origin="AI#7" class="slide" data-label="What one turn sends" data-speaker-notes="Point to the five groups. Do not imply every file in the repository is automatically sent: only supplied or retrieved content is present. Later, summaries can replace older history. We define context and tokens here instead of asking the room to memorize a glossary.">
+<section data-slide-id="what-one-turn-sends" data-module="course-01a-what-an-agent-is.html" data-origin="AI#7" class="slide" data-label="What one turn sends" data-speaker-notes="Point to the five groups. Do not imply every file in the repository is automatically sent: only supplied or retrieved content is present. Later, summaries can replace older history. We define context and tokens here instead of asking the room to memorize a glossary. The panel is simplified: the real /context counts tool results and your message under Messages. It shows a 200K window to keep the grid readable; current Claude Code models run with a 1M window by default.">
   <div class="slide-head"><span class="crumb">The request</span><span class="snum"></span></div>
   <h2>One message sits inside a larger request</h2>
   <div class="zone">
     <div class="cc">
-      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/invoice-app</span></div>
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/invoice-app · 200K window</span></div>
       <div class="cc-body">
         <div class="u">/context</div>
         <div class="r"><b class="ctx-title">Context Usage</b>  54.3k / 200k tokens (27%)</div>
@@ -224,7 +224,7 @@
         <li><b>Propose:</b> the model chooses the next action.</li>
         <li><b>Run:</b> the harness executes it under the configured permissions.</li>
         <li><b>Observe:</b> the result returns as context for the next step.</li>
-        <li><b>Check:</b> stop when the task is verified, or ask when blocked.</li>
+        <li><b>Check:</b> the model stops when done or blocked; you verify the result.</li>
       </ol>
       <div class="fig">
         <!-- Remotion animation (remotion/src/AgentLoop.tsx), ivory render -->
@@ -261,7 +261,7 @@
 
 <section data-slide-id="thinking" data-module="course-01a-what-an-agent-is.html" data-origin="AI#11" class="slide" data-label="Thinking" data-speaker-notes="The diagram is a teaching illustration, not access to a real private scratchpad. Merge the old thinking caveat here: visible reasoning is not guaranteed to faithfully expose the cause of a decision. Explain the practical tradeoff without universal effort defaults or a live timing dependency.">
   <div class="slide-head"><span class="crumb">Thinking · how it works</span><span class="snum"></span></div>
-  <h2>The model thinks before it answers</h2>
+  <h2>The model can think before it acts</h2>
   <div class="zone">
     <div class="split flip">
       <div class="fig">
@@ -289,7 +289,7 @@
       </ul>
     </div>
   </div>
-  <p class="note">Visible thinking may be a summary. Judge the result and the checks, not how convincing the narration sounds.</p>
+  <p class="note">Visible thinking is a summary, never the raw reasoning. Judge the result and the checks, not the narration.</p>
 </section>
 
 <section data-slide-id="choose-an-interface" data-module="course-01a-what-an-agent-is.html" data-origin="AI#12" class="slide" data-label="Choose an interface" data-speaker-notes="The loop is the same teaching model across surfaces, but capabilities and permissions differ. Let beginners start with the surface they understand; avoid turning this into a catalogue of products.">
@@ -405,7 +405,7 @@
   </div>
 </section>
 
-<section data-slide-id="permissions" data-module="course-01b-guiding-an-agent.html" data-origin="AI#19" class="slide" data-label="Permissions" data-speaker-notes="Use an actual permission decision from the prepared demo if available. Product mode names differ and should not be presented as identical. A worktree separates edits; it is not by itself a security sandbox. Keep the default approval flow for the demo.">
+<section data-slide-id="permissions" data-module="course-01b-guiding-an-agent.html" data-origin="AI#19" class="slide" data-label="Permissions" data-speaker-notes="Use an actual permission decision from the prepared demo if available. Product mode names differ and should not be presented as identical. A worktree separates edits; it is not by itself a security sandbox. For the demo, start in Manual mode (claude --permission-mode manual) so approvals are visible: since Claude Code v2.1.283 the built-in starting mode is auto, which skips routine prompts.">
   <div class="slide-head"><span class="crumb">Permissions</span><span class="snum"></span></div>
   <h2>Decide what the agent may touch</h2>
   <div class="zone">
@@ -467,13 +467,13 @@
   <p class="note">Choose the narrowest useful access. A connector does not grant permission to publish or change unrelated records.</p>
 </section>
 
-<section data-slide-id="mcp" data-module="course-01b-guiding-an-agent.html" data-origin="AI#23" class="slide" data-label="MCP" data-speaker-notes="Use the integration diagram briefly. Explain that MCP standardizes the interface between a client and server; it does not guarantee every app supports every tool. The invoice task remains the example, and posting results is a separate authorized action.">
+<section data-slide-id="mcp" data-module="course-01b-guiding-an-agent.html" data-origin="AI#23" class="slide" data-label="MCP" data-speaker-notes="Use the integration diagram briefly. Explain that MCP standardizes the interface between a client and server; it does not guarantee every app supports every tool. The invoice task remains the example, and posting results is a separate authorized action. The hub in the diagram is the shared protocol, not a broker: each app still opens one connection per server it uses.">
   <div class="slide-head"><span class="crumb">Reaching out · MCP</span><span class="snum"></span></div>
-  <h2>MCP = "USB-C for agents"</h2>
+  <h2>MCP = "USB-C for AI apps"</h2>
   <div class="zone">
     <div class="split flip">
       <div class="fig">
-        <svg viewBox="0 0 828 562" role="img" aria-label="Without MCP every app needs a custom connector to every tool; with MCP each connects once through a shared hub">
+        <svg viewBox="0 0 828 562" role="img" aria-label="Without MCP every app needs a custom connector to every tool; with MCP each side implements one shared protocol">
           <!-- drawn 1:1 for a split figure under a one-line headline: 828 × 562.
                Left: 3 × 3 point-to-point routes (hairline, orthogonal). Right: one hub, the clay element. -->
           <text class="dg-t mut" x="195" y="40" text-anchor="middle">without MCP — N×M glue</text>
@@ -511,7 +511,7 @@
         </svg>
       </div>
       <ul class="bul">
-        <li>MCP standardizes how a supported client discovers and calls tools exposed by a server.</li>
+        <li>MCP standardizes how a client discovers and uses the tools, data and prompts a server exposes.</li>
         <li>Example: read the issue describing the invoice bug, then propose an update with verification evidence.</li>
         <li>Each integration still needs compatible support, authentication and scoped permissions.</li>
       </ul>
@@ -519,7 +519,7 @@
   </div>
 </section>
 
-<section data-slide-id="your-first-agent-task" data-module="course-01b-guiding-an-agent.html" data-origin="AI#24" class="slide" data-label="Your first agent task" data-speaker-notes="End here for questions. Ask the audience to choose one small task with a check they can run. The following two slides are source references, not another recap.">
+<section data-slide-id="your-first-agent-task" data-module="course-01b-guiding-an-agent.html" data-origin="AI#24" class="slide" data-label="Your first agent task" data-speaker-notes="End here for questions. Ask the audience to choose one small task with a check they can run. The slides that follow list sources; they are not another recap.">
   <div class="slide-head"><span class="crumb">Try this next</span><span class="snum"></span></div>
   <h2>Give a bounded task. Check the result.</h2>
   <div class="zone">

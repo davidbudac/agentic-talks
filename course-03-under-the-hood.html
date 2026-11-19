@@ -111,7 +111,7 @@
 </section>
 
 <!-- 05 · Reasoning and effort -->
-<section data-slide-id="reasoning-and-effort" data-origin="AE#6" class="slide" data-label="Reasoning and effort" data-speaker-notes="The point from the previous two slides: reasoning is the model generating intermediate steps as tokens, which then sit in context and can be attended to before the answer. Arithmetic alone cannot establish the intended tax rule; the order record supplies it. More effort does not guarantee a better answer. Names of effort controls and treatment of reasoning tokens depend on provider and model.">
+<section data-slide-id="reasoning-and-effort" data-origin="AE#6" class="slide" data-label="Reasoning and effort" data-speaker-notes="The point from the previous two slides: reasoning is the model generating intermediate steps as tokens, which then sit in context and can be attended to before the answer. Arithmetic alone cannot establish the intended tax rule; the order record supplies it. More effort does not guarantee a better answer. Names of effort controls depend on provider and model. Claude never returns the raw steps: you get a summary if you ask for one, nothing by default on Opus 5.5, and every thinking token is billed either way. Compare settings on the same acceptance cases.">
   <div class="slide-head"><span class="crumb">Model behavior</span><span class="snum"></span></div>
   <h2>Reasoning: the model writes steps into its context before answering</h2>
   <div class="zone">
@@ -128,7 +128,7 @@
       </div>
     </div>
   </div>
-  <p class="note">Reasoning effort is a dial: more steps can help, and they cost time and tokens. Compare the supported settings on the same acceptance cases.</p>
+  <p class="note">Effort is a dial: more steps can help, but they cost time and tokens. Claude returns at most a summary of them.</p>
 </section>
 
 <!-- 06 · Model, harness, client -->
@@ -154,10 +154,10 @@
       <div class="snip-bar"><span>One tool round trip, as the API sees it</span><span>messages</span></div>
       <div class="snip-body">
         <span class="l"><span class="tc"># 1 · the model asks for an action; it runs nothing itself</span></span>
-        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_use"</span>, <span class="tp">"name"</span>: <span class="ts">"Bash"</span>,</span>
+        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_use"</span>, <span class="tp">"id"</span>: <span class="ts">"toolu_1"</span>, <span class="tp">"name"</span>: <span class="ts">"Bash"</span>,</span>
         <span class="l"> <span class="tp">"input"</span>: {<span class="tp">"command"</span>: <span class="ts">"pytest tests/test_invoice.py -q"</span>}}</span>
         <span class="l"><span class="tc"># 2 · the harness checks permissions, runs it, sends back the output</span></span>
-        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_result"</span>, <span class="tp">"is_error"</span>: <span class="tk">true</span>,</span>
+        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_result"</span>, <span class="tp">"tool_use_id"</span>: <span class="ts">"toolu_1"</span>, <span class="tp">"is_error"</span>: <span class="tk">true</span>,</span>
         <span class="l hl"> <span class="tp">"content"</span>: <span class="ts">"FAILED test_total: expected 121.00, got 100.00"</span>}</span>
         <span class="l"><span class="tc"># 3 · that output is now context, and the next move follows from it</span></span>
         <span class="l">{<span class="tp">"type"</span>: <span class="ts">"text"</span>, <span class="tp">"text"</span>: <span class="ts">"121 = 100 × 1.21, so VAT is never added. Finding the total."</span>}</span>
@@ -181,7 +181,7 @@
         <span class="l"><span class="tk">while</span> budget_remains:</span>
         <span class="l">    response = <span class="tf">model</span>(context)</span>
         <span class="l">    <span class="tk">if</span> response.requests_tools:</span>
-        <span class="l">        context += <span class="tf">permitted_tool_results</span>(response)  <span class="tc"># loop again</span></span>
+        <span class="l">        context += [response] + <span class="tf">tool_results</span>(response)  <span class="tc"># denials as errors</span></span>
         <span class="l">    <span class="tk">else</span>:</span>
         <span class="l">        <span class="tk">return</span> <span class="tf">structured_findings</span>(response)</span>
         <span class="l"></span>
@@ -217,7 +217,7 @@
 </section>
 
 <!-- 10 · Client and server -->
-<section data-slide-id="client-and-server" data-origin="AE#14" class="slide" data-label="Client and server" data-speaker-notes="Same session as the previous slide, now as a sequence diagram. You type once. The harness then calls the model API four times, and every call carries the whole conversation so far: system prompt, tools, CLAUDE.md, your message, and every tool call and result. The model keeps nothing between calls. Watch the clay bars: the biggest jump is call 2, because the file the model read is now in context. Between calls the harness runs the tools on your machine. Some APIs can hold state server-side, and long sessions get compacted, but neither is model memory.">
+<section data-slide-id="client-and-server" data-origin="AE#14" class="slide" data-label="Client and server" data-speaker-notes="Same session as the previous slide, now as a sequence diagram. You type once. The harness then calls the model API four times, and every call carries the whole conversation so far: system prompt, tools, CLAUDE.md, your message, and every model reply, tool call and result. The model keeps nothing between calls. Watch the clay bars: the biggest jump is call 2, because the file the model read is now in context. Between calls the harness runs the tools on your machine. Some APIs can hold state server-side, and long sessions get compacted, but neither is model memory.">
   <div class="slide-head"><span class="crumb">Hands · client &amp; server</span><span class="snum"></span></div>
   <h2>Each call resends everything</h2>
   <div class="zone">
@@ -334,7 +334,7 @@
       </svg>
     </div>
   </div>
-  <p class="note">Repeated history is billed as input every time, unless it comes from the cache.</p>
+  <p class="note">Repeated history is billed as input every time; cache hits bill it at a fraction of the rate.</p>
 </section>
 
 <!-- 12 · Close -->
@@ -344,7 +344,7 @@
   <div class="zone">
     <ol class="bul def wide">
       <li><b>History is resent</b><span>Every call carries the conversation, so context is a cost (module 5).</span></li>
-      <li><b>Only supplied facts help</b><span>The model works from what is in this request (module 4).</span></li>
+      <li><b>Supply project facts</b><span>Beyond its training, the model sees only this request (module 4).</span></li>
       <li><b>The model only proposes</b><span>Permissions decide what runs (module 9).</span></li>
     </ol>
   </div>

@@ -174,12 +174,12 @@
 </section>
 
 <!-- 07 · What one turn sends -->
-<section data-slide-id="what-one-turn-sends" data-origin="AI#7" class="slide" data-label="What one turn sends" data-speaker-notes="Point to the five groups. Do not imply every file in the repository is automatically sent: only supplied or retrieved content is present. Later, summaries can replace older history. We define context and tokens here instead of asking the room to memorize a glossary.">
+<section data-slide-id="what-one-turn-sends" data-origin="AI#7" class="slide" data-label="What one turn sends" data-speaker-notes="Point to the five groups. Do not imply every file in the repository is automatically sent: only supplied or retrieved content is present. Later, summaries can replace older history. We define context and tokens here instead of asking the room to memorize a glossary. The panel is simplified: the real /context counts tool results and your message under Messages. It shows a 200K window to keep the grid readable; current Claude Code models run with a 1M window by default.">
   <div class="slide-head"><span class="crumb">The request</span><span class="snum"></span></div>
   <h2>One message sits inside a larger request</h2>
   <div class="zone">
     <div class="cc">
-      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/invoice-app</span></div>
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/invoice-app · 200K window</span></div>
       <div class="cc-body">
         <div class="u">/context</div>
         <div class="r"><b class="ctx-title">Context Usage</b>  54.3k / 200k tokens (27%)</div>
@@ -228,7 +228,7 @@
         <li><b>Propose:</b> the model chooses the next action.</li>
         <li><b>Run:</b> the harness executes it under the configured permissions.</li>
         <li><b>Observe:</b> the result returns as context for the next step.</li>
-        <li><b>Check:</b> stop when the task is verified, or ask when blocked.</li>
+        <li><b>Check:</b> the model stops when done or blocked; you verify the result.</li>
       </ol>
       <div class="fig">
         <!-- Remotion animation (remotion/src/AgentLoop.tsx), ivory render -->
@@ -267,7 +267,7 @@
 <!-- 11 · Thinking -->
 <section data-slide-id="thinking" data-origin="AI#11" class="slide" data-label="Thinking" data-speaker-notes="The diagram is a teaching illustration, not access to a real private scratchpad. Merge the old thinking caveat here: visible reasoning is not guaranteed to faithfully expose the cause of a decision. Explain the practical tradeoff without universal effort defaults or a live timing dependency.">
   <div class="slide-head"><span class="crumb">Thinking · how it works</span><span class="snum"></span></div>
-  <h2>The model thinks before it answers</h2>
+  <h2>The model can think before it acts</h2>
   <div class="zone">
     <div class="split flip">
       <div class="fig">
@@ -295,7 +295,7 @@
       </ul>
     </div>
   </div>
-  <p class="note">Visible thinking may be a summary. Judge the result and the checks, not how convincing the narration sounds.</p>
+  <p class="note">Visible thinking is a summary, never the raw reasoning. Judge the result and the checks, not the narration.</p>
 </section>
 
 <!-- 12 · Choose an interface -->

@@ -132,7 +132,7 @@
   <p class="note">Conceptual diagram: multiple heads and layers contribute. Context is an input you curate, not a literal program.</p>
 </section>
 
-<section data-slide-id="reasoning-and-effort" data-module="course-03-under-the-hood.html" data-origin="AE#6" class="slide" data-label="Reasoning and effort" data-speaker-notes="The point from the previous two slides: reasoning is the model generating intermediate steps as tokens, which then sit in context and can be attended to before the answer. Arithmetic alone cannot establish the intended tax rule; the order record supplies it. More effort does not guarantee a better answer. Names of effort controls and treatment of reasoning tokens depend on provider and model.">
+<section data-slide-id="reasoning-and-effort" data-module="course-03-under-the-hood.html" data-origin="AE#6" class="slide" data-label="Reasoning and effort" data-speaker-notes="The point from the previous two slides: reasoning is the model generating intermediate steps as tokens, which then sit in context and can be attended to before the answer. Arithmetic alone cannot establish the intended tax rule; the order record supplies it. More effort does not guarantee a better answer. Names of effort controls depend on provider and model. Claude never returns the raw steps: you get a summary if you ask for one, nothing by default on Opus 5.5, and every thinking token is billed either way. Compare settings on the same acceptance cases.">
   <div class="slide-head"><span class="crumb">Model behavior</span><span class="snum"></span></div>
   <h2>Reasoning: the model writes steps into its context before answering</h2>
   <div class="zone">
@@ -149,7 +149,7 @@
       </div>
     </div>
   </div>
-  <p class="note">Reasoning effort is a dial: more steps can help, and they cost time and tokens. Compare the supported settings on the same acceptance cases.</p>
+  <p class="note">Effort is a dial: more steps can help, but they cost time and tokens. Claude returns at most a summary of them.</p>
 </section>
 
 <section data-slide-id="model-harness-client" data-module="course-03-under-the-hood.html" data-origin="AE#7" class="slide" data-label="Model, harness, client" data-speaker-notes="The model need not be rented or remote. This talk uses a common API-backed harness as its example. Tool execution can be local or remote, depending on the integration; compatibility across models and harnesses is not universal.">
@@ -173,10 +173,10 @@
       <div class="snip-bar"><span>One tool round trip, as the API sees it</span><span>messages</span></div>
       <div class="snip-body">
         <span class="l"><span class="tc"># 1 · the model asks for an action; it runs nothing itself</span></span>
-        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_use"</span>, <span class="tp">"name"</span>: <span class="ts">"Bash"</span>,</span>
+        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_use"</span>, <span class="tp">"id"</span>: <span class="ts">"toolu_1"</span>, <span class="tp">"name"</span>: <span class="ts">"Bash"</span>,</span>
         <span class="l"> <span class="tp">"input"</span>: {<span class="tp">"command"</span>: <span class="ts">"pytest tests/test_invoice.py -q"</span>}}</span>
         <span class="l"><span class="tc"># 2 · the harness checks permissions, runs it, sends back the output</span></span>
-        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_result"</span>, <span class="tp">"is_error"</span>: <span class="tk">true</span>,</span>
+        <span class="l">{<span class="tp">"type"</span>: <span class="ts">"tool_result"</span>, <span class="tp">"tool_use_id"</span>: <span class="ts">"toolu_1"</span>, <span class="tp">"is_error"</span>: <span class="tk">true</span>,</span>
         <span class="l hl"> <span class="tp">"content"</span>: <span class="ts">"FAILED test_total: expected 121.00, got 100.00"</span>}</span>
         <span class="l"><span class="tc"># 3 · that output is now context, and the next move follows from it</span></span>
         <span class="l">{<span class="tp">"type"</span>: <span class="ts">"text"</span>, <span class="tp">"text"</span>: <span class="ts">"121 = 100 × 1.21, so VAT is never added. Finding the total."</span>}</span>
@@ -248,7 +248,7 @@
       <div class="snip-body">
         <span class="l">Add net, VAT and gross columns to the invoice CSV export.</span>
         <span class="l"><span class="tp">Scope:</span>     only src/export/. Don't touch tests/ or the Invoice model.</span>
-        <span class="l hl"><span class="tp">Done when:</span> <span class="ts">pytest tests/test_export.py -q</span> passes, with new cases for:</span>
+        <span class="l hl"><span class="tp">Done when:</span> <span class="ts">pytest tests/test_export.py -q</span> passes, including my new cases for:</span>
         <span class="l">           · 100.00 at <span class="tn">21%</span>           → <span class="tn">100.00</span>, <span class="tn">21.00</span>, <span class="tn">121.00</span></span>
         <span class="l">           · a zero-VAT order        → <span class="tn">100.00</span>, <span class="tn">0.00</span>, <span class="tn">100.00</span></span>
         <span class="l">           · 19.99 at <span class="tn">21%</span>            → VAT <span class="tn">4.20</span> (round per line, half-up)</span>
@@ -284,7 +284,7 @@
   <p class="note">Call 1 asks for two tools at once; the harness runs both before calling the model again.</p>
 </section>
 
-<section data-slide-id="client-and-server" data-module="course-03-under-the-hood.html" data-origin="AE#14" class="slide" data-label="Client and server" data-speaker-notes="Same session as the previous slide, now as a sequence diagram. You type once. The harness then calls the model API four times, and every call carries the whole conversation so far: system prompt, tools, CLAUDE.md, your message, and every tool call and result. The model keeps nothing between calls. Watch the clay bars: the biggest jump is call 2, because the file the model read is now in context. Between calls the harness runs the tools on your machine. Some APIs can hold state server-side, and long sessions get compacted, but neither is model memory.">
+<section data-slide-id="client-and-server" data-module="course-03-under-the-hood.html" data-origin="AE#14" class="slide" data-label="Client and server" data-speaker-notes="Same session as the previous slide, now as a sequence diagram. You type once. The harness then calls the model API four times, and every call carries the whole conversation so far: system prompt, tools, CLAUDE.md, your message, and every model reply, tool call and result. The model keeps nothing between calls. Watch the clay bars: the biggest jump is call 2, because the file the model read is now in context. Between calls the harness runs the tools on your machine. Some APIs can hold state server-side, and long sessions get compacted, but neither is model memory.">
   <div class="slide-head"><span class="crumb">Hands · client &amp; server</span><span class="snum"></span></div>
   <h2>Each call resends everything</h2>
   <div class="zone">
@@ -400,7 +400,7 @@
       </svg>
     </div>
   </div>
-  <p class="note">Repeated history is billed as input every time, unless it comes from the cache.</p>
+  <p class="note">Repeated history is billed as input every time; cache hits bill it at a fraction of the rate.</p>
 </section>
 
 <section data-slide-id="token-volume-and-cost" data-module="course-05-cost-and-caching.html" data-origin="AE#16" class="slide" data-label="Token volume and cost" data-speaker-notes="Input volume alone cannot establish the dominant cost. Output rates, reasoning usage, cache writes, cache hits, retries and tools all matter. Use provider usage records and avoid counting cached input twice. Subscription limits are a different accounting model.">
@@ -498,7 +498,7 @@
   <p class="note">Example return: VAT calculation locations, the failing path, supporting lines and unresolved questions.</p>
 </section>
 
-<section data-slide-id="cost-per-accepted-task" data-module="course-11-models-and-where-to-run.html" data-origin="AE#21" class="slide" data-label="Cost per accepted task" data-speaker-notes="Remove the old benchmark collage and the arithmetic implying that five times cheaper tokens become dearer merely by using three times as many. Separate success rate from spend per successful attempt so failed runs do not disappear from the comparison.">
+<section data-slide-id="cost-per-accepted-task" data-module="course-11-models-and-where-to-run.html" data-origin="AE#21" class="slide" data-label="Cost per accepted task" data-speaker-notes="Report success rate and total spend divided by accepted tasks, so failed runs stay in the cost. Cheaper tokens can still lose if retries multiply the work; measure the whole task.">
   <div class="slide-head"><span class="crumb">Model choice</span><span class="snum"></span></div>
   <h2>Measure the task, including the failed attempts</h2>
   <div class="zone">
@@ -521,7 +521,7 @@
       <li><b>Compare:</b> try supported effort or model changes against the same checks and budget.</li>
     </ol>
   </div>
-  <p class="note">There is no universal “effort first” ladder. Re-evaluate defaults when the task or model changes.</p>
+  <p class="note">Anthropic’s guides try more effort before a bigger model; confirm that order on your own checks.</p>
 </section>
 
 <section data-slide-id="worker-and-reviewer" data-module="course-08-delegation-and-orchestration.html" data-origin="AE#23" class="slide" data-label="Worker and reviewer" data-speaker-notes="This preserves the useful advisor/executor idea without a vendor-specific command or hierarchy. The reviewer can miss the same issue as the worker. Require actionable findings and let deterministic checks carry the claims they can actually establish.">
@@ -536,7 +536,7 @@
   <p class="note">Choose configurations from measured performance in each role. A second model’s opinion is not a verifier.</p>
 </section>
 
-<section data-slide-id="workflows" data-module="course-08-delegation-and-orchestration.html" data-origin="AE#24" class="slide" data-label="Workflows" data-speaker-notes="Use the existing workflow diagram with role labels rather than brand tiers. Each stage needs explicit inputs; a fresh context is optional, not automatic. The retry edge is bounded at three repair attempts. Passing tests leads to review, not automatic publication.">
+<section data-slide-id="workflows" data-module="course-08-delegation-and-orchestration.html" data-origin="AE#24" class="slide" data-label="Workflows" data-speaker-notes="Each stage needs explicit inputs: pass each helper what it needs. The loop is bounded at three attempts, the first build plus two repairs. Passing tests leads to review, not automatic publication.">
   <div class="slide-head"><span class="crumb">Split the work · dynamic workflows</span><span class="snum"></span></div>
   <h2>One workflow for the invoice change</h2>
   <div class="zone">
@@ -596,7 +596,7 @@
   <p class="note">Add orchestration when it resolves a real bottleneck. Measure its coordination cost too.</p>
 </section>
 
-<section data-slide-id="reusable-prompts" data-module="course-06-make-it-repeatable.html" data-origin="AE#26" class="slide" data-label="Reusable prompts" data-speaker-notes="Change of topic. So far every instruction lived in the prompt you typed. Now: instructions you write once and reuse. There are four in Claude Code, and the key point is that all four are just text that ends up in the context window. What differs is who writes it, when it gets loaded, and what it is for. CLAUDE.md is yours and loads every session. MEMORY.md is Claude's own notebook, also loaded every session. A skill loads only when the task needs it. A plugin is the package that ships skills and friends to other people. We take them one at a time.">
+<section data-slide-id="reusable-prompts" data-module="course-06-make-it-repeatable.html" data-origin="AE#26" class="slide" data-label="Reusable prompts" data-speaker-notes="Change of topic. So far every instruction lived in the prompt you typed. Now: instructions you write once and reuse. There are four in Claude Code, and the key point is that the first three are just text that ends up in the context window, while a plugin can also ship code the harness runs. What differs is who writes it, when it gets loaded, and what it is for. CLAUDE.md is yours and loads every session. MEMORY.md is Claude's own notebook, also loaded every session. A skill loads only when the task needs it. A plugin is the package that ships skills and friends to other people. We take them one at a time.">
   <div class="slide-head"><span class="crumb">Make it repeatable · reusable prompts</span><span class="snum"></span></div>
   <h2>Stop retyping the same instructions</h2>
   <div class="zone">
@@ -610,10 +610,10 @@
       </tbody>
     </table>
   </div>
-  <p class="note">All four end up as text in the context window. They differ in who writes them and when they load.</p>
+  <p class="note">The first three are text in the context window; a plugin can also ship hooks and servers that run as code.</p>
 </section>
 
-<section data-slide-id="claude-md" data-module="course-06-make-it-repeatable.html" data-origin="AE#27" class="slide" data-label="CLAUDE.md" data-speaker-notes="CLAUDE.md is the file you write. Claude Code loads it at the start of every session: the one in your project, the one in your home directory, and any in parent folders; ones in subfolders load when Claude works there. Because it loads every time, every line costs context on every task, so keep it to the commands and rules that matter on most tasks. The at-sign line imports another file. Other harnesses use AGENTS.md for the same idea, and Claude Code can read that too. It is guidance, not enforcement: to hard-block something, use a permission rule or a hook.">
+<section data-slide-id="claude-md" data-module="course-06-make-it-repeatable.html" data-origin="AE#27" class="slide" data-label="CLAUDE.md" data-speaker-notes="CLAUDE.md is the file you write. Claude Code loads it at the start of every session: the one in your project, the one in your home directory, and any in parent folders; ones in subfolders load when Claude works there. Because it loads every time, every line costs context on every task, so keep it to the commands and rules that matter on most tasks. The at-sign line imports another file. Other harnesses use AGENTS.md for the same idea; Claude Code reads it when there is no CLAUDE.md, or you can import it with @AGENTS.md. It is guidance, not enforcement: to hard-block something, use a permission rule or a hook.">
   <div class="slide-head"><span class="crumb">Make it repeatable · CLAUDE.md</span><span class="snum"></span></div>
   <h2>CLAUDE.md: the rules for every session</h2>
   <div class="zone">
@@ -636,12 +636,12 @@
   <p class="note">Every line costs context on every task. Keep it short; move what only some tasks need into a skill.</p>
 </section>
 
-<section data-slide-id="memory-md" data-module="course-06-make-it-repeatable.html" data-origin="AE#28" class="slide" data-label="MEMORY.md" data-speaker-notes="Auto memory is the notebook Claude keeps for itself. When you correct it, or say remember that, it writes a short topic file and adds one line to MEMORY.md, the index. The first 200 lines of the index load at the start of every session; the topic files are read only when needed. It lives in your home directory, per repository, on your machine, so it is personal rather than shared with the team. It is plain markdown: open it with /memory, fix what is wrong, delete what is stale. Rule of thumb: if the whole team needs it, promote it to CLAUDE.md.">
+<section data-slide-id="memory-md" data-module="course-06-make-it-repeatable.html" data-origin="AE#28" class="slide" data-label="MEMORY.md" data-speaker-notes="Auto memory is the notebook Claude keeps for itself. When you correct it, or say remember that, it writes a short topic file and adds one line to MEMORY.md, the index. The first 200 lines (or 25KB) of the index load at the start of every session; the topic files are read only when needed. It lives in your home directory, per repository, on your machine, so it is personal rather than shared with the team. It is plain markdown: open it with /memory, fix what is wrong, delete what is stale. Rule of thumb: if the whole team needs it, promote it to CLAUDE.md.">
   <div class="slide-head"><span class="crumb">Make it repeatable · memory</span><span class="snum"></span></div>
   <h2>MEMORY.md: notes Claude keeps for itself</h2>
   <div class="zone">
     <div class="snip">
-      <div class="snip-bar"><span>MEMORY.md</span><span>~/.claude/projects/invoice-app/memory/</span></div>
+      <div class="snip-bar"><span>MEMORY.md</span><span>~/.claude/projects/&lt;project&gt;/memory/</span></div>
       <div class="snip-body">
         <span class="l"><span class="tc"># Written by Claude when you correct it or say “remember …”</span></span>
         <span class="l"></span>
@@ -656,7 +656,7 @@
   <p class="note">The index loads every session; topic files load when needed. Open it with <code>/memory</code> and fix what's wrong.</p>
 </section>
 
-<section data-slide-id="a-skill" data-module="course-06-make-it-repeatable.html" data-origin="AE#29" class="slide" data-label="A skill" data-speaker-notes="A skill is a folder with a SKILL.md file, plus optional scripts and reference files. The important line is the description: only the name and description sit in context all the time, which is cheap. When a task matches, Claude loads the body, and only then any scripts or references it points to. That is why a skill can hold a long procedure without costing you context on every unrelated task. You can also run it directly as /invoice-check. A skill describes a procedure; it does not make the agent or the tests infallible.">
+<section data-slide-id="a-skill" data-module="course-06-make-it-repeatable.html" data-origin="AE#29" class="slide" data-label="A skill" data-speaker-notes="A skill is a folder with a SKILL.md file, plus optional scripts and reference files. The important line is the description: only the name and description sit in context all the time, which is cheap. When a task matches, Claude loads the body; it reads reference files only as needed and runs scripts without loading their code. That is why a skill can hold a long procedure without costing you context on every unrelated task. You can also run it directly as /invoice-check. A skill describes a procedure; it does not make the agent or the tests infallible.">
   <div class="slide-head"><span class="crumb">Make it repeatable · skills</span><span class="snum"></span></div>
   <h2>A skill: a procedure that loads when it's needed</h2>
   <div class="zone">
@@ -674,10 +674,10 @@
       </div>
     </div>
   </div>
-  <p class="note">Until it's used, only the name and description sit in context. Then the body and its scripts load.</p>
+  <p class="note">Until it's used, only the name and description sit in context. Then the body loads; scripts run without entering context.</p>
 </section>
 
-<section data-slide-id="a-plugin" data-module="course-06-make-it-repeatable.html" data-origin="AE#30" class="slide" data-label="A plugin" data-speaker-notes="A skill in your repo helps you. A plugin is how you hand it to the team, or to other repos. It is a folder with a manifest that can bundle skills, subagents, hooks and MCP servers, published through a marketplace, which is just a git repo with a catalogue file. Teammates install it with one command and get updates when you bump the version. Hooks matter here: a skill is advice the model may follow, a hook is code the harness always runs, for example running the invoice check after every edit. Installing a plugin does not bypass permissions, but read what its hooks and MCP servers do before you install it.">
+<section data-slide-id="a-plugin" data-module="course-06-make-it-repeatable.html" data-origin="AE#30" class="slide" data-label="A plugin" data-speaker-notes="A skill in your repo helps you. A plugin is how you hand it to the team, or to other repos. It is a folder with a manifest that can bundle skills, subagents, hooks and MCP servers, published through a marketplace, usually a git repo with a marketplace.json catalogue. Teammates install it with one command; a version bump reaches them when they update, or automatically if auto-update is on for that marketplace (off by default for team and third-party ones). Hooks matter here: a skill is advice the model may follow, a hook is code the harness always runs, for example running the invoice check after every edit. Permission rules and the sandbox cover Claude's tool calls, not plugin code: a plugin's hooks and MCP servers run with your user privileges, so read them before you install it.">
   <div class="slide-head"><span class="crumb">Make it repeatable · plugins</span><span class="snum"></span></div>
   <h2>A plugin: ship it to the whole team</h2>
   <div class="zone">

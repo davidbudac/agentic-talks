@@ -150,7 +150,7 @@
 </section>
 
 <!-- 08 · Stop reasons -->
-<section class="slide" data-slide-id="stop-reasons" data-label="Stop reasons" data-speaker-notes="Every response ends with a stop reason, and the loop should handle each one deliberately. tool_use: run the tools and send the results back. end_turn: the model stopped; that is not the same as the task being done, so run the acceptance checks. max_tokens: the output was cut off, and a tool call in it may be truncated, so do not run it; retry with more room. pause_turn only appears with server-side tools such as web search: send the turn back and the server resumes. refusal: a safety classifier declined; stop and do not run that turn's tools.">
+<section class="slide" data-slide-id="stop-reasons" data-label="Stop reasons" data-speaker-notes="Every response ends with a stop reason, and the loop should handle each one deliberately. tool_use: run the tools and send the results back. end_turn: the model stopped; that is not the same as the task being done, so run the acceptance checks. max_tokens: the output was cut off, and a tool call in it may be truncated, so do not run it; retry with more room. pause_turn only appears with server-side tools such as web search: send the turn back and the server resumes. model_context_window_exceeded: the response filled the context window; treat it as truncated, then compact or stop. refusal: a safety classifier declined; do not run that turn's tools, read stop_details and retry on a fallback model (on Opus 5.5, the server-side fallbacks parameter). stop_sequence appears only if you set stop sequences.">
   <div class="slide-head"><span class="crumb">Own agent · Messages API</span><span class="snum"></span></div>
   <h2>Handle every stop reason</h2>
   <div class="zone">
@@ -160,8 +160,9 @@
         <tr><td><code>tool_use</code></td><td>Run the requested tools; send every result back in one message</td></tr>
         <tr><td><code>end_turn</code></td><td>The model stopped. Now run the task’s acceptance checks</td></tr>
         <tr><td><code>max_tokens</code></td><td>Output was cut off: don’t run a truncated tool call; retry with more room</td></tr>
+        <tr><td><code>model_context_window_exceeded</code></td><td>The context is full: treat the output as truncated</td></tr>
         <tr><td><code>pause_turn</code></td><td>A server-side tool paused: send the turn back to continue</td></tr>
-        <tr><td><code>refusal</code></td><td>Stop, and don’t run that turn’s tools</td></tr>
+        <tr><td><code>refusal</code></td><td>Don’t run its tools; read <code>stop_details</code>, retry on a fallback model</td></tr>
       </tbody>
     </table>
   </div>
@@ -169,7 +170,7 @@
 </section>
 
 <!-- 09 · Tool runner -->
-<section class="slide" data-slide-id="tool-runner" data-label="Tool runner" data-speaker-notes="If you do not need to own every line of the loop, the Python and TypeScript SDKs include a tool runner, currently in beta. You write the tool as a typed function; the decorator builds the schema from the type hints and the docstring. The runner calls the API, runs the tools and loops until Claude stops. You can still gate approvals and modify results in its per-turn hooks. It loops only over tools you define; it has no built-in file or shell tools.">
+<section class="slide" data-slide-id="tool-runner" data-label="Tool runner" data-speaker-notes="If you do not need to own every line of the loop, the official SDKs include a tool runner, currently in beta. You write the tool as a typed function; the decorator builds the schema from the type hints and the docstring. The runner calls the API, runs the tools and loops until Claude stops. You can still gate approvals and modify results in its per-turn hooks. It loops only over tools you define; it has no built-in file or shell tools.">
   <div class="slide-head"><span class="crumb">Own agent · tool runner</span><span class="snum"></span></div>
   <h2>Or let the SDK run the loop</h2>
   <div class="zone">
@@ -193,24 +194,24 @@
 </section>
 
 <!-- 10 · Agent SDK query -->
-<section class="slide" data-slide-id="agent-sdk-query" data-label="Agent SDK query" data-speaker-notes="The Claude Agent SDK is Claude Code as a library: pip install claude-agent-sdk. query is an async generator of messages. The options mirror what you configure in Claude Code: the working directory, which tools are auto-approved, a turn limit, and a system prompt; the preset form reuses Claude Code's own system prompt and appends your rule. allowed_tools auto-approves those tools; it does not restrict Claude to them, so pair it with disallowed tools or a permission mode for anything else. The final ResultMessage reports the outcome subtype, the number of turns and the cost in dollars. Run it in a sandbox or disposable environment, as in module 9.">
+<section class="slide" data-slide-id="agent-sdk-query" data-label="Agent SDK query" data-speaker-notes="The Claude Agent SDK is Claude Code as a library: pip install claude-agent-sdk. query is an async generator of messages. The options mirror what you configure in Claude Code: the working directory, which tools are auto-approved, a turn limit, and a system prompt; the preset form reuses Claude Code's own system prompt and appends your rule. allowed_tools auto-approves those tools; it does not restrict Claude to them, so pair it with disallowed tools or a permission mode for anything else. The final ResultMessage reports the outcome subtype, the number of turns and an estimated cost in dollars, computed client-side, not a billing record. Run it in a sandbox or disposable environment, as in module 9.">
   <div class="slide-head"><span class="crumb">Own agent · Agent SDK</span><span class="snum"></span></div>
   <h2>The Agent SDK runs Claude Code’s loop</h2>
   <div class="zone">
     <div class="snip">
       <div class="snip-bar"><span>fix_invoice.py</span><span>PYTHON</span></div>
       <div class="snip-body">
+        <span class="l"><span class="tk">import</span> asyncio</span>
         <span class="l"><span class="tk">from</span> claude_agent_sdk <span class="tk">import</span> query, ClaudeAgentOptions, ResultMessage</span>
-        <span class="l"></span>
-        <span class="l">options = <span class="tf">ClaudeAgentOptions</span>(</span>
-        <span class="l">    cwd=<span class="ts">"invoice-app"</span>,</span>
+        <span class="l">options = <span class="tf">ClaudeAgentOptions</span>(cwd=<span class="ts">"invoice-app"</span>, max_turns=<span class="tn">20</span>,</span>
         <span class="l">    allowed_tools=[<span class="ts">"Read"</span>, <span class="ts">"Grep"</span>, <span class="ts">"Edit"</span>, <span class="ts">"Bash"</span>],</span>
-        <span class="l">    max_turns=<span class="tn">20</span>,</span>
         <span class="l">    system_prompt={<span class="ts">"type"</span>: <span class="ts">"preset"</span>, <span class="ts">"preset"</span>: <span class="ts">"claude_code"</span>,</span>
         <span class="l">                   <span class="ts">"append"</span>: <span class="ts">"VAT rates come from the order record."</span>})</span>
-        <span class="l hl"><span class="tk">async for</span> message <span class="tk">in</span> <span class="tf">query</span>(prompt=<span class="ts">"Fix the zero-VAT export bug"</span>, options=options):</span>
-        <span class="l">    <span class="tk">if</span> <span class="tf">isinstance</span>(message, ResultMessage):</span>
-        <span class="l">        <span class="tf">print</span>(message.subtype, message.num_turns, message.total_cost_usd)</span>
+        <span class="l"><span class="tk">async def</span> <span class="tf">main</span>():</span>
+        <span class="l hl">    <span class="tk">async for</span> msg <span class="tk">in</span> <span class="tf">query</span>(prompt=<span class="ts">"Fix the zero-VAT export bug"</span>, options=options):</span>
+        <span class="l">        <span class="tk">if</span> <span class="tf">isinstance</span>(msg, ResultMessage):</span>
+        <span class="l">            <span class="tf">print</span>(msg.subtype, msg.num_turns, msg.total_cost_usd)</span>
+        <span class="l">asyncio.<span class="tf">run</span>(<span class="tf">main</span>())</span>
       </div>
     </div>
   </div>
@@ -242,6 +243,7 @@
     <div class="snip">
       <div class="snip-bar"><span>invoice_tools.py</span><span>PYTHON</span></div>
       <div class="snip-body">
+        <span class="l"><span class="tk">import</span> json</span>
         <span class="l"><span class="tk">from</span> claude_agent_sdk <span class="tk">import</span> tool, create_sdk_mcp_server, ClaudeAgentOptions</span>
         <span class="l"></span>
         <span class="l">@<span class="tf">tool</span>(<span class="ts">"get_order"</span>, <span class="ts">"Look up one order: net, VAT rate, customer"</span>, {<span class="ts">"order_id"</span>: str})</span>
@@ -260,16 +262,16 @@
 </section>
 
 <!-- 13 · MCP server -->
-<section class="slide" data-slide-id="mcp-server" data-label="MCP server" data-speaker-notes="To share the same tool with Claude Code, other agents or other teams, serve it over MCP instead. With the Python MCP SDK, FastMCP builds the schema from the type hints and the docstring, and run uses stdio by default. Register it in Claude Code with claude mcp add, giving a name and the command that starts it. The tool code is the same lookup; only where it lives changes.">
+<section class="slide" data-slide-id="mcp-server" data-label="MCP server" data-speaker-notes="To share the same tool with Claude Code, other agents or other teams, serve it over MCP instead. With the Python MCP SDK version 2, MCPServer (called FastMCP before version 2) builds the schema from the type hints and the docstring, and run uses stdio by default. Register it in Claude Code with claude mcp add, giving a name and the command that starts it. The tool code is the same lookup; only where it lives changes.">
   <div class="slide-head"><span class="crumb">Own agent · MCP</span><span class="snum"></span></div>
   <h2>Or share it as an MCP server</h2>
   <div class="zone">
     <div class="snip">
       <div class="snip-bar"><span>invoice_mcp.py</span><span>PYTHON</span></div>
       <div class="snip-body">
-        <span class="l"><span class="tk">from</span> mcp.server.fastmcp <span class="tk">import</span> FastMCP</span>
+        <span class="l"><span class="tk">from</span> mcp.server.mcpserver <span class="tk">import</span> MCPServer</span>
         <span class="l"></span>
-        <span class="l">mcp = <span class="tf">FastMCP</span>(<span class="ts">"invoices"</span>)</span>
+        <span class="l">mcp = <span class="tf">MCPServer</span>(<span class="ts">"invoices"</span>)</span>
         <span class="l"></span>
         <span class="l">@mcp.<span class="tf">tool</span>()</span>
         <span class="l"><span class="tk">def</span> <span class="tf">get_order</span>(order_id: str) -&gt; dict:</span>
@@ -370,7 +372,7 @@
       <li>Change one thing at a time: prompt, tool, model or effort.</li>
     </ol>
   </div>
-  <p class="note">The Agent SDK’s <code>ResultMessage</code> reports <code>num_turns</code> and <code>total_cost_usd</code> for each run.</p>
+  <p class="note">The Agent SDK’s <code>ResultMessage</code> reports <code>num_turns</code> and an estimated <code>total_cost_usd</code> for each run.</p>
 </section>
 
 <!-- 19 · Own agent exercise -->

@@ -123,7 +123,7 @@
       <div class="snip-body">
         <span class="l">Add net, VAT and gross columns to the invoice CSV export.</span>
         <span class="l"><span class="tp">Scope:</span>     only src/export/. Don't touch tests/ or the Invoice model.</span>
-        <span class="l hl"><span class="tp">Done when:</span> <span class="ts">pytest tests/test_export.py -q</span> passes, with new cases for:</span>
+        <span class="l hl"><span class="tp">Done when:</span> <span class="ts">pytest tests/test_export.py -q</span> passes, including my new cases for:</span>
         <span class="l">           · 100.00 at <span class="tn">21%</span>           → <span class="tn">100.00</span>, <span class="tn">21.00</span>, <span class="tn">121.00</span></span>
         <span class="l">           · a zero-VAT order        → <span class="tn">100.00</span>, <span class="tn">0.00</span>, <span class="tn">100.00</span></span>
         <span class="l">           · 19.99 at <span class="tn">21%</span>            → VAT <span class="tn">4.20</span> (round per line, half-up)</span>
@@ -202,7 +202,7 @@
     </div>
   </div>
   <p class="note">Plain text is enough for a short finding. Choose the format from the review task.</p>
-  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">supporting documentation</a></p>
+  <p class="src">Applied example · <a href="https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/">supporting documentation</a></p>
 </section>
 
 <!-- 12 · Voice input -->

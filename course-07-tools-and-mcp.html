@@ -51,7 +51,7 @@
   <h2>Compare the complete interaction</h2>
   <div class="zone">
     <div class="cards c2">
-      <div class="tile"><span class="lab">MCP</span><p>Tools exposed through a client/server protocol, with structured inputs and supported authentication paths.</p></div>
+      <div class="tile"><span class="lab">MCP</span><p>Tools, resources and prompts over a client/server protocol, with structured inputs and auth support.</p></div>
       <div class="tile"><span class="lab">CLI</span><p>Commands executed by a shell tool, with help, arguments, output and error handling.</p></div>
     </div>
   </div>
@@ -87,13 +87,13 @@
 </section>
 
 <!-- 06 · Tool responses -->
-<section class="slide" data-slide-id="tool-responses" data-label="Tool responses" data-speaker-notes="What a tool returns becomes context, so design it like a prompt. Return readable names and fields rather than opaque IDs. Keep responses small by default with pagination, filtering and truncation; Anthropic notes that Claude Code restricts a tool response to 25,000 tokens by default. Offer a concise and a detailed format: in Anthropic's example the concise response used 72 tokens against 206 for the detailed one. And make errors actionable: say what went wrong and what input would work, rather than returning a stack trace.">
+<section class="slide" data-slide-id="tool-responses" data-label="Tool responses" data-speaker-notes="What a tool returns becomes context, so design it like a prompt. Return readable names and fields rather than opaque IDs. Keep responses small by default with pagination, filtering and truncation; Anthropic noted that Claude Code restricts tool responses to 25,000 tokens by default; today that is the default MCP output limit, and larger results are saved to a file. Offer a concise and a detailed format: in Anthropic's example the concise response used 72 tokens against 206 for the detailed one. And make errors actionable: say what went wrong and what input would work, rather than returning a stack trace.">
   <div class="slide-head"><span class="crumb">Tools · design</span><span class="snum"></span></div>
   <h2>Return what the next decision needs</h2>
   <div class="zone">
     <ol class="bul def">
       <li><b>Meaning</b><span>Names and readable fields, not opaque IDs the agent must look up again.</span></li>
-      <li><b>Size</b><span>Paginate, filter and truncate by default. Claude Code caps a tool response at 25,000 tokens.</span></li>
+      <li><b>Size</b><span>Paginate, filter and truncate by default. Claude Code’s default MCP output limit is 25,000 tokens.</span></li>
       <li><b>Detail</b><span>Offer concise and detailed formats: 72 versus 206 tokens in Anthropic’s example.</span></li>
       <li><b>Errors</b><span>Say what went wrong and which input would work instead.</span></li>
     </ol>
@@ -138,15 +138,15 @@
 </section>
 
 <!-- 09 · Load tools on demand -->
-<section class="slide" data-slide-id="load-tools-on-demand" data-label="Load tools on demand" data-speaker-notes="Loading every tool definition up front, and passing every intermediate result back through the model, both consume context. Anthropic reports three ways around it, each measured on its own examples. Tool search marks tools with defer_loading so only the relevant definitions are loaded: about 77 thousand tokens of definitions fell to about 8.7 thousand. Code execution with MCP presents servers as code APIs, so the agent filters data in code: one example fell from 150,000 to 2,000 tokens. Programmatic tool calling lets Claude call tools from code so intermediate results stay out of its context: 37 percent fewer tokens on complex research tasks. These are reported figures for those examples, not guarantees for your tools.">
+<section class="slide" data-slide-id="load-tools-on-demand" data-label="Load tools on demand" data-speaker-notes="Loading every tool definition up front, and passing every intermediate result back through the model, both consume context. Anthropic reports three ways around it, each measured on its own examples. Tool search marks tools with defer_loading so only the relevant definitions are loaded: context used before any work fell from about 77 thousand tokens to about 8.7 thousand. Code execution with MCP presents servers as code files, so the agent reads only the tool definitions it needs and can filter data in code: one example fell from 150,000 to 2,000 tokens. Programmatic tool calling lets Claude call tools from code so intermediate results stay out of its context: 37 percent fewer tokens on complex research tasks. These are reported figures for those examples, not guarantees for your tools.">
   <div class="slide-head"><span class="crumb">Tools · scale</span><span class="snum"></span></div>
   <h2>Load tool definitions when they are needed</h2>
   <div class="zone">
     <table class="tbl c3">
       <thead><tr><th scope="col">Technique</th><th scope="col">What changes</th><th scope="col" class="key">Anthropic’s reported example</th></tr></thead>
       <tbody>
-        <tr><td>Tool search</td><td>Definitions marked <code>defer_loading</code> load only when found</td><td>~77K → ~8.7K tokens of definitions</td></tr>
-        <tr><td>Code execution with MCP</td><td>Servers appear as code; data is filtered before it reaches the model</td><td>150,000 → 2,000 tokens (−98.7%)</td></tr>
+        <tr><td>Tool search</td><td>Definitions marked <code>defer_loading</code> load only when found</td><td>~77K → ~8.7K tokens of context before work</td></tr>
+        <tr><td>Code execution with MCP</td><td>Servers appear as code files; the agent reads only the tools it needs</td><td>150,000 → 2,000 tokens (−98.7%)</td></tr>
         <tr><td>Programmatic tool calling</td><td>Claude calls tools from code; intermediate results stay out of context</td><td>−37% tokens on complex research</td></tr>
       </tbody>
     </table>

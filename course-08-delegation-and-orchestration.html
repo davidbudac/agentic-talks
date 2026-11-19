@@ -121,7 +121,7 @@
 </section>
 
 <!-- 07 · Parallel work -->
-<section data-slide-id="parallel-work" data-origin="SP#8" class="slide" data-label="Parallel work" data-speaker-notes="Other architectures may allow direct helper messaging or shared state. Define that coordination explicitly rather than claiming all helpers are mutually invisible.">
+<section data-slide-id="parallel-work" data-origin="SP#8" class="slide" data-label="Parallel work" data-speaker-notes="Helpers are not always mutually invisible: in Claude Code agent teams, teammates share a task list and message each other directly. When helpers coordinate, define how explicitly.">
   <div class="slide-head"><span class="crumb">Subagents · parallel</span><span class="snum"></span></div>
   <h2>Parallelize independent investigations</h2>
   <div class="zone">
@@ -186,7 +186,7 @@
 </section>
 
 <!-- 11 · Five patterns -->
-<section class="slide" data-slide-id="five-patterns" data-label="Five patterns" data-speaker-notes="The five workflow patterns from Building effective agents, each mapped to the invoice task. Prompt chaining: each call works on the previous output, with programmatic checks between steps. Routing: classify the input and send it to a specialised follow-up. Parallelization comes in two forms: sectioning splits independent subtasks, voting runs the same task several times. Orchestrator-workers: a lead breaks down work it could not predict and delegates it. Evaluator-optimizer: one call generates, another evaluates and feeds back, in a loop. Real setups usually combine two or three of these.">
+<section class="slide" data-slide-id="five-patterns" data-label="Five patterns" data-speaker-notes="The five workflow patterns from Building effective agents, each mapped to the invoice task. Prompt chaining: each call works on the previous output, with programmatic checks between steps. Routing: classify the input and send it to a specialised follow-up. Parallelization comes in two forms: sectioning splits independent subtasks, voting runs the same task several times. Orchestrator-workers: a lead breaks down work it could not predict and delegates it. Evaluator-optimizer: one call generates, another evaluates and feeds back, in a loop. Anthropic presents them as building blocks to combine, not a menu.">
   <div class="slide-head"><span class="crumb">Patterns</span><span class="snum"></span></div>
   <h2>Five workflow patterns on the invoice task</h2>
   <div class="zone">
@@ -201,7 +201,7 @@
       </tbody>
     </table>
   </div>
-  <p class="note">Patterns compose: most real setups combine two or three of them.</p>
+  <p class="note">Patterns compose: shape and combine them to fit the task.</p>
   <p class="src">Source: <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Building effective agents</a></p>
 </section>
 
@@ -219,7 +219,7 @@
 </section>
 
 <!-- 13 · Workflows -->
-<section data-slide-id="workflows" data-origin="AE#24" class="slide" data-label="Workflows" data-speaker-notes="Use the existing workflow diagram with role labels rather than brand tiers. Each stage needs explicit inputs; a fresh context is optional, not automatic. The retry edge is bounded at three repair attempts. Passing tests leads to review, not automatic publication.">
+<section data-slide-id="workflows" data-origin="AE#24" class="slide" data-label="Workflows" data-speaker-notes="Each stage needs explicit inputs: pass each helper what it needs. The loop is bounded at three attempts, the first build plus two repairs. Passing tests leads to review, not automatic publication.">
   <div class="slide-head"><span class="crumb">Split the work · dynamic workflows</span><span class="snum"></span></div>
   <h2>One workflow for the invoice change</h2>
   <div class="zone">
@@ -281,7 +281,7 @@
 </section>
 
 <!-- 15 · Multi-agent cost -->
-<section class="slide" data-slide-id="multi-agent-cost" data-label="Multi-agent cost" data-speaker-notes="Figures from Anthropic's multi-agent research system post. Agents typically use about four times the tokens of a chat interaction, and multi-agent systems about fifteen times. In their research evaluation, token usage alone explained 80 percent of the performance variance, and token usage, number of tool calls and model choice together explained 95 percent. A lead agent with subagents outperformed a single agent by 90.2 percent on their internal research eval. The post is explicit about fit: multi-agent excels at breadth-first work with heavy parallelization and more information than one context holds. Most coding tasks are a poorer fit, because their steps depend on each other.">
+<section class="slide" data-slide-id="multi-agent-cost" data-label="Multi-agent cost" data-speaker-notes="Figures from Anthropic's multi-agent research system post. Agents typically use about four times the tokens of a chat interaction, and multi-agent systems about fifteen times. On the BrowseComp benchmark, token usage alone explained 80 percent of the performance variance, and token usage, number of tool calls and model choice together explained 95 percent. On their internal research eval, an Opus 4 lead with Sonnet 4 subagents outperformed single-agent Opus 4 by 90.2 percent (June 2025). The post is explicit about fit: multi-agent excels at breadth-first work with heavy parallelization and more information than one context holds. Most coding tasks are a poorer fit, because their steps depend on each other.">
   <div class="slide-head"><span class="crumb">Patterns · multi-agent</span><span class="snum"></span></div>
   <h2>Multi-agent pays on broad, parallel work</h2>
   <div class="zone">
@@ -299,7 +299,7 @@
         <thead><tr><th scope="col">Anthropic research system</th><th scope="col">Reported</th></tr></thead>
         <tbody>
           <tr><td>Gain over a single agent on their research eval</td><td>90.2%</td></tr>
-          <tr><td>Performance variance explained by token usage</td><td>80%</td></tr>
+          <tr><td>BrowseComp variance explained by token usage</td><td>80%</td></tr>
           <tr><td>…by tokens, tool calls and model together</td><td>95%</td></tr>
         </tbody>
       </table>

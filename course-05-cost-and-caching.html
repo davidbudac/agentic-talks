@@ -240,7 +240,7 @@
 </section>
 
 <!-- 12 · Cache tradeoffs -->
-<section data-slide-id="cache-tradeoffs" data-origin="BP#11" class="slide" data-label="Cache tradeoffs" data-speaker-notes="This replaces the blanket rule against mid-session model and tool changes. Cache invalidation is a cost to measure, not a veto on needed corrections.">
+<section data-slide-id="cache-tradeoffs" data-origin="BP#11" class="slide" data-label="Cache tradeoffs" data-speaker-notes="Cache invalidation is a cost to measure, not a veto on needed corrections. On Opus 5.5 you can correct a rule without a cache reset by appending a role: system message instead of editing the system prompt; a model switch always starts a fresh cache.">
   <div class="slide-head"><span class="crumb">Caching · tradeoffs</span><span class="snum"></span></div>
   <h2>Preserve reuse when it serves the task</h2>
   <div class="zone">
@@ -309,7 +309,7 @@
 </section>
 
 <!-- 16 · Cache block -->
-<section data-slide-id="cache-block" data-origin="SPr#2" class="slide" data-label="Cache block" data-speaker-notes="Valid JSON example with no inline comment. Place the marker using the current API rules and inspect actual usage; the short text displayed alone is below many model minimums.">
+<section data-slide-id="cache-block" data-origin="SPr#2" class="slide" data-label="Cache block" data-speaker-notes="Valid JSON example with no inline comment. Place the marker using the current API rules and inspect actual usage; the short text displayed alone is below every model's minimum (512 tokens on Opus 5.5), so it would silently not cache.">
   <div class="slide-head"><span class="crumb">Appendix · cache block</span><span class="snum"></span></div>
   <h2>A cache marker is not a cache guarantee</h2>
   <div class="zone">

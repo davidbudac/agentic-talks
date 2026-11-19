@@ -151,7 +151,7 @@
   <p class="note">More workers can move the queue downstream. Measure completed, accepted work.</p>
 </section>
 
-<section data-slide-id="a-skill" data-module="course-06-make-it-repeatable.html" data-origin="AE#29" class="slide" data-label="A skill" data-speaker-notes="A skill is a folder with a SKILL.md file, plus optional scripts and reference files. The important line is the description: only the name and description sit in context all the time, which is cheap. When a task matches, Claude loads the body, and only then any scripts or references it points to. That is why a skill can hold a long procedure without costing you context on every unrelated task. You can also run it directly as /invoice-check. A skill describes a procedure; it does not make the agent or the tests infallible.">
+<section data-slide-id="a-skill" data-module="course-06-make-it-repeatable.html" data-origin="AE#29" class="slide" data-label="A skill" data-speaker-notes="A skill is a folder with a SKILL.md file, plus optional scripts and reference files. The important line is the description: only the name and description sit in context all the time, which is cheap. When a task matches, Claude loads the body; it reads reference files only as needed and runs scripts without loading their code. That is why a skill can hold a long procedure without costing you context on every unrelated task. You can also run it directly as /invoice-check. A skill describes a procedure; it does not make the agent or the tests infallible.">
   <div class="slide-head"><span class="crumb">Make it repeatable · skills</span><span class="snum"></span></div>
   <h2>A skill: a procedure that loads when it's needed</h2>
   <div class="zone">
@@ -169,7 +169,7 @@
       </div>
     </div>
   </div>
-  <p class="note">Until it's used, only the name and description sit in context. Then the body and its scripts load.</p>
+  <p class="note">Until it's used, only the name and description sit in context. Then the body loads; scripts run without entering context.</p>
 </section>
 
 <section data-slide-id="rules-procedure-and-tool" data-module="course-06-make-it-repeatable.html" data-origin="OA#11" class="slide" data-label="Rules, procedure and tool" data-speaker-notes="Keep one example across rules, skills and tools. MCP is an interface option, not a synonym for authentication.">
@@ -188,7 +188,7 @@
   <p class="note">A procedure teaches how to use access. It does not grant that access.</p>
 </section>
 
-<section data-slide-id="a-plugin" data-module="course-06-make-it-repeatable.html" data-origin="AE#30" class="slide" data-label="A plugin" data-speaker-notes="A skill in your repo helps you. A plugin is how you hand it to the team, or to other repos. It is a folder with a manifest that can bundle skills, subagents, hooks and MCP servers, published through a marketplace, which is just a git repo with a catalogue file. Teammates install it with one command and get updates when you bump the version. Hooks matter here: a skill is advice the model may follow, a hook is code the harness always runs, for example running the invoice check after every edit. Installing a plugin does not bypass permissions, but read what its hooks and MCP servers do before you install it.">
+<section data-slide-id="a-plugin" data-module="course-06-make-it-repeatable.html" data-origin="AE#30" class="slide" data-label="A plugin" data-speaker-notes="A skill in your repo helps you. A plugin is how you hand it to the team, or to other repos. It is a folder with a manifest that can bundle skills, subagents, hooks and MCP servers, published through a marketplace, usually a git repo with a marketplace.json catalogue. Teammates install it with one command; a version bump reaches them when they update, or automatically if auto-update is on for that marketplace (off by default for team and third-party ones). Hooks matter here: a skill is advice the model may follow, a hook is code the harness always runs, for example running the invoice check after every edit. Permission rules and the sandbox cover Claude's tool calls, not plugin code: a plugin's hooks and MCP servers run with your user privileges, so read them before you install it.">
   <div class="slide-head"><span class="crumb">Make it repeatable · plugins</span><span class="snum"></span></div>
   <h2>A plugin: ship it to the whole team</h2>
   <div class="zone">
@@ -253,7 +253,7 @@
   <h2>Compare the complete interaction</h2>
   <div class="zone">
     <div class="cards c2">
-      <div class="tile"><span class="lab">MCP</span><p>Tools exposed through a client/server protocol, with structured inputs and supported authentication paths.</p></div>
+      <div class="tile"><span class="lab">MCP</span><p>Tools, resources and prompts over a client/server protocol, with structured inputs and auth support.</p></div>
       <div class="tile"><span class="lab">CLI</span><p>Commands executed by a shell tool, with help, arguments, output and error handling.</p></div>
     </div>
   </div>

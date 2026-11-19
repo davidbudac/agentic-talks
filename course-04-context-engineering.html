@@ -32,7 +32,7 @@
 </section>
 
 <!-- 02 · Agenda -->
-<section data-slide-id="m04-agenda" class="slide" data-label="Agenda" data-speaker-notes="Context engineering is Anthropic&#x27;s term for curating everything that enters the window, not just the prompt.">
+<section data-slide-id="m04-agenda" class="slide" data-label="Agenda" data-speaker-notes="Context engineering, as Anthropic&#x27;s post uses the term, means curating everything that enters the window, not just the prompt.">
   <div class="slide-head"><span class="crumb">Our route</span><span class="snum"></span></div>
   <h2>Curate what the model sees</h2>
   <div class="zone">
@@ -46,7 +46,7 @@
 </section>
 
 <!-- 03 · Instruction altitude -->
-<section class="slide" data-slide-id="instruction-altitude" data-label="Instruction altitude" data-speaker-notes="This is the framing from Anthropic's context engineering post: the goal is the smallest set of high-signal tokens that gets the outcome you want. For instructions, that means writing at the right altitude. Too rigid: a hard-coded rule for every case, which breaks on the first case nobody listed. Too vague: advice that assumes the model already shares your context. The middle tile is specific about the facts the model cannot infer, and leaves the method to the model. The post calls this the Goldilocks zone between the two failure modes.">
+<section class="slide" data-slide-id="instruction-altitude" data-label="Instruction altitude" data-speaker-notes="This is the framing from Anthropic's context engineering post: the goal is the smallest set of high-signal tokens most likely to get the outcome you want. For instructions, that means writing at the right altitude. Too rigid: a hard-coded rule for every case, which breaks on the first case nobody listed. Too vague: advice that assumes the model already shares your context. The middle tile is specific about the facts the model cannot infer, and leaves the method to the model. The post calls this the Goldilocks zone between the two failure modes.">
   <div class="slide-head"><span class="crumb">Context · instructions</span><span class="snum"></span></div>
   <h2>Write instructions at the right altitude</h2>
   <div class="zone">
@@ -56,7 +56,7 @@
       <div class="tile was"><span class="lab">Too vague</span><h3>Shared context assumed</h3><p>“Be careful with invoices.”</p></div>
     </div>
   </div>
-  <p class="note">Anthropic’s target: the smallest set of high-signal tokens that gets the outcome you want.</p>
+  <p class="note">Anthropic’s target: the smallest set of high-signal tokens most likely to get the outcome you want.</p>
   <p class="src">Source: <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering for AI agents</a></p>
 </section>
 
@@ -150,7 +150,7 @@
     </div>
   </div>
   <p class="note">A matching prefix can help reuse where supported. Verify the summary’s completeness separately.</p>
-  <p class="src">Applied example · <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">supporting documentation</a></p>
+  <p class="src">Applied example · <a href="https://code.claude.com/docs/en/context-window#what-survives-compaction">supporting documentation</a></p>
 </section>
 
 <!-- 10 · Handoff -->
@@ -182,9 +182,9 @@
     <div class="snip">
       <div class="snip-bar"><span>what each session reads first</span><span>FILES</span></div>
       <div class="snip-body">
-        <span class="l"><span class="tf">init.sh</span>               <span class="tc"># start the app and run the checks</span></span>
+        <span class="l"><span class="tf">init.sh</span>               <span class="tc"># starts the dev server so checks can run</span></span>
         <span class="l"><span class="tf">claude-progress.txt</span>   <span class="tc"># what was done, what failed, what is next</span></span>
-        <span class="l hl"><span class="tf">features.json</span>         <span class="tc"># every requirement starts at</span> <span class="tp">"passes"</span>: <span class="tk">false</span></span>
+        <span class="l hl"><span class="tf">feature_list.json</span>     <span class="tc"># every requirement starts at</span> <span class="tp">"passes"</span>: <span class="tk">false</span></span>
         <span class="l"><span class="tf">git log</span>               <span class="tc"># one descriptive commit per step; revert bad ones</span></span>
       </div>
     </div>
@@ -200,7 +200,7 @@
   <div class="zone">
     <ol class="bul def wide">
       <li><b>Inspect</b><span>Look at what actually entered one request in your tool.</span></li>
-      <li><b>Move</b><span>Put one rarely needed instruction behind a skill or file reference.</span></li>
+      <li><b>Move</b><span>Put one rarely needed instruction in a skill or a path-scoped rule.</span></li>
       <li><b>Hand off</b><span>Write the task state before the next reset or compaction.</span></li>
     </ol>
   </div>

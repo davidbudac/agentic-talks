@@ -123,6 +123,8 @@ The November 2026 course restructure is recorded in
 [the course map](reviews/2026-11-18-course-structure/COURSE-MAP.md) (before),
 [the proposed structure and its outcome](reviews/2026-11-18-course-structure/PROPOSED-STRUCTURE.md),
 and [the migration script](reviews/2026-11-18-course-structure/migration/migrate.py).
+The November 2026 fact-check of every module and the AI Toolbox, with what was fixed
+and what is left to decide, is in [the fact-check report](reviews/2026-11-19-fact-check/FACT-CHECK.md).
 
 The clarity revision is tracked in
 [the implementation plan](reviews/2026-10-03-clarity/PLAN.md),

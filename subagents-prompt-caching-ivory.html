@@ -153,7 +153,7 @@
   <p class="note">A short unsupported conclusion saves tokens by discarding the part you need.</p>
 </section>
 
-<section data-slide-id="parallel-work" data-module="course-08-delegation-and-orchestration.html" data-origin="SP#8" class="slide" data-label="Parallel work" data-speaker-notes="Other architectures may allow direct helper messaging or shared state. Define that coordination explicitly rather than claiming all helpers are mutually invisible.">
+<section data-slide-id="parallel-work" data-module="course-08-delegation-and-orchestration.html" data-origin="SP#8" class="slide" data-label="Parallel work" data-speaker-notes="Helpers are not always mutually invisible: in Claude Code agent teams, teammates share a task list and message each other directly. When helpers coordinate, define how explicitly.">
   <div class="slide-head"><span class="crumb">Subagents · parallel</span><span class="snum"></span></div>
   <h2>Parallelize independent investigations</h2>
   <div class="zone">
@@ -190,7 +190,7 @@
         <span class="l"><span class="tk">while</span> budget_remains:</span>
         <span class="l">    response = <span class="tf">model</span>(context)</span>
         <span class="l">    <span class="tk">if</span> response.requests_tools:</span>
-        <span class="l">        context += <span class="tf">permitted_tool_results</span>(response)  <span class="tc"># loop again</span></span>
+        <span class="l">        context += [response] + <span class="tf">tool_results</span>(response)  <span class="tc"># denials as errors</span></span>
         <span class="l">    <span class="tk">else</span>:</span>
         <span class="l">        <span class="tk">return</span> <span class="tf">structured_findings</span>(response)</span>
         <span class="l"></span>
@@ -347,7 +347,7 @@
   <p class="note">Cold simultaneous requests can duplicate cache writes. <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude cache limits</a></p>
 </section>
 
-<section data-slide-id="choose-authentication" data-module="course-11-models-and-where-to-run.html" data-origin="SP#19" class="slide" data-label="Choose authentication" data-speaker-notes="Documentation checked 3 October 2026. Native-client use remains subject to plan limits and agreements. Do not extract, collect or relay subscription credentials into a custom client. This slide summarizes the documented paths; it does not grant blanket approval for all unattended use.">
+<section data-slide-id="choose-authentication" data-module="course-11-models-and-where-to-run.html" data-origin="SP#19" class="slide" data-label="Choose authentication" data-speaker-notes="Documentation checked 18 November 2026. Native-client use remains subject to plan limits and agreements. Do not extract, collect or relay subscription credentials into a custom client. This slide summarizes the documented paths; it does not grant blanket approval for all unattended use.">
   <div class="slide-head"><span class="crumb">Where to run · access</span><span class="snum"></span></div>
   <h2>Choose the supported client and credential path</h2>
   <div class="zone">

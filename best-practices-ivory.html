@@ -86,10 +86,10 @@
     </div>
   </div>
   <p class="note">Then check the task that originally required the rule.</p>
-  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">supporting documentation</a></p>
+  <p class="src">Applied example · <a href="https://code.claude.com/docs/en/memory">supporting documentation</a></p>
 </section>
 
-<section data-slide-id="a-skill" data-module="course-06-make-it-repeatable.html" data-origin="AE#29" class="slide" data-label="A skill" data-speaker-notes="A skill is a folder with a SKILL.md file, plus optional scripts and reference files. The important line is the description: only the name and description sit in context all the time, which is cheap. When a task matches, Claude loads the body, and only then any scripts or references it points to. That is why a skill can hold a long procedure without costing you context on every unrelated task. You can also run it directly as /invoice-check. A skill describes a procedure; it does not make the agent or the tests infallible.">
+<section data-slide-id="a-skill" data-module="course-06-make-it-repeatable.html" data-origin="AE#29" class="slide" data-label="A skill" data-speaker-notes="A skill is a folder with a SKILL.md file, plus optional scripts and reference files. The important line is the description: only the name and description sit in context all the time, which is cheap. When a task matches, Claude loads the body; it reads reference files only as needed and runs scripts without loading their code. That is why a skill can hold a long procedure without costing you context on every unrelated task. You can also run it directly as /invoice-check. A skill describes a procedure; it does not make the agent or the tests infallible.">
   <div class="slide-head"><span class="crumb">Make it repeatable · skills</span><span class="snum"></span></div>
   <h2>A skill: a procedure that loads when it's needed</h2>
   <div class="zone">
@@ -107,7 +107,7 @@
       </div>
     </div>
   </div>
-  <p class="note">Until it's used, only the name and description sit in context. Then the body and its scripts load.</p>
+  <p class="note">Until it's used, only the name and description sit in context. Then the body loads; scripts run without entering context.</p>
 </section>
 
 <section data-slide-id="skill-interface" data-module="course-06-make-it-repeatable.html" data-origin="BP#7" class="slide" data-label="Skill interface" data-speaker-notes="A description aids discovery but is not a deterministic dispatch contract. Include a manual invocation path for important checks.">
@@ -190,7 +190,7 @@
   <p class="note">The cache write ($5/M) pays for itself on the next request. Twenty requests this size: ≈ $1.10 cached, ≈ $2.46 without.</p>
 </section>
 
-<section data-slide-id="cache-tradeoffs" data-module="course-05-cost-and-caching.html" data-origin="BP#11" class="slide" data-label="Cache tradeoffs" data-speaker-notes="This replaces the blanket rule against mid-session model and tool changes. Cache invalidation is a cost to measure, not a veto on needed corrections.">
+<section data-slide-id="cache-tradeoffs" data-module="course-05-cost-and-caching.html" data-origin="BP#11" class="slide" data-label="Cache tradeoffs" data-speaker-notes="Cache invalidation is a cost to measure, not a veto on needed corrections. On Opus 5.5 you can correct a rule without a cache reset by appending a role: system message instead of editing the system prompt; a model switch always starts a fresh cache.">
   <div class="slide-head"><span class="crumb">Caching · tradeoffs</span><span class="snum"></span></div>
   <h2>Preserve reuse when it serves the task</h2>
   <div class="zone">
@@ -218,7 +218,7 @@
     </div>
   </div>
   <p class="note">A matching prefix can help reuse where supported. Verify the summary’s completeness separately.</p>
-  <p class="src">Applied example · <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">supporting documentation</a></p>
+  <p class="src">Applied example · <a href="https://code.claude.com/docs/en/context-window#what-survives-compaction">supporting documentation</a></p>
 </section>
 
 <section data-slide-id="effort-comparison" data-module="course-11-models-and-where-to-run.html" data-origin="BP#13" class="slide" data-label="Effort comparison" data-speaker-notes="Remove the mixed model/effort benchmark table. More effort can change verification behavior, but the effect and optimum are task-specific.">
@@ -246,7 +246,7 @@
       <div class="tile key"><span class="lab">Acceptance test</span><p>Compare it with one configuration under the same overall budget and rubric.</p></div>
     </div>
   </div>
-  <p class="note"><a href="https://claude.dev/blog/spending-your-effort/">Source: Spending your effort</a> describes the author’s workflow and experiments.</p>
+  <p class="note"><a href="https://claude.dev/blog/spending-your-effort/">Source: Spending your effort</a> describes its author’s own workflow and experiments.</p>
 </section>
 
 <section data-slide-id="routing-and-escalation" data-module="course-11-models-and-where-to-run.html" data-origin="AE#22" class="slide" data-label="Routing and escalation" data-speaker-notes="A larger model cannot recover a missing business rule by thinking harder. Use the invoice task to distinguish an omitted VAT rate from a difficult code path. Cache changes and extra review time belong in the comparison.">
@@ -259,10 +259,10 @@
       <li><b>Compare:</b> try supported effort or model changes against the same checks and budget.</li>
     </ol>
   </div>
-  <p class="note">There is no universal “effort first” ladder. Re-evaluate defaults when the task or model changes.</p>
+  <p class="note">Anthropic’s guides try more effort before a bigger model; confirm that order on your own checks.</p>
 </section>
 
-<section data-slide-id="cost-per-accepted-task" data-module="course-11-models-and-where-to-run.html" data-origin="AE#21" class="slide" data-label="Cost per accepted task" data-speaker-notes="Remove the old benchmark collage and the arithmetic implying that five times cheaper tokens become dearer merely by using three times as many. Separate success rate from spend per successful attempt so failed runs do not disappear from the comparison.">
+<section data-slide-id="cost-per-accepted-task" data-module="course-11-models-and-where-to-run.html" data-origin="AE#21" class="slide" data-label="Cost per accepted task" data-speaker-notes="Report success rate and total spend divided by accepted tasks, so failed runs stay in the cost. Cheaper tokens can still lose if retries multiply the work; measure the whole task.">
   <div class="slide-head"><span class="crumb">Model choice</span><span class="snum"></span></div>
   <h2>Measure the task, including the failed attempts</h2>
   <div class="zone">
@@ -331,7 +331,7 @@
     </ul>
   </div>
   <p class="note">A better development score is evidence to investigate, not proof of general improvement.</p>
-  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">supporting documentation</a></p>
+  <p class="src">Source: <a href="https://claude.dev/blog/automating-eval-design-and-hillclimbing/">Automating eval design and hillclimbing</a></p>
 </section>
 
 <section data-slide-id="a-bounded-task-contract" data-module="course-02-define-done.html" data-origin="AE#12" class="slide" data-label="A bounded task contract" data-speaker-notes="This is the same kind of request you would type, just written out properly. Every line answers a question the agent would otherwise guess at: what to change, what not to touch, how it will know it is done, which concrete cases count, when to give up, and what to show you at the end. The cases carry real numbers so the tests can assert them. Do not let passing tests imply commit or deploy; that stays your call. Pair the limit with a real budget in the harness, since a prompt alone cannot enforce it.">
@@ -343,7 +343,7 @@
       <div class="snip-body">
         <span class="l">Add net, VAT and gross columns to the invoice CSV export.</span>
         <span class="l"><span class="tp">Scope:</span>     only src/export/. Don't touch tests/ or the Invoice model.</span>
-        <span class="l hl"><span class="tp">Done when:</span> <span class="ts">pytest tests/test_export.py -q</span> passes, with new cases for:</span>
+        <span class="l hl"><span class="tp">Done when:</span> <span class="ts">pytest tests/test_export.py -q</span> passes, including my new cases for:</span>
         <span class="l">           · 100.00 at <span class="tn">21%</span>           → <span class="tn">100.00</span>, <span class="tn">21.00</span>, <span class="tn">121.00</span></span>
         <span class="l">           · a zero-VAT order        → <span class="tn">100.00</span>, <span class="tn">0.00</span>, <span class="tn">100.00</span></span>
         <span class="l">           · 19.99 at <span class="tn">21%</span>            → VAT <span class="tn">4.20</span> (round per line, half-up)</span>
@@ -446,7 +446,7 @@
     </div>
   </div>
   <p class="note">Plain text is enough for a short finding. Choose the format from the review task.</p>
-  <p class="src">Applied example · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">supporting documentation</a></p>
+  <p class="src">Applied example · <a href="https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/">supporting documentation</a></p>
 </section>
 
 <section data-slide-id="hooks-and-extensions" data-module="course-06-make-it-repeatable.html" data-origin="BP#28" class="slide" data-label="Hooks and extensions" data-speaker-notes="Replace unstable mods API code with a concrete outcome and current documentation. A prompt or hook alone is not a complete sandbox.">
