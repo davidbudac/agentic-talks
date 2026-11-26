@@ -50,6 +50,7 @@ The table below records the October conversion.
 | `measuring-what-works-reference-ivory.html` | **Ivory** (5 slides; converted and verified) |
 | `best-practices-reference-ivory.html` | **Ivory** (5 slides; converted and verified) |
 | `working-smarter-reference-ivory.html` | **Ivory** (8 slides; converted and verified) |
+| `skill-sets-ivory.html` | **Ivory** (27 slides; new deck, built in Ivory and verified) |
 
 The 17 new conversions contain 282 slides. See [the conversion report](ivory-conversion/report.md) for commits, content differences, visual review and verification limits.
 

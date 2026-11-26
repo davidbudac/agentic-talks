@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Skill Sets Compared</title>
+<link rel="stylesheet" href="ivory_design_system/styles.css">
+</head>
+<body>
+
+<!--
+  Skill Sets Compared — five popular agent skill sets and the workflow each one installs.
+  30-minute talk. Ivory design system (DESIGN.md, ivory_design_system/).
+  Facts checked against each repository on 18 Nov 2026; star counts from the GitHub API that day.
+  Runs on the deck-stage component: ←/→, Space, Home/End, number keys; R resets;
+  N notes, P presenter window, F fullscreen.
+-->
+
+<deck-stage width="1920" height="1080">
+
+<!-- 01 · Title -->
+<section class="slide title-slide" data-label="Title" data-speaker-notes="Thirty minutes. The goal is not to crown a winner. It is to show what exists, and how each skill set is actually set up to work: what you type, what happens next, where you are asked to decide, and what files it leaves behind. Facts were checked against each repository on 18 November 2026; these projects change weekly, so treat versions and counts as a snapshot.">
+  <div class="slide-head"><span class="crumb">Developers using coding agents</span><span class="snum"></span></div>
+  <h1>Skill Sets<br>Compared</h1>
+  <p class="sub">Five popular agent skill sets, and the workflow each one installs.</p>
+  <div class="meta">
+    <div><span class="lab">Author</span><a href="https://davidbudac.cz" target="_blank" rel="noopener">David&nbsp;Budáč</a></div>
+    <div><span class="lab">Revised</span>November 2026</div>
+    <div><span class="lab">Length</span>30 minutes</div>
+  </div>
+</section>
+
+<!-- 02 · What a skill set is -->
+<section class="slide" data-label="Skill vs skill set" data-speaker-notes="Set the vocabulary first. A skill is a folder with a SKILL.md file; the agent sees only the name and description until it decides to load the body. A skill set bundles dozens of these that hand work to each other, often with hooks, scripts and templates. What you are really installing is a workflow: where a session starts, which stages follow, where you are asked to decide, and which files each stage leaves behind. That last sentence is the lens for the whole talk.">
+  <div class="slide-head"><span class="crumb">Vocabulary</span><span class="snum"></span></div>
+  <h2>A skill is a file. A skill set is a workflow.</h2>
+  <div class="zone">
+    <div class="cards c3">
+      <div class="tile"><span class="lab">Skill</span><p>A folder with a <code>SKILL.md</code>. Its description decides when the agent loads it.</p></div>
+      <div class="tile"><span class="lab">Skill set</span><p>Dozens of skills that hand work to each other, plus hooks, scripts and templates.</p></div>
+      <div class="tile"><span class="lab">Workflow</span><p>A starting point, ordered stages, human gates and the files each stage leaves behind.</p></div>
+    </div>
+  </div>
+  <p class="note">All five are plain Markdown skill files. All run in Claude Code; most also in Codex and Cursor.</p>
+</section>
+
+<!-- 03 · How a skill reaches the agent -->
+<section class="slide" data-label="Three trigger mechanisms" data-speaker-notes="These are real lines from the repositories. One: a description the model matches against your request; Matt Pocock's tdd skill works this way. Two: disable-model-invocation true hides the skill from the model, so only you can start it with a slash command; sixteen of Matt Pocock's twenty-seven skills are like this. Three: a session hook that injects text before you type anything; Superpowers uses SessionStart on startup, clear and compact, so its rules survive compaction. The mix a set chooses is the first thing that shapes how it feels to use.">
+  <div class="slide-head"><span class="crumb">Vocabulary</span><span class="snum"></span></div>
+  <h2>Three ways a skill gets into the context</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>Excerpts from real skill files</span><span>18 NOV 2026</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tc"># 1 · description match: the agent decides       mattpocock/skills · tdd/SKILL.md</span></span>
+        <span class="l"><span class="tp">name:</span> tdd</span>
+        <span class="l"><span class="tp">description:</span> <span class="ts">Test-driven development. Use when the user wants to build features…</span></span>
+        <span class="l"> </span>
+        <span class="l"><span class="tc"># 2 · user-invoked: only you can start it      mattpocock/skills · to-spec/SKILL.md</span></span>
+        <span class="l"><span class="tp">name:</span> to-spec</span>
+        <span class="l"><span class="tp">disable-model-invocation:</span> <span class="tk">true</span></span>
+        <span class="l"> </span>
+        <span class="l"><span class="tc"># 3 · session hook: loaded before you type       obra/superpowers · hooks/hooks.json</span></span>
+        <span class="l"><span class="ts">"SessionStart"</span>: [{ <span class="ts">"matcher"</span>: <span class="ts">"startup|clear|compact"</span>, … }]</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Every set mixes these. The mix decides whether the workflow finds you or you find it.</p>
+</section>
+
+<!-- 04 · Landscape -->
+<section class="slide" data-label="Landscape by stars" data-speaker-notes="Star counts from the GitHub API on 18 November 2026. Stars measure attention, not daily use. Three kinds of repository show up: workflow sets, which install a way of working; behaviour packs such as the Karpathy guidelines or Ponytail, which change how the agent writes code but add no stages; and domain skills such as Anthropic's document skills. The highlighted five are covered today: the two most-starred workflow sets, gstack, and the two you asked about by name, pstack and tstack. Spec Kit and Addy Osmani's skills have more stars than pstack and tstack; they get a slide near the end. cursor/plugins counts the whole Cursor plugin repository, not pstack alone, and tstack was published on 24 October.">
+  <div class="slide-head"><span class="crumb">Landscape</span><span class="snum"></span></div>
+  <h2>Two workflow sets lead the skill charts</h2>
+  <div class="zone">
+    <div class="fig">
+      <span class="lab">GitHub stars · 18 Nov 2026 · highlighted bars are covered in this talk</span>
+      <svg viewBox="0 0 1680 522" role="img" aria-label="Horizontal bar chart of GitHub stars for eleven skill repositories">
+        <!-- scale: 2.8px per 1k stars, bars start at x=520 -->
+        <text class="dg-t acc" x="0" y="23">mattpocock/skills</text>
+        <rect class="dg-fill-key" x="520" y="6" width="916" height="22"/>
+        <text class="dg-t acc" x="1448" y="23">327k</text>
+        <text class="dg-t mut" x="1680" y="23" text-anchor="end">WORKFLOW</text>
+
+        <text class="dg-t acc" x="0" y="63">obra/superpowers</text>
+        <rect class="dg-fill-key" x="520" y="46" width="896" height="22"/>
+        <text class="dg-t acc" x="1428" y="63">320k</text>
+        <text class="dg-t mut" x="1680" y="63" text-anchor="end">WORKFLOW</text>
+
+        <text class="dg-t acc" x="0" y="103">multica-ai/andrej-karpathy-skills</text>
+        <rect class="dg-fill-0" x="520" y="86" width="656" height="22"/>
+        <text class="dg-t acc" x="1188" y="103">234k</text>
+        <text class="dg-t mut" x="1680" y="103" text-anchor="end">BEHAVIOUR</text>
+
+        <text class="dg-t acc" x="0" y="143">anthropics/skills</text>
+        <rect class="dg-fill-0" x="520" y="126" width="552" height="22"/>
+        <text class="dg-t acc" x="1084" y="143">197k</text>
+        <text class="dg-t mut" x="1680" y="143" text-anchor="end">DOMAIN</text>
+
+        <text class="dg-t acc" x="0" y="183">DietrichGebert/ponytail</text>
+        <rect class="dg-fill-0" x="520" y="166" width="543" height="22"/>
+        <text class="dg-t acc" x="1075" y="183">194k</text>
+        <text class="dg-t mut" x="1680" y="183" text-anchor="end">BEHAVIOUR</text>
+
+        <text class="dg-t acc" x="0" y="223">github/spec-kit</text>
+        <rect class="dg-fill-0" x="520" y="206" width="421" height="22"/>
+        <text class="dg-t acc" x="953" y="223">150k</text>
+        <text class="dg-t mut" x="1680" y="223" text-anchor="end">WORKFLOW</text>
+
+        <text class="dg-t acc" x="0" y="263">garrytan/gstack</text>
+        <rect class="dg-fill-key" x="520" y="246" width="398" height="22"/>
+        <text class="dg-t acc" x="930" y="263">142k</text>
+        <text class="dg-t mut" x="1680" y="263" text-anchor="end">WORKFLOW</text>
+
+        <text class="dg-t acc" x="0" y="303">addyosmani/agent-skills</text>
+        <rect class="dg-fill-0" x="520" y="286" width="333" height="22"/>
+        <text class="dg-t acc" x="865" y="303">119k</text>
+        <text class="dg-t mut" x="1680" y="303" text-anchor="end">WORKFLOW</text>
+
+        <text class="dg-t acc" x="0" y="343">EveryInc/compound-engineering</text>
+        <rect class="dg-fill-0" x="520" y="326" width="73" height="22"/>
+        <text class="dg-t acc" x="605" y="343">26k</text>
+        <text class="dg-t mut" x="1680" y="343" text-anchor="end">WORKFLOW</text>
+
+        <text class="dg-t acc" x="0" y="383">cursor/plugins · pstack</text>
+        <rect class="dg-fill-key" x="520" y="366" width="48" height="22"/>
+        <text class="dg-t acc" x="580" y="383">17k</text>
+        <text class="dg-t mut" x="1680" y="383" text-anchor="end">WORKFLOW</text>
+
+        <text class="dg-t acc" x="0" y="423">t3dotgg/tstack</text>
+        <rect class="dg-fill-key" x="520" y="406" width="12" height="22"/>
+        <text class="dg-t acc" x="544" y="423">4k</text>
+        <text class="dg-t mut" x="1680" y="423" text-anchor="end">WORKFLOW</text>
+
+        <path class="dg-line axis" d="M520,446 H1500"/>
+        <path class="dg-line axis" d="M520,446 V456 M800,446 V456 M1080,446 V456 M1360,446 V456"/>
+        <text class="dg-t mut" x="520" y="482" text-anchor="middle">0</text>
+        <text class="dg-t mut" x="800" y="482" text-anchor="middle">100k</text>
+        <text class="dg-t mut" x="1080" y="482" text-anchor="middle">200k</text>
+        <text class="dg-t mut" x="1360" y="482" text-anchor="middle">300k</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">Stars measure attention, not use. cursor/plugins counts every Cursor plugin; tstack is four weeks old.</p>
+  <p class="src">GitHub REST API, 18 Nov 2026 · <a href="https://www.skillleaderboard.com/">skillleaderboard.com</a></p>
+</section>
+
+<!-- 05 · The lens -->
+<section class="slide" data-label="Five questions" data-speaker-notes="This is the lens and the agenda. For each set we answer the same five questions, and at the end they go into one table. Start: what you type and what loads by itself. Shape: is it a fixed pipeline, a toolbox you compose, a virtual team, a router, or a delivery loop. You: where the set stops and waits for a human. Proof: how it shows the work is correct. State: where specs, plans and lessons live between sessions. Order follows the star counts: Matt Pocock, Superpowers, gstack, pstack, tstack.">
+  <div class="slide-head"><span class="crumb">The lens</span><span class="snum"></span></div>
+  <h2>Five questions to ask of any skill set</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Start</b><span>What do you type, and what loads without being asked?</span></li>
+      <li><b>Shape</b><span>A fixed pipeline, a toolbox, a virtual team, a router or a delivery loop?</span></li>
+      <li><b>You</b><span>Where does it stop and wait for you to answer, approve or choose?</span></li>
+      <li><b>Proof</b><span>How does it show that the work is correct?</span></li>
+      <li><b>State</b><span>Where do specs, plans and lessons live between sessions?</span></li>
+    </ol>
+  </div>
+  <p class="note">Order follows the star counts: Matt Pocock → Superpowers → gstack → pstack → tstack.</p>
+</section>
+
+<!-- ═══════════════ Matt Pocock's skills ═══════════════ -->
+
+<!-- 06 · Matt Pocock profile -->
+<section class="slide" data-label="Matt Pocock · profile" data-speaker-notes="Matt Pocock's set is the most-starred skill repository, version 1.3.2. It is deliberately not a framework. The README names GSD, BMAD and Spec Kit as approaches that own the process and take away your control. Nothing loads by itself: you run setup once per repository, which writes a small pointer block into CLAUDE.md and a few docs under docs/agents, and from then on you type each stage's slash command. The engine is grilling: rounds of numbered questions, each with a recommended answer, until nothing is left to decide, while a GLOSSARY.md of the project's terms grows and is read by most other skills. The cost is cognitive: twenty-seven skills, sixteen of which only you can start, so there is a router skill, ask-matt, for when you forget which one comes next.">
+  <div class="slide-head"><span class="crumb">1 of 5 · Matt Pocock's skills</span><span class="snum"></span></div>
+  <h2>Matt Pocock: small tools, and you drive</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Start</b><span>Run <code>/setup-matt-pocock-skills</code> once per repo, then type each stage's command yourself.</span></li>
+      <li><b>Stance</b><span>“Approaches like GSD, BMAD, and Spec-Kit try to help by owning the process.” This set doesn't.</span></li>
+      <li><b>Engine</b><span>Grilling rounds, plus a <code>GLOSSARY.md</code> of project terms that most other skills read.</span></li>
+      <li><b>Watch</b><span>27 skills, 16 of them user-only. <code>/ask-matt</code> routes you when you forget the next step.</span></li>
+      <li><b>Install</b><span><code>claude plugin install mattpocock-skills@claude-plugins-official</code></span></li>
+    </ol>
+  </div>
+  <p class="note">Install: <code>claude plugin install mattpocock-skills@claude-plugins-official</code> · v1.3.2</p>
+  <p class="src">github.com/mattpocock/skills · README.md, SCOPE.md, skills/engineering/ask-matt/SKILL.md</p>
+</section>
+
+<!-- 07 · Matt Pocock workflow -->
+<section class="slide" data-label="Matt Pocock · workflow" data-speaker-notes="The main flow from the ask-matt router. Align with grill-with-docs: the agent researches facts itself and asks you only for decisions, one round at a time, and updates the glossary and, sparingly, an ADR. to-spec turns the conversation into a spec issue on your tracker, GitHub, GitLab or local markdown under .scratch, and asks you to confirm the test seams. to-tickets cuts tracer-bullet vertical slices with native blocking edges, and you approve the granularity. Then implement one ticket at a time, clearing context between tickets, or implement-spec, which runs one fresh subagent per ticket in its own worktree and merges onto an integration branch. code-review runs two parallel reviewers, standards and spec, side by side. retro suggests changes to the environment, not the code: a lint rule, a hook, a standard. Keep steps one to three in one context window.">
+  <div class="slide-head"><span class="crumb">1 of 5 · Matt Pocock's skills</span><span class="snum"></span></div>
+  <h2>Each stage is a command you run</h2>
+  <div class="zone">
+    <div class="fig">
+      <svg viewBox="0 0 1680 562" role="img" aria-label="Six stages from grill-with-docs to retro, with human decisions at align, spec, slice and improve, and the files each stage writes">
+        <defs><marker id="s07-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker></defs>
+        <text class="dg-t mut" x="0" y="20">AGENT RUNS</text>
+        <rect class="dg-box key" x="1" y="36" width="243" height="96" rx="2"/>
+        <rect class="dg-box" x="287" y="36" width="244" height="96" rx="2"/>
+        <rect class="dg-box" x="574" y="36" width="244" height="96" rx="2"/>
+        <rect class="dg-box" x="861" y="36" width="244" height="96" rx="2"/>
+        <rect class="dg-box" x="1148" y="36" width="244" height="96" rx="2"/>
+        <rect class="dg-box" x="1435" y="36" width="244" height="96" rx="2"/>
+        <text class="dg-t mut" x="122" y="72" text-anchor="middle">01 ALIGN</text>
+        <text class="dg-t acc" x="122" y="104" text-anchor="middle">/grill-with-docs</text>
+        <text class="dg-t mut" x="409" y="72" text-anchor="middle">02 SPEC</text>
+        <text class="dg-t acc" x="409" y="104" text-anchor="middle">/to-spec</text>
+        <text class="dg-t mut" x="696" y="72" text-anchor="middle">03 SLICE</text>
+        <text class="dg-t acc" x="696" y="104" text-anchor="middle">/to-tickets</text>
+        <text class="dg-t mut" x="983" y="66" text-anchor="middle">04 BUILD</text>
+        <text class="dg-t acc" x="983" y="94" text-anchor="middle">/implement or</text>
+        <text class="dg-t acc" x="983" y="118" text-anchor="middle">/implement-spec</text>
+        <text class="dg-t mut" x="1270" y="72" text-anchor="middle">05 REVIEW</text>
+        <text class="dg-t acc" x="1270" y="104" text-anchor="middle">/code-review</text>
+        <text class="dg-t mut" x="1557" y="72" text-anchor="middle">06 IMPROVE</text>
+        <text class="dg-t acc" x="1557" y="104" text-anchor="middle">/retro</text>
+        <path class="dg-line" d="M244,84 H286" marker-end="url(#s07-a)"/>
+        <path class="dg-line" d="M531,84 H573" marker-end="url(#s07-a)"/>
+        <path class="dg-line" d="M818,84 H860" marker-end="url(#s07-a)"/>
+        <path class="dg-line" d="M1105,84 H1147" marker-end="url(#s07-a)"/>
+        <path class="dg-line" d="M1392,84 H1434" marker-end="url(#s07-a)"/>
+
+        <path class="dg-line dim" d="M0,168 H1680"/>
+        <text class="dg-t mut" x="0" y="196">YOU DECIDE</text>
+        <rect class="dg-box mid" x="1" y="212" width="243" height="72" rx="2"/>
+        <rect class="dg-box mid" x="287" y="212" width="244" height="72" rx="2"/>
+        <rect class="dg-box mid" x="574" y="212" width="244" height="72" rx="2"/>
+        <rect class="dg-box mid" x="1435" y="212" width="244" height="72" rx="2"/>
+        <text class="dg-t acc" x="122" y="255" text-anchor="middle">ANSWER ROUNDS</text>
+        <text class="dg-t acc" x="409" y="255" text-anchor="middle">CONFIRM SEAMS</text>
+        <text class="dg-t acc" x="696" y="255" text-anchor="middle">APPROVE SLICES</text>
+        <text class="dg-t acc" x="1557" y="255" text-anchor="middle">PICK FIXES</text>
+        <text class="dg-t mut" x="983" y="243" text-anchor="middle">/clear between</text>
+        <text class="dg-t mut" x="983" y="271" text-anchor="middle">tickets</text>
+
+        <path class="dg-line dim" d="M0,320 H1680"/>
+        <text class="dg-t mut" x="0" y="348">WRITES</text>
+        <text class="dg-t acc" x="0" y="392">GLOSSARY.md</text>
+        <text class="dg-t acc" x="0" y="420">docs/adr/*.md</text>
+        <text class="dg-t acc" x="287" y="392">spec issue,</text>
+        <text class="dg-t acc" x="287" y="420">ready-for-agent</text>
+        <text class="dg-t acc" x="574" y="392">sub-issues with</text>
+        <text class="dg-t acc" x="574" y="420">blocking edges</text>
+        <text class="dg-t acc" x="861" y="392">commits, or one</text>
+        <text class="dg-t acc" x="861" y="420">integration</text>
+        <text class="dg-t acc" x="861" y="448">branch</text>
+        <text class="dg-t acc" x="1148" y="392">standards and</text>
+        <text class="dg-t acc" x="1148" y="420">spec reports</text>
+        <text class="dg-t acc" x="1435" y="392">lint rules,</text>
+        <text class="dg-t acc" x="1435" y="420">hooks, standards</text>
+        <text class="dg-t mut" x="0" y="530">TRACKER: GITHUB, GITLAB OR LOCAL .scratch/&lt;feature&gt;/ · SIDE ENTRANCES: /triage, /diagnosing-bugs, /wayfinder</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">Keep stages 1–3 in one context window. Clear it before each <code>/implement</code>.</p>
+  <p class="src">skills/engineering/ask-matt/SKILL.md · to-spec · to-tickets · implement · implement-spec · retro</p>
+</section>
+
+<!-- 08 · Matt Pocock session -->
+<section class="slide" data-label="Matt Pocock · grilling" data-speaker-notes="Illustrative session in Claude Code. The point is the shape of grilling. The agent looks up facts itself, with a subagent, and only asks you for decisions. Every unblocked question goes into one numbered round, each with a recommended answer phrased so that yes accepts it. Agreed terms go straight into GLOSSARY.md with the synonyms to avoid. There is deliberately no cap on questions and no multiple-choice picker; the session ends when nothing is left to decide and you confirm it. This is the most human-heavy front end of the five sets.">
+  <div class="slide-head"><span class="crumb">1 of 5 · Matt Pocock's skills</span><span class="snum"></span></div>
+  <h2>Grilling: it researches, you decide</h2>
+  <div class="zone">
+    <div class="cc">
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/billing · illustrative</span></div>
+      <div class="cc-body">
+        <div class="u">/grill-with-docs let customers pause a subscription</div>
+        <div class="t"><b>Task</b>(explore the subscription and billing code)</div>
+        <div class="m">Round 1 · answer “yes” to accept a recommendation</div>
+        <div>  1. Does a pause move the renewal date?      → yes, by the pause length</div>
+        <div>  2. Can a customer pause mid-period?         → no, from the next period</div>
+        <div>  3. Is “pause” the dunning “suspend”?        → no, keep them separate</div>
+        <div class="u">yes to all three</div>
+        <div class="t"><b>Update</b>(GLOSSARY.md)</div>
+        <div class="d add">**Pause**: customer-initiated stop of billing. _Avoid_: suspend</div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Illustrative session. Format follows the grilling and domain-modeling skills.</p>
+</section>
+
+<!-- ═══════════════ Superpowers ═══════════════ -->
+
+<!-- 09 · Superpowers profile -->
+<section class="slide" data-label="Superpowers · profile" data-speaker-notes="Superpowers, by Jesse Vincent and Prime Radiant, version 7.0.2, sixteen harnesses. It calls itself a complete software development methodology. There are no slash commands. A SessionStart hook injects one meta-skill, using-superpowers, on startup, clear and compaction, and that skill says that if there is even a one percent chance a skill applies, the agent must use it, before any reply, including clarifying questions. The engine is the long autonomous run: a fresh implementer subagent per task, a reviewer per task, a fix loop of at most five rounds, and a ledger on disk that survives compaction. The caveats: it is heavy on tokens, the enforcement is prompt language rather than code, and the brainstorming step was rebuilt in October, users called it formulaic, and it has been retuned twice since.">
+  <div class="slide-head"><span class="crumb">2 of 5 · Superpowers</span><span class="snum"></span></div>
+  <h2>Superpowers: one mandatory pipeline</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Start</b><span>Nothing to type. A session hook injects <code>using-superpowers</code> on startup, clear and compaction.</span></li>
+      <li><b>Stance</b><span>“Mandatory workflows, not suggestions.” A 1% chance that a skill applies means use it.</span></li>
+      <li><b>Engine</b><span>A fresh subagent and a reviewer per task, with a ledger on disk that survives compaction.</span></li>
+      <li><b>Watch</b><span>Heavy on tokens. Enforcement is prompt text only. Brainstorming rebuilt in October.</span></li>
+      <li><b>Install</b><span><code>/plugin install superpowers@claude-plugins-official</code></span></li>
+    </ol>
+  </div>
+  <p class="note">Install: <code>/plugin install superpowers@claude-plugins-official</code> · v7.0.2</p>
+  <p class="src">github.com/obra/superpowers · README.md, hooks/session-start, skills/using-superpowers/SKILL.md</p>
+</section>
+
+<!-- 10 · Superpowers workflow -->
+<section class="slide" data-label="Superpowers · workflow" data-speaker-notes="The pipeline from the v7.0.2 skill files. Brainstorming reads the project, asks about the why one question at a time, lays out two or three approaches, and writes a design doc. Then a hard gate: nothing gets built until you approve the design. It sets up a worktree and runs the baseline tests. writing-plans turns the spec into tasks with exact files, interfaces and test-first steps; you approve the plan and choose subagent-driven or inline execution. Then it runs without check-ins: a fresh implementer per task, a task reviewer, a fix loop, and a final whole-branch review on the strongest model. It stops early only for destructive, security-sensitive or out-of-worktree actions. Everything else becomes a logged ruling that it reports at the end, before offering merge, PR or keep. The README still says two-stage review; the current skill uses one reviewer that returns spec and quality verdicts.">
+  <div class="slide-head"><span class="crumb">2 of 5 · Superpowers</span><span class="snum"></span></div>
+  <h2>Approve twice, then it runs alone</h2>
+  <div class="zone">
+    <div class="fig">
+      <svg viewBox="0 0 1680 562" role="img" aria-label="Six stages from brainstorming to finishing a branch; you approve the design and the plan, then the agent runs without check-ins until you choose merge, PR or keep">
+        <defs><marker id="s10-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker></defs>
+        <text class="dg-t mut" x="0" y="20">AGENT RUNS</text>
+        <rect class="dg-box" x="1" y="36" width="243" height="96" rx="2"/>
+        <rect class="dg-box" x="287" y="36" width="244" height="96" rx="2"/>
+        <rect class="dg-box" x="574" y="36" width="244" height="96" rx="2"/>
+        <rect class="dg-box" x="861" y="36" width="244" height="96" rx="2"/>
+        <rect class="dg-box" x="1148" y="36" width="244" height="96" rx="2"/>
+        <rect class="dg-box" x="1435" y="36" width="244" height="96" rx="2"/>
+        <text class="dg-t mut" x="122" y="72" text-anchor="middle">01 DESIGN</text>
+        <text class="dg-t acc" x="122" y="104" text-anchor="middle">brainstorming</text>
+        <text class="dg-t mut" x="409" y="72" text-anchor="middle">02 ISOLATE</text>
+        <text class="dg-t acc" x="409" y="104" text-anchor="middle">git worktree</text>
+        <text class="dg-t mut" x="696" y="72" text-anchor="middle">03 PLAN</text>
+        <text class="dg-t acc" x="696" y="104" text-anchor="middle">writing-plans</text>
+        <text class="dg-t mut" x="983" y="66" text-anchor="middle">04 BUILD</text>
+        <text class="dg-t acc" x="983" y="94" text-anchor="middle">subagent-driven</text>
+        <text class="dg-t acc" x="983" y="118" text-anchor="middle">development</text>
+        <text class="dg-t mut" x="1270" y="66" text-anchor="middle">05 REVIEW</text>
+        <text class="dg-t acc" x="1270" y="94" text-anchor="middle">whole branch,</text>
+        <text class="dg-t acc" x="1270" y="118" text-anchor="middle">strongest model</text>
+        <text class="dg-t mut" x="1557" y="66" text-anchor="middle">06 FINISH</text>
+        <text class="dg-t acc" x="1557" y="94" text-anchor="middle">finishing-a-</text>
+        <text class="dg-t acc" x="1557" y="118" text-anchor="middle">dev-branch</text>
+        <path class="dg-line" d="M244,84 H286" marker-end="url(#s10-a)"/>
+        <path class="dg-line" d="M531,84 H573" marker-end="url(#s10-a)"/>
+        <path class="dg-line" d="M818,84 H860" marker-end="url(#s10-a)"/>
+        <path class="dg-line" d="M1105,84 H1147" marker-end="url(#s10-a)"/>
+        <path class="dg-line" d="M1392,84 H1434" marker-end="url(#s10-a)"/>
+
+        <path class="dg-line dim" d="M0,168 H1680"/>
+        <text class="dg-t mut" x="0" y="196">YOU DECIDE</text>
+        <rect class="dg-box key" x="1" y="212" width="243" height="72" rx="2"/>
+        <rect class="dg-box mid" x="574" y="212" width="244" height="72" rx="2"/>
+        <rect class="dg-box outer" x="861" y="212" width="531" height="72" rx="2"/>
+        <rect class="dg-box mid" x="1435" y="212" width="244" height="72" rx="2"/>
+        <text class="dg-t acc" x="122" y="243" text-anchor="middle">APPROVE DESIGN</text>
+        <text class="dg-t mut" x="122" y="271" text-anchor="middle">HARD GATE</text>
+        <text class="dg-t acc" x="696" y="243" text-anchor="middle">APPROVE PLAN,</text>
+        <text class="dg-t acc" x="696" y="271" text-anchor="middle">PICK EXECUTION</text>
+        <text class="dg-t mut" x="1126" y="255" text-anchor="middle">NO CHECK-INS · RULINGS LOGGED</text>
+        <text class="dg-t acc" x="1557" y="243" text-anchor="middle">MERGE, PR</text>
+        <text class="dg-t acc" x="1557" y="271" text-anchor="middle">OR KEEP</text>
+
+        <path class="dg-line dim" d="M0,320 H1680"/>
+        <text class="dg-t mut" x="0" y="348">WRITES</text>
+        <text class="dg-t acc" x="0" y="392">docs/superpowers/</text>
+        <text class="dg-t acc" x="0" y="420">specs/</text>
+        <text class="dg-t acc" x="0" y="448">&lt;date&gt;-design.md</text>
+        <text class="dg-t acc" x="287" y="392">.worktrees/</text>
+        <text class="dg-t acc" x="287" y="420">baseline tests</text>
+        <text class="dg-t acc" x="574" y="392">docs/superpowers/</text>
+        <text class="dg-t acc" x="574" y="420">plans/</text>
+        <text class="dg-t acc" x="574" y="448">&lt;date&gt;-&lt;feature&gt;.md</text>
+        <text class="dg-t acc" x="861" y="392">.superpowers/sdd/</text>
+        <text class="dg-t acc" x="861" y="420">&lt;plan&gt;/progress.md</text>
+        <text class="dg-t acc" x="861" y="448">a commit per task</text>
+        <text class="dg-t acc" x="1148" y="392">findings, or</text>
+        <text class="dg-t acc" x="1148" y="420">deferred minors</text>
+        <text class="dg-t acc" x="1435" y="392">“Rulings I made”</text>
+        <text class="dg-t acc" x="1435" y="420">then merge or PR</text>
+        <text class="dg-t mut" x="0" y="530">SITUATIONAL: systematic-debugging · test-driven-development · verification-before-completion</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">It stops early only for destructive, security-sensitive or out-of-worktree actions.</p>
+  <p class="src">skills/brainstorming · writing-plans · subagent-driven-development · finishing-a-development-branch</p>
+</section>
+
+<!-- 11 · Superpowers session -->
+<section class="slide" data-label="Superpowers · session" data-speaker-notes="Illustrative session. You type an ordinary request; the injected meta-skill makes the agent announce brainstorming before anything else. It asks about the why, writes the design doc under docs/superpowers/specs, and stops at the hard gate. After approval it writes the plan and asks which execution mode you want. Subagent-driven means a fresh implementer per task, test first, then a reviewer that is told not to trust the implementer's report. From here it does not check in until the branch is finished, so the work you put into the design and the plan is what steers the next hours.">
+  <div class="slide-head"><span class="crumb">2 of 5 · Superpowers</span><span class="snum"></span></div>
+  <h2>A plain request starts it all</h2>
+  <div class="zone">
+    <div class="cc">
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/reports · illustrative</span></div>
+      <div class="cc-body">
+        <div class="u">Let's add CSV export to the reports page</div>
+        <div class="m">Using brainstorming. First, the why: who will use the file?</div>
+        <div class="u">finance re-imports it into their ledger tool</div>
+        <div class="t"><b>Write</b>(docs/superpowers/specs/2026-11-18-csv-export-design.md)</div>
+        <div class="r">Nothing gets built until you approve this design.</div>
+        <div class="u">approved</div>
+        <div class="t"><b>Write</b>(docs/superpowers/plans/2026-11-18-csv-export.md) · 6 tasks</div>
+        <div class="u">plan looks good, run it subagent-driven</div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Illustrative session. Paths and gate wording follow the v7.0.2 skill files.</p>
+</section>
+
+<!-- ═══════════════ gstack ═══════════════ -->
+
+<!-- 12 · gstack profile -->
+<section class="slide" data-label="gstack · profile" data-speaker-notes="gstack is Garry Tan's, version 1.101 as of today, with sixty-three skills; the README's twenty-three tools line is out of date. Its own words: gstack is a process, not a collection of tools. Each skill puts the agent in a role: a YC office-hours partner, a CEO, an engineering manager, a designer, a staff engineer, a QA lead, a release engineer. You start with /office-hours; with the default proactive setting, office-hours, review, qa and ship can also start themselves when your request matches. The engine has three parts: plans are reviewed before any code exists, Codex reviews plans and diffs as an outside voice by default, and QA drives a real browser. The caveats are candid and come from the repo itself: by its own estimate /ship costs about fourteen and a half thousand tokens per run before on-demand sections, and its evidence ledger rates one part as helping, one as no effect and sixty-five as untested.">
+  <div class="slide-head"><span class="crumb">3 of 5 · gstack</span><span class="snum"></span></div>
+  <h2>gstack: one agent plays a whole team</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Start</b><span>Type <code>/office-hours</code>. By default <code>/review</code>, <code>/qa</code> and <code>/ship</code> may also start themselves.</span></li>
+      <li><b>Stance</b><span>“gstack is a process, not a collection of tools.” A persona per stage, a fixed sprint.</span></li>
+      <li><b>Engine</b><span>Plans reviewed before code, Codex as a default second opinion, a real browser for QA.</span></li>
+      <li><b>Watch</b><span>63 skills, heavy ceremony. Its own ledger: 1 part “helps”, 65 untested.</span></li>
+      <li><b>Install</b><span>Clone into <code>~/.claude/skills/gstack</code>, run <code>./setup</code>. Needs Bun and Git.</span></li>
+    </ol>
+  </div>
+  <p class="note">v1.101.0.0 · writes hooks to <code>~/.claude/settings.json</code> and state to <code>~/.gstack/</code></p>
+  <p class="src">github.com/garrytan/gstack · README.md, ETHOS.md, docs/inventory.md, docs/proactive.md</p>
+</section>
+
+<!-- 13 · gstack workflow -->
+<section class="slide" data-label="gstack · workflow" data-speaker-notes="The README's sprint: Think, Plan, Build, Review, Test, Ship, Reflect. Office-hours asks forcing questions one at a time and writes a design doc; it is not allowed to write code. The plan stage is the distinctive one: CEO, engineering and design reviews of the plan, each asking you to decide scope and trade-offs one at a time, or /autoplan, which runs them all and asks you only at a final gate for taste calls. There is no build skill: you approve the plan, leave plan mode and the host agent writes the code. /review runs specialist subagents in parallel plus an adversarial pass and Codex, auto-fixes the obvious and asks about the risky. /qa finds bugs in a real browser and turns each one into a failing regression test, a fix and its own commit. /ship runs tests, a coverage audit, review, version bump, changelog, docs audit and opens the PR. /retro reads git history weekly. State lives in ~/.gstack, outside the repository.">
+  <div class="slide-head"><span class="crumb">3 of 5 · gstack</span><span class="snum"></span></div>
+  <h2>Seven stages, a persona for each</h2>
+  <div class="zone">
+    <div class="fig">
+      <svg viewBox="0 0 1680 562" role="img" aria-label="Seven sprint stages from office-hours to retro, the persona each plays, where you decide and what each writes">
+        <defs><marker id="s13-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker></defs>
+        <text class="dg-t mut" x="104" y="20" text-anchor="middle">YC PARTNER</text>
+        <text class="dg-t mut" x="349" y="20" text-anchor="middle">CEO · ENG · DESIGN</text>
+        <text class="dg-t mut" x="594" y="20" text-anchor="middle">HOST AGENT</text>
+        <text class="dg-t mut" x="839" y="20" text-anchor="middle">STAFF ENGINEER</text>
+        <text class="dg-t mut" x="1084" y="20" text-anchor="middle">QA LEAD</text>
+        <text class="dg-t mut" x="1329" y="20" text-anchor="middle">RELEASE ENG.</text>
+        <text class="dg-t mut" x="1574" y="20" text-anchor="middle">ENG MANAGER</text>
+        <rect class="dg-box" x="1" y="36" width="208" height="96" rx="2"/>
+        <rect class="dg-box key" x="245" y="36" width="209" height="96" rx="2"/>
+        <rect class="dg-box" x="490" y="36" width="209" height="96" rx="2"/>
+        <rect class="dg-box" x="735" y="36" width="209" height="96" rx="2"/>
+        <rect class="dg-box" x="980" y="36" width="209" height="96" rx="2"/>
+        <rect class="dg-box" x="1225" y="36" width="209" height="96" rx="2"/>
+        <rect class="dg-box" x="1470" y="36" width="209" height="96" rx="2"/>
+        <text class="dg-t mut" x="104" y="72" text-anchor="middle">01 THINK</text>
+        <text class="dg-t acc" x="104" y="104" text-anchor="middle">/office-hours</text>
+        <text class="dg-t mut" x="349" y="66" text-anchor="middle">02 PLAN</text>
+        <text class="dg-t acc" x="349" y="94" text-anchor="middle">/autoplan or</text>
+        <text class="dg-t acc" x="349" y="118" text-anchor="middle">/plan-*-review</text>
+        <text class="dg-t mut" x="594" y="66" text-anchor="middle">03 BUILD</text>
+        <text class="dg-t acc" x="594" y="94" text-anchor="middle">no gstack</text>
+        <text class="dg-t acc" x="594" y="118" text-anchor="middle">skill</text>
+        <text class="dg-t mut" x="839" y="72" text-anchor="middle">04 REVIEW</text>
+        <text class="dg-t acc" x="839" y="104" text-anchor="middle">/review</text>
+        <text class="dg-t mut" x="1084" y="72" text-anchor="middle">05 TEST</text>
+        <text class="dg-t acc" x="1084" y="104" text-anchor="middle">/qa &lt;url&gt;</text>
+        <text class="dg-t mut" x="1329" y="72" text-anchor="middle">06 SHIP</text>
+        <text class="dg-t acc" x="1329" y="104" text-anchor="middle">/ship</text>
+        <text class="dg-t mut" x="1574" y="72" text-anchor="middle">07 REFLECT</text>
+        <text class="dg-t acc" x="1574" y="104" text-anchor="middle">/retro</text>
+        <path class="dg-line" d="M209,84 H244" marker-end="url(#s13-a)"/>
+        <path class="dg-line" d="M454,84 H489" marker-end="url(#s13-a)"/>
+        <path class="dg-line" d="M699,84 H734" marker-end="url(#s13-a)"/>
+        <path class="dg-line" d="M944,84 H979" marker-end="url(#s13-a)"/>
+        <path class="dg-line" d="M1189,84 H1224" marker-end="url(#s13-a)"/>
+        <path class="dg-line" d="M1434,84 H1469" marker-end="url(#s13-a)"/>
+
+        <path class="dg-line dim" d="M0,168 H1680"/>
+        <text class="dg-t mut" x="0" y="196">YOU DECIDE</text>
+        <rect class="dg-box mid" x="1" y="212" width="208" height="72" rx="2"/>
+        <rect class="dg-box mid" x="245" y="212" width="209" height="72" rx="2"/>
+        <rect class="dg-box mid" x="490" y="212" width="209" height="72" rx="2"/>
+        <rect class="dg-box mid" x="735" y="212" width="209" height="72" rx="2"/>
+        <rect class="dg-box mid" x="980" y="212" width="209" height="72" rx="2"/>
+        <rect class="dg-box mid" x="1225" y="212" width="209" height="72" rx="2"/>
+        <text class="dg-t acc" x="104" y="243" text-anchor="middle">FORCING</text>
+        <text class="dg-t acc" x="104" y="271" text-anchor="middle">QUESTIONS</text>
+        <text class="dg-t acc" x="349" y="243" text-anchor="middle">EACH SCOPE</text>
+        <text class="dg-t acc" x="349" y="271" text-anchor="middle">DECISION</text>
+        <text class="dg-t acc" x="594" y="243" text-anchor="middle">APPROVE PLAN,</text>
+        <text class="dg-t acc" x="594" y="271" text-anchor="middle">EXIT PLAN MODE</text>
+        <text class="dg-t acc" x="839" y="243" text-anchor="middle">RISKY FIXES,</text>
+        <text class="dg-t acc" x="839" y="271" text-anchor="middle">WEAKENED TESTS</text>
+        <text class="dg-t acc" x="1084" y="243" text-anchor="middle">CONTINUE?</text>
+        <text class="dg-t acc" x="1084" y="271" text-anchor="middle">EVERY 5 FIXES</text>
+        <text class="dg-t acc" x="1329" y="243" text-anchor="middle">OPEN FINDINGS</text>
+        <text class="dg-t acc" x="1329" y="271" text-anchor="middle">ONLY</text>
+
+        <path class="dg-line dim" d="M0,320 H1680"/>
+        <text class="dg-t mut" x="0" y="348">WRITES</text>
+        <text class="dg-t acc" x="0" y="392">~/.gstack/</text>
+        <text class="dg-t acc" x="0" y="420">projects/</text>
+        <text class="dg-t acc" x="0" y="448">design doc</text>
+        <text class="dg-t acc" x="245" y="392">ceo-plans/,</text>
+        <text class="dg-t acc" x="245" y="420">test plan,</text>
+        <text class="dg-t acc" x="245" y="448">review report</text>
+        <text class="dg-t acc" x="490" y="392">code</text>
+        <text class="dg-t acc" x="735" y="392">auto-fixes,</text>
+        <text class="dg-t acc" x="735" y="420">review log</text>
+        <text class="dg-t acc" x="980" y="392">qa-reports/,</text>
+        <text class="dg-t acc" x="980" y="420">regression</text>
+        <text class="dg-t acc" x="980" y="448">tests</text>
+        <text class="dg-t acc" x="1225" y="392">VERSION,</text>
+        <text class="dg-t acc" x="1225" y="420">CHANGELOG.md,</text>
+        <text class="dg-t acc" x="1225" y="448">the PR</text>
+        <text class="dg-t acc" x="1470" y="392">retros/,</text>
+        <text class="dg-t acc" x="1470" y="420">learnings.jsonl</text>
+        <text class="dg-t mut" x="0" y="530">OUTSIDE VOICE: CODEX REVIEWS PLANS AND DIFFS BY DEFAULT · AFTER /ship: /land-and-deploy, /canary</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">There is no build skill: you approve the plan and the host agent writes the code.</p>
+  <p class="src">README.md “The sprint” · office-hours · autoplan · review · qa · ship · retro</p>
+</section>
+
+<!-- 14 · gstack session -->
+<section class="slide" data-label="gstack · a sprint" data-speaker-notes="What a gstack sprint looks like from the keyboard, following the README's own walkthrough. Each line is a command you type; the comment is what it does. You stay the dispatcher between stages, and most stages ask you something before they finish. If that is too much ceremony, the README itself suggests starting with just office-hours, review and qa. Note the cost line on the previous profile slide: this is the most token-hungry of the five per feature, and it says so.">
+  <div class="slide-head"><span class="crumb">3 of 5 · gstack</span><span class="snum"></span></div>
+  <h2>One feature, seven commands</h2>
+  <div class="zone">
+    <div class="snip">
+      <div class="snip-bar"><span>A gstack sprint, as typed</span><span>ILLUSTRATIVE · AFTER README.md</span></div>
+      <div class="snip-body nonum">
+        <span class="l"><span class="tf">/office-hours</span>                    <span class="tc"># forcing questions, one at a time → approved design doc</span></span>
+        <span class="l"><span class="tf">/autoplan</span>                        <span class="tc"># CEO, design, eng reviews + Codex → you settle taste calls</span></span>
+        <span class="l">approve, exit plan mode           <span class="tc"># the host agent writes the code</span></span>
+        <span class="l"><span class="tf">/review</span>                          <span class="tc"># parallel specialists + adversarial pass, obvious fixes applied</span></span>
+        <span class="l"><span class="tf">/qa</span> <span class="ts">https://staging.example.com</span>  <span class="tc"># each bug → failing test → fix → own commit</span></span>
+        <span class="l"><span class="tf">/ship</span>                            <span class="tc"># tests, coverage audit, VERSION, CHANGELOG, docs, PR</span></span>
+        <span class="l"><span class="tf">/retro</span>                           <span class="tc"># weekly, from git history</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Illustrative sequence after the README's “See it work” walkthrough.</p>
+</section>
+
+<!-- ═══════════════ pstack ═══════════════ -->
+
+<!-- 15 · pstack profile -->
+<section class="slide" data-label="pstack · profile" data-speaker-notes="pstack is Lauren Tan's set, poteto on GitHub, shipped by Cursor as an official plugin, version 0.15.43. It installs into Claude Code from Cursor's marketplace. Nothing loads by itself: fifty-seven of its fifty-eight skills are user-invoked only. You run /setup-pstack once, which writes a rule file mapping roles to models and effort; you can, for example, send code roles to Sonnet and judgment to Opus. Then every task starts with /poteto-mode and a plain description of the goal. The stance is go deep first, and there are deliberately no planning skills: the README says the best spec is code. The engine is routing: poteto-mode matches your request to one of twenty-two playbooks, copies its steps into the todo list, names the principles it applied, and fans out across models when a design is contested. The caveats: it is Cursor-first, so Custom Modes, /loop and Bugbot are skipped in Claude Code, and the default models are expensive.">
+  <div class="slide-head"><span class="crumb">4 of 5 · pstack</span><span class="snum"></span></div>
+  <h2>pstack: one command, 22 playbooks</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Start</b><span><code>/setup-pstack</code> once to map roles to models, then <code>/poteto-mode &lt;goal&gt;</code> for each task.</span></li>
+      <li><b>Stance</b><span>“If you want to go fast, go deep first.” No planning skills: “the best spec is code.”</span></li>
+      <li><b>Engine</b><span>Routes to a playbook, cites named principles, fans out across models when a design is contested.</span></li>
+      <li><b>Watch</b><span>Cursor-first: Custom Modes, <code>/loop</code> and Bugbot are skipped in Claude Code. Opus xhigh defaults.</span></li>
+      <li><b>Install</b><span>From Cursor's marketplace: <code>/plugin install pstack@cursor-plugins</code></span></li>
+    </ol>
+  </div>
+  <p class="note">v0.15.43 · in Claude Code every command is prefixed: <code>/pstack:poteto-mode</code></p>
+  <p class="src">github.com/cursor/plugins/tree/main/pstack · README.md, skills/poteto-mode/SKILL.md, docs/harness/claude-code.md</p>
+</section>
+
+<!-- 16 · pstack workflow -->
+<section class="slide" data-label="pstack · workflow" data-speaker-notes="pstack is a router, not a pipeline. /poteto-mode restates the goal and the smallest change that meets it, matches the request to a playbook by name and description, and copies the playbook's steps into the visible todo list. The seven code playbooks shown here are the common ones; there are fifteen more, from babysit to autopilot. Inside a playbook it pulls in design skills when needed: architect proposes two shapes, arena runs the same task on several models in separate worktrees and has a judge from another vendor pick and graft, swarm fans out workers, interrogate sends adversaries that must prove each finding by running it. Every code playbook verifies on the real artifact, not a proxy, then opens a ready PR. Babysitting stops at merge-ready; merging is a separate decision. Questions to you are rare by design: the principle is never block on the human, so it pauses only for irreversible actions such as force-pushes, deploys or deleting data.">
+  <div class="slide-head"><span class="crumb">4 of 5 · pstack</span><span class="snum"></span></div>
+  <h2>One command routes to a playbook</h2>
+  <div class="zone">
+    <div class="fig">
+      <svg viewBox="0 0 1680 562" role="img" aria-label="poteto-mode routes a request to one of 22 playbooks, which pull in architect, arena, swarm or interrogate when needed, then verify on the real artifact, open a ready PR and babysit it to merge-ready">
+        <defs>
+          <marker id="s16-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker>
+        </defs>
+        <text class="dg-t mut" x="0" y="20">ENTRY</text>
+        <text class="dg-t mut" x="426" y="20">PLAYBOOK · 22</text>
+        <text class="dg-t mut" x="852" y="20">PULLS IN · WHEN NEEDED</text>
+        <text class="dg-t mut" x="1278" y="20">ENDS WITH</text>
+
+        <rect class="dg-box key" x="1" y="212" width="259" height="104" rx="2"/>
+        <text class="dg-t acc" x="130" y="258" text-anchor="middle">/poteto-mode</text>
+        <text class="dg-t mut" x="130" y="288" text-anchor="middle">&lt;goal&gt;</text>
+        <text class="dg-t mut" x="0" y="372">restates the goal,</text>
+        <text class="dg-t mut" x="0" y="400">copies the steps</text>
+        <text class="dg-t mut" x="0" y="428">into the todo list,</text>
+        <text class="dg-t mut" x="0" y="456">cites principles</text>
+
+        <path class="dg-line" d="M260,264 H343 M343,66 V462"/>
+        <path class="dg-line" d="M343,66 H425" marker-end="url(#s16-a)"/>
+        <path class="dg-line" d="M343,132 H425" marker-end="url(#s16-a)"/>
+        <path class="dg-line" d="M343,198 H425" marker-end="url(#s16-a)"/>
+        <path class="dg-line" d="M343,264 H425" marker-end="url(#s16-a)"/>
+        <path class="dg-line" d="M343,330 H425" marker-end="url(#s16-a)"/>
+        <path class="dg-line" d="M343,396 H425" marker-end="url(#s16-a)"/>
+        <path class="dg-line" d="M343,462 H425" marker-end="url(#s16-a)"/>
+        <rect class="dg-box mid" x="426" y="40" width="260" height="52" rx="2"/>
+        <rect class="dg-box mid" x="426" y="106" width="260" height="52" rx="2"/>
+        <rect class="dg-box mid" x="426" y="172" width="260" height="52" rx="2"/>
+        <rect class="dg-box mid" x="426" y="238" width="260" height="52" rx="2"/>
+        <rect class="dg-box mid" x="426" y="304" width="260" height="52" rx="2"/>
+        <rect class="dg-box mid" x="426" y="370" width="260" height="52" rx="2"/>
+        <rect class="dg-box mid" x="426" y="436" width="260" height="52" rx="2"/>
+        <text class="dg-t acc" x="556" y="73" text-anchor="middle">INVESTIGATION</text>
+        <text class="dg-t acc" x="556" y="139" text-anchor="middle">BUG FIX</text>
+        <text class="dg-t acc" x="556" y="205" text-anchor="middle">FEATURE</text>
+        <text class="dg-t acc" x="556" y="271" text-anchor="middle">REFACTORING</text>
+        <text class="dg-t acc" x="556" y="337" text-anchor="middle">PERF ISSUE</text>
+        <text class="dg-t acc" x="556" y="403" text-anchor="middle">HILLCLIMB</text>
+        <text class="dg-t acc" x="556" y="469" text-anchor="middle">FIGURE-IT-OUT</text>
+        <text class="dg-t mut" x="556" y="528" text-anchor="middle">+ 15 MORE</text>
+
+        <path class="dg-line dim" d="M686,66 H769 M686,132 H769 M686,198 H769 M686,264 H769 M686,330 H769 M686,396 H769 M686,462 H769 M769,66 V462"/>
+        <path class="dg-line dim" d="M769,264 H811 M811,84 V414"/>
+        <path class="dg-line dash" d="M811,84 H851" marker-end="url(#s16-a)"/>
+        <path class="dg-line dash" d="M811,194 H851" marker-end="url(#s16-a)"/>
+        <path class="dg-line dash" d="M811,304 H851" marker-end="url(#s16-a)"/>
+        <path class="dg-line dash" d="M811,414 H851" marker-end="url(#s16-a)"/>
+        <rect class="dg-box" x="852" y="40" width="260" height="88" rx="2"/>
+        <rect class="dg-box" x="852" y="150" width="260" height="88" rx="2"/>
+        <rect class="dg-box" x="852" y="260" width="260" height="88" rx="2"/>
+        <rect class="dg-box" x="852" y="370" width="260" height="88" rx="2"/>
+        <text class="dg-t acc" x="982" y="78" text-anchor="middle">ARCHITECT</text>
+        <text class="dg-t mut" x="982" y="106" text-anchor="middle">two shapes</text>
+        <text class="dg-t acc" x="982" y="188" text-anchor="middle">ARENA</text>
+        <text class="dg-t mut" x="982" y="216" text-anchor="middle">N models, judged</text>
+        <text class="dg-t acc" x="982" y="298" text-anchor="middle">SWARM</text>
+        <text class="dg-t mut" x="982" y="326" text-anchor="middle">parallel workers</text>
+        <text class="dg-t acc" x="982" y="408" text-anchor="middle">INTERROGATE</text>
+        <text class="dg-t mut" x="982" y="436" text-anchor="middle">run-proven attacks</text>
+        <text class="dg-t mut" x="852" y="500">PANELS: FABLE · OPUS · GEMINI</text>
+        <text class="dg-t mut" x="852" y="528">JUDGE FROM ANOTHER VENDOR</text>
+
+        <path class="dg-line dim" d="M1112,84 H1195 M1112,194 H1195 M1112,304 H1195 M1112,414 H1195 M1195,84 V414"/>
+        <path class="dg-line" d="M1195,88 H1277" marker-end="url(#s16-a)"/>
+        <rect class="dg-box" x="1278" y="40" width="401" height="96" rx="2"/>
+        <rect class="dg-box" x="1278" y="200" width="401" height="80" rx="2"/>
+        <rect class="dg-box" x="1278" y="344" width="401" height="96" rx="2"/>
+        <text class="dg-t acc" x="1478" y="80" text-anchor="middle">VERIFY ON THE REAL</text>
+        <text class="dg-t acc" x="1478" y="108" text-anchor="middle">ARTIFACT, NOT A PROXY</text>
+        <text class="dg-t acc" x="1478" y="236" text-anchor="middle">OPENING A PR</text>
+        <text class="dg-t mut" x="1478" y="262" text-anchor="middle">ready, not draft</text>
+        <text class="dg-t acc" x="1478" y="384" text-anchor="middle">BABYSIT</text>
+        <text class="dg-t mut" x="1478" y="412" text-anchor="middle">stops at merge-ready</text>
+        <path class="dg-line" d="M1478,136 V199" marker-end="url(#s16-a)"/>
+        <path class="dg-line" d="M1478,280 V343" marker-end="url(#s16-a)"/>
+        <text class="dg-t mut" x="1278" y="500">ASKS YOU ONLY BEFORE</text>
+        <text class="dg-t mut" x="1278" y="528">IRREVERSIBLE ACTIONS</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">“Never block on the human”: reversible work proceeds; you audit afterwards.</p>
+  <p class="src">skills/poteto-mode/SKILL.md, playbooks/*.md · arena · swarm · interrogate · principle-never-block-on-the-human</p>
+</section>
+
+<!-- 17 · pstack session -->
+<section class="slide" data-label="pstack · session" data-speaker-notes="Illustrative session in Claude Code, shaped like the examples in pstack's own guide: state the goal, say how to prove it, and let the mode route. It picks the bug-fix playbook and copies its steps into the todo list. It reproduces on the real export first, with no question to you, then delegates the fix to a poteto-agent subagent on the model your rule file names for bug fixes. Then it reruns the same repro and shows the numbers before and after, because a unit test passing is a proxy, not proof. The PR opens ready rather than as a draft. Notice what is missing: no spec, no plan document, no approval gate. You steer through the prompt and audit the result.">
+  <div class="slide-head"><span class="crumb">4 of 5 · pstack</span><span class="snum"></span></div>
+  <h2>Say what done means, then audit</h2>
+  <div class="zone">
+    <div class="cc">
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/reports · illustrative</span></div>
+      <div class="cc-body">
+        <div class="u">/pstack:poteto-mode csv export drops its last row. repro first. done = 60,000 rows</div>
+        <div class="m">Bug fix playbook. Goal: all 60,000 fixture rows export. Reproducing first.</div>
+        <div class="t"><b>TodoWrite</b>(6 steps copied from playbooks/bug-fix.md)</div>
+        <div class="t"><b>Bash</b>(pnpm export fixtures/60k.csv --count)</div>
+        <div class="r"><span class="e">59,999 rows</span></div>
+        <div class="t"><b>Agent</b>(pstack:poteto-agent · bug-fix model · fix the final flush)</div>
+        <div class="t"><b>Bash</b>(pnpm export fixtures/60k.csv --count)</div>
+        <div class="r"><span class="ok">60,000 rows</span></div>
+        <div class="m">Applied prove-it-works: reran the real export. PR opened ready.</div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Illustrative session. Prompt shape follows pstack's guide, docs/guide/02-poteto-mode.md.</p>
+</section>
+
+<!-- ═══════════════ tstack ═══════════════ -->
+
+<!-- 18 · tstack profile -->
+<section class="slide" data-label="tstack · profile" data-speaker-notes="tstack is Theo Browne's, published in late October, nine skills, plain folders you copy into your skills directory. It starts where the others mostly stop: with a change that is nearly done. You say full send, and the agent proves the change, gets a rival model to review it, files the PR, watches CI and review bots, and merges. Full stop does the same but hands you a merge-ready PR. The engine is the rival-model review loop, GPT Sol for up to three rounds, five for risky areas, and an event watcher that wakes the agent only when something actually happens on the PR. The caveats: it covers shipping only, no specs or plans; it needs the GitHub CLI, python3 and access to another vendor's model; and in full-send mode it merges on its own. The phrase is the permission grant.">
+  <div class="slide-head"><span class="crumb">5 of 5 · tstack</span><span class="snum"></span></div>
+  <h2>tstack: ship it with nobody watching</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>Start</b><span>Say “full send” or “full stop”. The phrase is the permission grant. Nine skills.</span></li>
+      <li><b>Stance</b><span>“Takes a change to a merged PR with nobody watching: proves it, reviews it, files it, babysits it, merges it.”</span></li>
+      <li><b>Engine</b><span>A rival model reviews in rounds; a PR watcher wakes the agent only on real events.</span></li>
+      <li><b>Watch</b><span>Ship phase only. Needs <code>gh</code>, <code>python3</code> and another vendor's model. Full send merges.</span></li>
+      <li><b>Install</b><span>Clone <code>t3dotgg/tstack</code>, copy <code>skills/*</code> into <code>~/.claude/skills/</code></span></li>
+    </ol>
+  </div>
+  <p class="note">Works in Claude Code and Codex; first-class in T3 Code.</p>
+  <p class="src">github.com/t3dotgg/tstack · README.md, skills/full-send/SKILL.md</p>
+</section>
+
+<!-- 19 · tstack workflow -->
+<section class="slide" data-label="tstack · workflow" data-speaker-notes="The full-send chain. Finish the smallest change that works. Prove it with evidence observed in this session: reproduce, fix, rerun the same repro, run the CI checks, add one focused test, look at the UI if it changed. Then sol-loop: a GPT Sol reviewer, findings labelled blocker, should or nit; the agent fixes, disputes or declines each and is told to fight scope creep. file-pr writes a short, problem-first description. babysit-pr runs a watcher and acts only on news: a failed check, a bot finding, a base branch that moved. The merge gate requires proof for every change, green required checks, finished bots, no human requesting changes, and an up-to-date branch, and it never uses admin bypasses. You are asked only if it cannot prove the change, the gate cannot pass or the goal is ambiguous. Full stop ends one step earlier and leaves the merge to you. Council is a separate review: three providers score each round until all are satisfied.">
+  <div class="slide-head"><span class="crumb">5 of 5 · tstack</span><span class="snum"></span></div>
+  <h2>Prove, rival review, PR, watch, merge</h2>
+  <div class="zone">
+    <div class="fig">
+      <svg viewBox="0 0 1680 562" role="img" aria-label="Seven full-send steps from finishing the change to the final report; you are asked only when proof or the merge gate fails; full stop leaves the merge to you">
+        <defs><marker id="s19-a" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z"/></marker></defs>
+        <text class="dg-t mut" x="0" y="20">AGENT RUNS · “FULL SEND”</text>
+        <rect class="dg-box" x="1" y="36" width="208" height="96" rx="2"/>
+        <rect class="dg-box" x="245" y="36" width="209" height="96" rx="2"/>
+        <rect class="dg-box" x="490" y="36" width="209" height="96" rx="2"/>
+        <rect class="dg-box" x="735" y="36" width="209" height="96" rx="2"/>
+        <rect class="dg-box" x="980" y="36" width="209" height="96" rx="2"/>
+        <rect class="dg-box key" x="1225" y="36" width="209" height="96" rx="2"/>
+        <rect class="dg-box" x="1470" y="36" width="209" height="96" rx="2"/>
+        <text class="dg-t mut" x="104" y="72" text-anchor="middle">01 FINISH</text>
+        <text class="dg-t acc" x="104" y="104" text-anchor="middle">smallest change</text>
+        <text class="dg-t mut" x="349" y="72" text-anchor="middle">02 PROVE</text>
+        <text class="dg-t acc" x="349" y="104" text-anchor="middle">repro + test</text>
+        <text class="dg-t mut" x="594" y="72" text-anchor="middle">03 REVIEW</text>
+        <text class="dg-t acc" x="594" y="104" text-anchor="middle">sol-loop</text>
+        <text class="dg-t mut" x="839" y="72" text-anchor="middle">04 FILE</text>
+        <text class="dg-t acc" x="839" y="104" text-anchor="middle">file-pr</text>
+        <text class="dg-t mut" x="1084" y="72" text-anchor="middle">05 WATCH</text>
+        <text class="dg-t acc" x="1084" y="104" text-anchor="middle">babysit-pr</text>
+        <text class="dg-t mut" x="1329" y="72" text-anchor="middle">06 MERGE</text>
+        <text class="dg-t acc" x="1329" y="104" text-anchor="middle">merge gate</text>
+        <text class="dg-t mut" x="1574" y="72" text-anchor="middle">07 REPORT</text>
+        <text class="dg-t acc" x="1574" y="104" text-anchor="middle">final message</text>
+        <path class="dg-line" d="M209,84 H244" marker-end="url(#s19-a)"/>
+        <path class="dg-line" d="M454,84 H489" marker-end="url(#s19-a)"/>
+        <path class="dg-line" d="M699,84 H734" marker-end="url(#s19-a)"/>
+        <path class="dg-line" d="M944,84 H979" marker-end="url(#s19-a)"/>
+        <path class="dg-line" d="M1189,84 H1224" marker-end="url(#s19-a)"/>
+        <path class="dg-line" d="M1434,84 H1469" marker-end="url(#s19-a)"/>
+
+        <path class="dg-line dim" d="M0,168 H1680"/>
+        <text class="dg-t mut" x="0" y="196">YOU DECIDE</text>
+        <rect class="dg-box outer" x="1" y="212" width="1188" height="72" rx="2"/>
+        <text class="dg-t mut" x="595" y="255" text-anchor="middle">ASKED ONLY IF IT CAN'T PROVE IT, THE GATE CAN'T PASS OR THE GOAL IS UNCLEAR</text>
+        <rect class="dg-box mid" x="1225" y="212" width="209" height="72" rx="2"/>
+        <text class="dg-t acc" x="1329" y="243" text-anchor="middle">“FULL STOP”:</text>
+        <text class="dg-t acc" x="1329" y="271" text-anchor="middle">YOU MERGE</text>
+        <text class="dg-t mut" x="1574" y="243" text-anchor="middle">READ IT</text>
+        <text class="dg-t mut" x="1574" y="271" text-anchor="middle">LATER</text>
+
+        <path class="dg-line dim" d="M0,320 H1680"/>
+        <text class="dg-t mut" x="0" y="348">WRITES</text>
+        <text class="dg-t acc" x="0" y="392">a branch</text>
+        <text class="dg-t acc" x="245" y="392">repro output,</text>
+        <text class="dg-t acc" x="245" y="420">one focused</text>
+        <text class="dg-t acc" x="245" y="448">test</text>
+        <text class="dg-t acc" x="490" y="392">findings:</text>
+        <text class="dg-t acc" x="490" y="420">blocker, should,</text>
+        <text class="dg-t acc" x="490" y="448">nit</text>
+        <text class="dg-t acc" x="735" y="392">PR, problem</text>
+        <text class="dg-t acc" x="735" y="420">first</text>
+        <text class="dg-t acc" x="980" y="392">fix commits,</text>
+        <text class="dg-t acc" x="980" y="420">signed bot</text>
+        <text class="dg-t acc" x="980" y="448">replies</text>
+        <text class="dg-t acc" x="1225" y="392">merged PR</text>
+        <text class="dg-t acc" x="1470" y="392">every decision</text>
+        <text class="dg-t acc" x="1470" y="420">it made</text>
+        <text class="dg-t mut" x="0" y="530">STANDALONE: council · three providers score each round until all are satisfied · takeover · modernize</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">The merge gate: proof for every change, green checks, bots done, branch up to date, no admin bypass.</p>
+  <p class="src">skills/full-send · full-stop · sol-loop · file-pr · babysit-pr · council</p>
+</section>
+
+<!-- 20 · tstack session -->
+<section class="slide" data-label="tstack · session" data-speaker-notes="Illustrative session. One sentence and the phrase full send. The agent reproduces and proves the fix itself, then hands the diff to a GPT Sol reviewer; it fixes the should-level finding, declines the nit with a reason, and a second round on the changed code approves. It opens the PR, then sleeps on a watcher: it wakes for a bot finding and later for the branch falling behind, fixes and rebases, and merges once the gate passes. Every comment it leaves on GitHub is signed as the model responding on your behalf. The final message lists every decision it made for you, which is where your review happens.">
+  <div class="slide-head"><span class="crumb">5 of 5 · tstack</span><span class="snum"></span></div>
+  <h2>Two words hand over the whole PR</h2>
+  <div class="zone">
+    <div class="cc">
+      <div class="cc-bar"><i></i><i></i><i></i><span>claude — ~/app · illustrative</span></div>
+      <div class="cc-body">
+        <div class="u">fix the websocket reconnect bug in the session store. full send.</div>
+        <div class="t"><b>Bash</b>(pnpm test session-store -t reconnect)</div>
+        <div class="r">failed before the fix · passes after · typecheck and lint green</div>
+        <div class="t"><b>Agent</b>(sol-loop · GPT Sol · round 1 of 3)</div>
+        <div class="r">S1 [should] retry has no backoff cap · N1 [nit] naming</div>
+        <div class="r">round 2, changed code only → <span class="ok">VERDICT: APPROVE</span></div>
+        <div class="t"><b>Bash</b>(gh pr create) · PR #482, problem first</div>
+        <div class="r">watcher: one bot finding, then BEHIND → fixed, rebased, green</div>
+        <div class="m">Merged #482. Declined N1 with a written reason.</div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Illustrative session following skills/full-send and skills/sol-loop.</p>
+</section>
+
+<!-- ═══════════════ Compare ═══════════════ -->
+
+<!-- 21 · Others worth knowing -->
+<section class="slide" data-label="Also worth knowing" data-speaker-notes="Four more you will run into. Spec Kit, from GitHub, has more stars than gstack: it is spec-driven development as a sequence of commands, constitution, specify, plan, tasks, implement and now converge, writing a constitution and a numbered specs folder; it supports over forty agents. Addy Osmani's agent-skills covers the same define-plan-build-verify-review-ship lifecycle with nine slash commands, a SPEC.md and a task list, and a /build auto mode with a single approval. Compound Engineering from Every runs brainstorm, plan, work, review and then compound, which writes what was learned into docs/solutions so the next plan reads it. And the behaviour packs, the Karpathy guidelines and Ponytail, are among the most-starred of all, but they add no stages: they change how the agent writes code, think before coding, keep changes small, write less.">
+  <div class="slide-head"><span class="crumb">Landscape</span><span class="snum"></span></div>
+  <h2>Four more you will run into</h2>
+  <div class="zone">
+    <table class="tbl c3">
+      <thead><tr><th scope="col">Set</th><th scope="col">Workflow</th><th scope="col">Leaves behind</th></tr></thead>
+      <tbody>
+        <tr><td>Spec Kit · GitHub · 150k</td><td>constitution → specify → plan → tasks → implement</td><td><code>constitution.md</code>, <code>specs/NNN-feature/</code></td></tr>
+        <tr><td>agent-skills · Addy Osmani · 119k</td><td><code>/spec</code> → <code>/plan</code> → <code>/build</code> → <code>/test</code> → <code>/review</code> → <code>/ship</code></td><td><code>SPEC.md</code>, <code>tasks/plan.md</code></td></tr>
+        <tr><td>Compound Engineering · Every · 26k</td><td>brainstorm → plan → work → review → compound</td><td>learnings in <code>docs/solutions/</code></td></tr>
+        <tr><td>Karpathy guidelines, Ponytail</td><td>No stages: they change how the agent writes code</td><td>one <code>CLAUDE.md</code>, or a skill</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Star counts from the GitHub API, 18 Nov 2026.</p>
+</section>
+
+<!-- 22 · Compare: who drives -->
+<section class="slide" data-label="Compare · who drives" data-speaker-notes="The first three of the five questions, side by side. Start: from a pure slash-command toolbox, through a hook that loads every session, to a phrase that doubles as a permission grant. Shape: toolbox, fixed pipeline, persona sprint, router, delivery loop. And where you are asked to decide: Matt Pocock asks at nearly every stage; gstack asks per decision unless you use autoplan; Superpowers asks twice up front and once at the end; pstack and tstack are built not to ask, except before irreversible actions or when they are stuck.">
+  <div class="slide-head"><span class="crumb">Compare</span><span class="snum"></span></div>
+  <h2>Who starts it, and where it stops for you</h2>
+  <div class="zone">
+    <table class="tbl c4">
+      <thead><tr><th scope="col">Set</th><th scope="col">Start</th><th scope="col">Shape</th><th scope="col">You decide</th></tr></thead>
+      <tbody>
+        <tr><td>Matt Pocock</td><td>a command per stage</td><td>toolbox you compose</td><td>every stage</td></tr>
+        <tr><td>Superpowers</td><td>a hook, every session</td><td>fixed pipeline</td><td>design, plan, finish</td></tr>
+        <tr><td>gstack</td><td><code>/office-hours</code></td><td>sprint of personas</td><td>each decision, or one gate</td></tr>
+        <tr><td>pstack</td><td><code>/poteto-mode</code></td><td>router to playbooks</td><td>irreversible actions only</td></tr>
+        <tr><td>tstack</td><td>“full send”</td><td>delivery loop</td><td>only when stuck</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Questions 1–3 of the lens: start, shape and where you decide.</p>
+</section>
+
+<!-- 23 · Compare: proof and state -->
+<section class="slide" data-label="Compare · proof and state" data-speaker-notes="The other two questions plus what each needs. Proof: Matt Pocock writes tests only at seams you agreed and reviews against standards and the spec. Superpowers has an iron law of test first and a reviewer per task. gstack layers specialist reviews, Codex and browser QA. pstack insists on the real artifact and multi-model attacks that must reproduce. tstack proves in-session, uses a rival model, then a merge gate. State: Matt Pocock keeps it in the repo and the issue tracker; Superpowers in docs/superpowers plus a ledger; gstack mostly outside the repo in ~/.gstack; pstack in a decision log and git; tstack in the pull request itself.">
+  <div class="slide-head"><span class="crumb">Compare</span><span class="snum"></span></div>
+  <h2>How it proves work, what it keeps</h2>
+  <div class="zone">
+    <table class="tbl c4">
+      <thead><tr><th scope="col">Set</th><th scope="col">Proof</th><th scope="col">State</th><th scope="col">Needs</th></tr></thead>
+      <tbody>
+        <tr><td>Matt Pocock</td><td>TDD at agreed seams, two-axis review</td><td>glossary, ADRs, tracker issues</td><td>a tracker, or local files</td></tr>
+        <tr><td>Superpowers</td><td>test first, reviewer per task</td><td>specs, plans, a ledger</td><td>subagents, git</td></tr>
+        <tr><td>gstack</td><td>specialists, Codex, browser QA</td><td><code>~/.gstack/</code>, learnings</td><td>Bun, <code>gh</code>, Codex CLI</td></tr>
+        <tr><td>pstack</td><td>real artifact, run-proven attacks</td><td>decision log, git</td><td>several model vendors</td></tr>
+        <tr><td>tstack</td><td>in-session proof, rival model, gate</td><td>the PR itself</td><td><code>gh</code>, another vendor</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Questions 4–5 of the lens: proof and state, plus the dependencies each assumes.</p>
+</section>
+
+<!-- 24 · Coverage map -->
+<section class="slide" data-label="Coverage map" data-speaker-notes="Where each set spends its skills across the lifecycle, my reading of the skill files. Solid boxes are core skills, thin boxes are partial coverage, empty cells are not covered. Three things stand out. gstack is the only one that covers almost everything, but it has no build skill. pstack deliberately has nothing for ideation and almost nothing for planning. tstack lives entirely on the right-hand side. That is also why they combine: a planning-heavy set on the left, a delivery set like tstack on the right.">
+  <div class="slide-head"><span class="crumb">Compare</span><span class="snum"></span></div>
+  <h2>Where each set spends its skills</h2>
+  <div class="zone">
+    <div class="fig">
+      <svg viewBox="0 0 1680 562" role="img" aria-label="Matrix of five skill sets against seven lifecycle stages, naming the skill that covers each stage">
+        <text class="dg-t mut" x="376" y="20" text-anchor="middle">THINK</text>
+        <text class="dg-t mut" x="576" y="20" text-anchor="middle">PLAN</text>
+        <text class="dg-t mut" x="776" y="20" text-anchor="middle">BUILD</text>
+        <text class="dg-t mut" x="976" y="20" text-anchor="middle">REVIEW</text>
+        <text class="dg-t mut" x="1176" y="20" text-anchor="middle">TEST / QA</text>
+        <text class="dg-t mut" x="1376" y="20" text-anchor="middle">SHIP</text>
+        <text class="dg-t mut" x="1588" y="20" text-anchor="middle">LEARN</text>
+        <path class="dg-line dim" d="M0,36 H1680 M0,124 H1680 M0,212 H1680 M0,300 H1680 M0,388 H1680 M0,476 H1680"/>
+
+        <!-- Matt Pocock -->
+        <text class="dg-t" x="0" y="89">MATT POCOCK</text>
+        <rect class="dg-box" x="284" y="48" width="184" height="64" rx="2"/><text class="dg-t acc" x="376" y="76" text-anchor="middle">grill-with-</text><text class="dg-t acc" x="376" y="100" text-anchor="middle">docs</text>
+        <rect class="dg-box" x="484" y="48" width="184" height="64" rx="2"/><text class="dg-t acc" x="576" y="76" text-anchor="middle">to-spec,</text><text class="dg-t acc" x="576" y="100" text-anchor="middle">to-tickets</text>
+        <rect class="dg-box" x="684" y="48" width="184" height="64" rx="2"/><text class="dg-t acc" x="776" y="76" text-anchor="middle">implement,</text><text class="dg-t acc" x="776" y="100" text-anchor="middle">tdd</text>
+        <rect class="dg-box" x="884" y="48" width="184" height="64" rx="2"/><text class="dg-t acc" x="976" y="87" text-anchor="middle">code-review</text>
+        <rect class="dg-box mid" x="1084" y="48" width="184" height="64" rx="2"/><text class="dg-t mut" x="1176" y="76" text-anchor="middle">diagnosing-</text><text class="dg-t mut" x="1176" y="100" text-anchor="middle">bugs</text>
+        <rect class="dg-box mid" x="1284" y="48" width="184" height="64" rx="2"/><text class="dg-t mut" x="1376" y="87" text-anchor="middle">pr body</text>
+        <rect class="dg-box" x="1496" y="48" width="184" height="64" rx="2"/><text class="dg-t acc" x="1588" y="87" text-anchor="middle">retro</text>
+
+        <!-- Superpowers -->
+        <text class="dg-t" x="0" y="177">SUPERPOWERS</text>
+        <rect class="dg-box" x="284" y="136" width="184" height="64" rx="2"/><text class="dg-t acc" x="376" y="175" text-anchor="middle">brainstorming</text>
+        <rect class="dg-box" x="484" y="136" width="184" height="64" rx="2"/><text class="dg-t acc" x="576" y="175" text-anchor="middle">writing-plans</text>
+        <rect class="dg-box" x="684" y="136" width="184" height="64" rx="2"/><text class="dg-t acc" x="776" y="164" text-anchor="middle">subagent-</text><text class="dg-t acc" x="776" y="188" text-anchor="middle">driven dev</text>
+        <rect class="dg-box" x="884" y="136" width="184" height="64" rx="2"/><text class="dg-t acc" x="976" y="164" text-anchor="middle">reviewer</text><text class="dg-t acc" x="976" y="188" text-anchor="middle">per task</text>
+        <rect class="dg-box mid" x="1084" y="136" width="184" height="64" rx="2"/><text class="dg-t mut" x="1176" y="175" text-anchor="middle">tdd only</text>
+        <rect class="dg-box mid" x="1284" y="136" width="184" height="64" rx="2"/><text class="dg-t mut" x="1376" y="164" text-anchor="middle">merge or</text><text class="dg-t mut" x="1376" y="188" text-anchor="middle">open PR</text>
+
+        <!-- gstack -->
+        <text class="dg-t" x="0" y="265">GSTACK</text>
+        <rect class="dg-box" x="284" y="224" width="184" height="64" rx="2"/><text class="dg-t acc" x="376" y="263" text-anchor="middle">office-hours</text>
+        <rect class="dg-box" x="484" y="224" width="184" height="64" rx="2"/><text class="dg-t acc" x="576" y="252" text-anchor="middle">autoplan,</text><text class="dg-t acc" x="576" y="276" text-anchor="middle">plan-*-review</text>
+        <rect class="dg-box" x="884" y="224" width="184" height="64" rx="2"/><text class="dg-t acc" x="976" y="252" text-anchor="middle">review,</text><text class="dg-t acc" x="976" y="276" text-anchor="middle">codex</text>
+        <rect class="dg-box" x="1084" y="224" width="184" height="64" rx="2"/><text class="dg-t acc" x="1176" y="263" text-anchor="middle">qa, browse</text>
+        <rect class="dg-box" x="1284" y="224" width="184" height="64" rx="2"/><text class="dg-t acc" x="1376" y="252" text-anchor="middle">ship, land-</text><text class="dg-t acc" x="1376" y="276" text-anchor="middle">and-deploy</text>
+        <rect class="dg-box" x="1496" y="224" width="184" height="64" rx="2"/><text class="dg-t acc" x="1588" y="252" text-anchor="middle">retro,</text><text class="dg-t acc" x="1588" y="276" text-anchor="middle">learn</text>
+
+        <!-- pstack -->
+        <text class="dg-t" x="0" y="353">PSTACK</text>
+        <rect class="dg-box mid" x="484" y="312" width="184" height="64" rx="2"/><text class="dg-t mut" x="576" y="340" text-anchor="middle">multi-phase-</text><text class="dg-t mut" x="576" y="364" text-anchor="middle">plan</text>
+        <rect class="dg-box" x="684" y="312" width="184" height="64" rx="2"/><text class="dg-t acc" x="776" y="340" text-anchor="middle">playbooks,</text><text class="dg-t acc" x="776" y="364" text-anchor="middle">arena, swarm</text>
+        <rect class="dg-box" x="884" y="312" width="184" height="64" rx="2"/><text class="dg-t acc" x="976" y="351" text-anchor="middle">interrogate</text>
+        <rect class="dg-box" x="1084" y="312" width="184" height="64" rx="2"/><text class="dg-t acc" x="1176" y="340" text-anchor="middle">verify-*</text><text class="dg-t acc" x="1176" y="364" text-anchor="middle">skills</text>
+        <rect class="dg-box" x="1284" y="312" width="184" height="64" rx="2"/><text class="dg-t acc" x="1376" y="340" text-anchor="middle">PR, babysit,</text><text class="dg-t acc" x="1376" y="364" text-anchor="middle">autopilot</text>
+        <rect class="dg-box" x="1496" y="312" width="184" height="64" rx="2"/><text class="dg-t acc" x="1588" y="340" text-anchor="middle">reflect,</text><text class="dg-t acc" x="1588" y="364" text-anchor="middle">correct</text>
+
+        <!-- tstack -->
+        <text class="dg-t" x="0" y="441">TSTACK</text>
+        <rect class="dg-box mid" x="684" y="400" width="184" height="64" rx="2"/><text class="dg-t mut" x="776" y="428" text-anchor="middle">finish the</text><text class="dg-t mut" x="776" y="452" text-anchor="middle">change</text>
+        <rect class="dg-box" x="884" y="400" width="184" height="64" rx="2"/><text class="dg-t acc" x="976" y="428" text-anchor="middle">sol-loop,</text><text class="dg-t acc" x="976" y="452" text-anchor="middle">council</text>
+        <rect class="dg-box mid" x="1084" y="400" width="184" height="64" rx="2"/><text class="dg-t mut" x="1176" y="439" text-anchor="middle">proof step</text>
+        <rect class="dg-box" x="1284" y="400" width="184" height="64" rx="2"/><text class="dg-t acc" x="1376" y="428" text-anchor="middle">PR, babysit,</text><text class="dg-t acc" x="1376" y="452" text-anchor="middle">merge</text>
+
+        <text class="dg-t mut" x="0" y="530">SOLID BOX: CORE SKILL · THIN BOX: PARTIAL · EMPTY: NOT COVERED · MY READING OF THE SKILL FILES</text>
+      </svg>
+    </div>
+  </div>
+  <p class="note">gstack has no build skill. pstack has no ideation skill on purpose. tstack starts at the finished change.</p>
+</section>
+
+<!-- 25 · Which to use where -->
+<section class="slide" data-label="Which to use where" data-speaker-notes="Not a ranking, a starting point. If you want to stay in control and keep a paper trail in the repo, start with Matt Pocock's skills; you can adopt one skill at a time, grill-me alone is worth it. If you build well-specified features in a repo with good tests and want long unattended runs after a serious design conversation, Superpowers. If you are a solo builder who wants plan review, QA and release done with the ceremony of a team, gstack. If your work is hard bugs, refactors and performance on a large codebase, and you have access to several model vendors, pstack. If you push many small fixes through GitHub with CI and review bots, tstack, and you can pair it with any of the others, because it starts where they stop.">
+  <div class="slide-head"><span class="crumb">Choose</span><span class="snum"></span></div>
+  <h2>Pick by where your time goes</h2>
+  <div class="zone">
+    <table class="tbl">
+      <thead><tr><th scope="col">If you mostly…</th><th scope="col">Start with</th></tr></thead>
+      <tbody>
+        <tr><td>want control and a paper trail in the repo</td><td>Matt Pocock's skills, one at a time</td></tr>
+        <tr><td>build specified features with good tests</td><td>Superpowers, for long unattended runs</td></tr>
+        <tr><td>build alone and want a team's rigour</td><td>gstack, or just its review and QA</td></tr>
+        <tr><td>fix hard bugs, refactors and perf issues</td><td>pstack, with more than one model vendor</td></tr>
+        <tr><td>push many small fixes through CI and bots</td><td>tstack, after any of the above</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">They compose: a planning set on the left of the lifecycle, a delivery set like tstack on the right.</p>
+</section>
+
+<!-- 26 · Before you install -->
+<section class="slide" data-label="Before you install" data-speaker-notes="Five cautions. One process at a time: Superpowers' brainstorming, gstack's office-hours and Matt Pocock's grilling all want to own the start of a feature; two sets that auto-trigger on the same request will fight. Read before you install: these are instructions that run with your permissions; gstack writes hooks into settings.json and checks for updates every session, and tstack's full send merges. Budget tokens: panels, fresh subagents and review rounds multiply cost, and pstack, Superpowers and gstack all say so in their own docs. Enforcement is mostly prose: apart from a few hooks, mandatory steps are text the model can skip, which is why Superpowers ships a diagnostics skill and gstack an evidence ledger. And pin a version: gstack's stable channel moves twice a week, and Superpowers rebuilt brainstorming in October and has retuned it twice since.">
+  <div class="slide-head"><span class="crumb">Choose</span><span class="snum"></span></div>
+  <h2>Before you install one</h2>
+  <div class="zone">
+    <ol class="bul def">
+      <li><b>One at a time</b><span>Sets that auto-start on the same request fight over who owns it.</span></li>
+      <li><b>Read it</b><span>Skills run with your permissions. gstack edits <code>settings.json</code>; full send merges.</span></li>
+      <li><b>Budget</b><span>Panels, fresh subagents and review rounds multiply tokens. The authors say so.</span></li>
+      <li><b>Prose</b><span>Apart from a few hooks, “mandatory” steps are text the model can skip.</span></li>
+      <li><b>Pin it</b><span>gstack releases twice a week; Superpowers rebuilt brainstorming in October.</span></li>
+    </ol>
+  </div>
+  <p class="note">Facts checked against each repository on 18 Nov 2026.</p>
+</section>
+
+<!-- 27 · Sources -->
+<section class="slide" data-label="Sources" data-speaker-notes="Everything in this talk comes from the repositories themselves, read on 18 November 2026: READMEs, SKILL.md files, hooks and docs. Star counts are from the GitHub API on the same day. The sessions are illustrative, built from each skill's own instructions; they are not recordings. These projects change weekly, so check the version before you rely on a detail.">
+  <div class="slide-head"><span class="crumb">Sources</span><span class="snum"></span></div>
+  <h2>Read the skill files, not the summaries</h2>
+  <div class="zone">
+    <div class="links">
+      <div class="linkcol">
+        <h3>The five sets</h3>
+        <a href="https://github.com/mattpocock/skills">Matt Pocock's skills<span class="u">github.com/mattpocock/skills</span></a>
+        <a href="https://github.com/obra/superpowers">Superpowers<span class="u">github.com/obra/superpowers</span></a>
+        <a href="https://github.com/garrytan/gstack">gstack<span class="u">github.com/garrytan/gstack</span></a>
+        <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack<span class="u">github.com/cursor/plugins/tree/main/pstack</span></a>
+        <a href="https://github.com/t3dotgg/tstack">tstack<span class="u">github.com/t3dotgg/tstack</span></a>
+      </div>
+      <div class="linkcol">
+        <h3>Also mentioned</h3>
+        <a href="https://github.com/github/spec-kit">Spec Kit<span class="u">github.com/github/spec-kit</span></a>
+        <a href="https://github.com/addyosmani/agent-skills">Addy Osmani's agent-skills<span class="u">github.com/addyosmani/agent-skills</span></a>
+        <a href="https://github.com/EveryInc/compound-engineering-plugin">Compound Engineering<span class="u">github.com/EveryInc/compound-engineering-plugin</span></a>
+        <a href="https://github.com/multica-ai/andrej-karpathy-skills">Karpathy guidelines<span class="u">github.com/multica-ai/andrej-karpathy-skills</span></a>
+        <a href="https://www.skillleaderboard.com/">Skill Leaderboard<span class="u">skillleaderboard.com</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sessions in this deck are illustrative, built from each skill's own instructions.</p>
+</section>
+
+</deck-stage>
+<script src="ivory_design_system/deck-stage.js"></script>
+<script src="ivory_design_system/deck.js"></script>
+</body>
+</html>

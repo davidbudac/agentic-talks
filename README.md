@@ -59,6 +59,7 @@ The decks below are the original Ember versions, served from the repo root.
   [Optional reference](best-practices-reference.html): **5 slides**. No live run required.
 - **[Working Smarter with Agents](working-smarter.html)** — A 210-minute workshop with timeboxes, participant outputs and self-contained invoice exercises. Optional live execution has explicit preparation requirements. **44 slides**.
   [Optional reference](working-smarter-reference.html): **8 slides**. Static exercises work without paid accounts.
+- **[Skill Sets Compared](skill-sets-ivory.html)** — Five popular agent skill sets (Matt Pocock's skills, Superpowers, gstack, pstack, tstack) compared by the workflow each installs: how a session starts, its stages, where it stops for you, how it proves the work and what it keeps. **27 slides**, 30 minutes, Ivory only. Facts checked against each repository on 18 Nov 2026. No live run required.
 
 ## View it
 
