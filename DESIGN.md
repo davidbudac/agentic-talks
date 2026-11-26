@@ -40,7 +40,7 @@ The table below records the October conversion.
 | `orchestrating-agents-ivory.html` | **Ivory** (19 slides; converted and verified) |
 | `measuring-what-works-ivory.html` | **Ivory** (19 slides; converted and verified) |
 | `best-practices-ivory.html` | **Ivory** (30 slides; converted and verified) |
-| `working-smarter-ivory.html` | **Ivory** (44 slides; converted and verified) |
+| `working-smarter-ivory.html` | **Ivory** (27 slides; generated from course modules) |
 | `agentic-engineering-reference-ivory.html` | **Ivory** (10 slides; converted and verified) |
 | `ai-toolbox-reference-ivory.html` | **Ivory** (22 slides; converted and verified) |
 | `agentic-ai-reference-ivory.html` | **Ivory** (13 slides; converted and verified) |

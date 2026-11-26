@@ -305,7 +305,7 @@
 </section>
 
 <!-- 15 · Cache your loop -->
-<section class="slide" data-slide-id="cache-own-loop" data-label="Cache your loop" data-speaker-notes="Your loop resends the whole history on every call, exactly as module 3 showed, so cache it. The request renders tools, then system, then messages, and the cache is a prefix match: any byte change invalidates everything after it. Put one breakpoint on the stable system prompt and use top-level automatic caching for the growing conversation. Keep timestamps out of the system prompt and keep the tool list in the same order on every call. Then check usage.cache_read_input_tokens: if it stays at zero, something in the prefix is changing.">
+<section class="slide" data-slide-id="cache-own-loop" data-label="Cache your loop" data-speaker-notes="Your loop resends the whole history on every call, exactly as module 3 showed, so cache it. The request renders tools, then system, then messages, and the cache is a prefix match: any byte change invalidates everything after it. Put one breakpoint on the stable system prompt and use top-level automatic caching for the growing conversation. Keep timestamps out of the system prompt and keep the tool list in the same order on every call. Then read both usage counters. If cache_creation_input_tokens and cache_read_input_tokens are both zero, the prefix is shorter than the model's minimum cacheable length and nothing was cached. If every call writes but none reads, the prefix is changing, or the entry expired: the default lifetime is five minutes.">
   <div class="slide-head"><span class="crumb">Own agent · cost</span><span class="snum"></span></div>
   <h2>Cache what your loop resends</h2>
   <div class="zone">
@@ -319,7 +319,7 @@
         <span class="l">             <span class="ts">"cache_control"</span>: {<span class="ts">"type"</span>: <span class="ts">"ephemeral"</span>}}],</span>
         <span class="l">    tools=tools,                                   <span class="tc"># same tools, same order</span></span>
         <span class="l">    messages=messages)</span>
-        <span class="l"><span class="tf">print</span>(response.usage.cache_read_input_tokens)   <span class="tc"># zero every time? find the change</span></span>
+        <span class="l"><span class="tf">print</span>(response.usage.cache_read_input_tokens)   <span class="tc"># zero? compare cache writes too</span></span>
       </div>
     </div>
   </div>
@@ -376,7 +376,7 @@
 </section>
 
 <!-- 19 · Own agent exercise -->
-<section class="slide" data-slide-id="own-agent-exercise" data-label="Own agent exercise" data-speaker-notes="Fifteen minutes with a runtime, or steps one to three on paper without one. Start from the manual loop or the Agent SDK example. Add a run_tests tool that returns pass and fail counts and the first failure, not the whole log. Make a command that fails to start return an is_error result with a hint. Stop after three failed repairs and report the last failure and what was not checked. Then run it twice on the four invoice cases and compare turns and cost between the runs.">
+<section class="slide" data-slide-id="own-agent-exercise" data-label="Own agent exercise" data-speaker-notes="Fifteen minutes with a runtime, or steps one to three on paper without one. A live run needs a starter you supply before the session: a working invoice agent (the manual loop or the Agent SDK example), an invoice repository with the four cases and real tests, and approved credentials. Add a run_tests tool that returns pass and fail counts and the first failure, not the whole log. Make a command that fails to start return an is_error result with a hint. Stop after three failed repairs and report the last failure and what was not checked. Then run it twice on the four invoice cases and compare turns and cost between the runs.">
   <div class="slide-head"><span class="crumb">Exercise</span><span class="snum"></span></div>
   <h2>Exercise · extend the invoice agent</h2>
   <div class="zone">
@@ -390,7 +390,7 @@
       </div>
     </div>
   </div>
-  <p class="note">No account? Do steps 1–3 on paper: write the tool schema and the stop rule.</p>
+  <p class="note">No starter or account? Do steps 1–3 on paper: the tool schema and the stop rule.</p>
 </section>
 
 <!-- 20 · Close -->

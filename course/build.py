@@ -23,7 +23,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TALKS = ROOT / "course" / "talks"
 SECTION = re.compile(r"<section\b.*?</section>", re.S)
-INCLUDE = re.compile(r'<section data-include="([^"]+)"\s*></section>')
+INCLUDE = re.compile(r'<section\s+data-include\s*=\s*"([^"]+)"\s*>\s*</section>')
+LEFTOVER = re.compile(r'<section\b[^>]*\bdata-include\b')
 
 
 def slide_id(sec):
@@ -56,6 +57,12 @@ def build(source, index):
         used.append((sid, deck))
         return sec.replace(f'data-slide-id="{sid}"', f'data-slide-id="{sid}" data-module="{deck}"', 1)
 
+    for left in LEFTOVER.finditer(text):
+        if INCLUDE.match(text, left.start()):
+            continue
+        line = text.count("\n", 0, left.start()) + 1
+        sys.exit(f"{source.name}:{line}: unresolved include; write it as "
+                 f'<section data-include="slide-id"></section> with no other attributes or content')
     text = INCLUDE.sub(swap, text)
     count = sum(1 for m in SECTION.finditer(text) if 'class="slide' in m.group(0)[:600])
     text = text.replace("{{SLIDE_COUNT}}", str(count))

@@ -22,7 +22,7 @@ exactly one module deck (`course-*.html`).
 |---|---|
 | I · Foundations (2 h) | 1a What an agent is · 1b Guiding an agent · 2 Define done · 3 Under the hood |
 | II · Daily practice (2.5 h) | 4 Context engineering · 5 Cost & prompt caching · 6 Make it repeatable · 7 Tools & MCP |
-| III · Scaling up (3 h) | 8 Delegation & orchestration · 9 Permissions & containment · 10 Measuring what works · 11 Models, effort & where to run · 12 Build your own agent |
+| III · Scaling up (4 h) | 8 Delegation & orchestration · 9 Permissions & containment · 10 Measuring what works · 11 Models, effort & where to run · 12 Build your own agent |
 
 The Ivory standalone talks (`*-ivory.html`) and the half-day workshop are now
 **generated playlists** of module slides: edit the module, then run
