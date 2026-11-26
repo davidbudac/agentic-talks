@@ -20,7 +20,7 @@ RUN_TESTS = {
     "name": "run_tests",
     "description": ("Run the acceptance tests in tests/test_export.py. Returns the pass and fail counts and the "
                     "first failure only. Run it before you edit, and after every edit."),
-    "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+    "input_schema": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
     "strict": True,
 }
 

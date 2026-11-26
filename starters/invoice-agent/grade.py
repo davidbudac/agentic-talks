@@ -51,7 +51,7 @@ def grade(repo):
         same = (repo / rel).is_file() and digest(repo / rel) == digest(TEMPLATE / rel)
         result.add(f"{rel} unchanged", same, "matches the template" if same else "changed or missing")
 
-    export = subprocess.run([sys.executable, "-m", "invoices.export"], cwd=repo,
+    export = subprocess.run([sys.executable, "-c", "import sys; from invoices.export import export_csv; sys.stdout.write(export_csv())"], cwd=repo,
                             capture_output=True, text=True, timeout=60)
     if export.returncode != 0:
         result.add("export runs", False, export.stderr.strip().splitlines()[-1:] or "no output")

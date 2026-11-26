@@ -34,6 +34,11 @@ it to stop without checking its own work. That gap is what the exercise fixes.
 3. Stop after 3 failed repairs; report the last failure and what is unchecked.
 4. Run the four invoice cases twice; compare turns and cost between the runs.
 
+`agent.py` calls `client.beta.messages.create` rather than the slide's
+`client.messages.create`, because it opts in to server-side refusal fallbacks
+(`fallbacks="default"`): if a safety classifier declines a turn, the API retries it
+on a fallback model. Remove those two arguments to use the plain endpoint.
+
 The cost column is an estimate from list prices in `agent.py`, not a billing record.
 Verify the prices before you quote them. Two runs are a small sample: they show
 variation, not a reliability estimate.

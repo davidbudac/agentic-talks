@@ -64,7 +64,7 @@ TOOLS = [
     {
         "name": "list_files",
         "description": "List the files in the repository, relative to its root.",
-        "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "input_schema": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
         "strict": True,
     },
     {
@@ -187,7 +187,8 @@ def final_text(response):
 class UsageTracker:
     """Sum the four token categories across calls. Cost uses list prices you should verify."""
 
-    # USD per million tokens for claude-opus-5-5, from the Anthropic pricing page in November 2026.
+    # USD per million tokens for claude-opus-5-5, Claude API list prices as of November 2026:
+    # input $4, output $20, cache reads $0.20, 5-minute cache writes 1.25x input.
     # Verify before you quote a number: prices change and differ by platform.
     PRICE = {"input": 4.00, "cache_write": 5.00, "cache_read": 0.20, "output": 20.00}
 
