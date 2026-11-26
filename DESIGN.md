@@ -45,7 +45,7 @@ The table below records the October conversion.
 | `ai-toolbox-reference-ivory.html` | **Ivory** (22 slides; converted and verified) |
 | `agentic-ai-reference-ivory.html` | **Ivory** (13 slides; converted and verified) |
 | `subagents-prompt-caching-reference-ivory.html` | **Ivory** (4 slides; converted and verified) |
-| `cost-and-context-reference-ivory.html` | **Ivory** (4 slides; converted and verified) |
+| `cost-and-context-reference-ivory.html` | **Ivory** (5 slides; generated from course modules) |
 | `orchestrating-agents-reference-ivory.html` | **Ivory** (4 slides; converted and verified) |
 | `measuring-what-works-reference-ivory.html` | **Ivory** (5 slides; converted and verified) |
 | `best-practices-reference-ivory.html` | **Ivory** (5 slides; converted and verified) |

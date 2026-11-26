@@ -27,7 +27,8 @@ exactly one module deck (`course-*.html`).
 The Ivory standalone talks (`*-ivory.html`) and the half-day workshop are now
 **generated playlists** of module slides: edit the module, then run
 `python3 course/build.py`. [`course/README.md`](course/README.md) explains the
-mechanism. [`new/index.html`](new/index.html) is the course overview. The plan
+mechanism. Module 12's exercise has a runnable starter in
+[`starters/invoice-agent/`](starters/invoice-agent/). [`new/index.html`](new/index.html) is the course overview. The plan
 and before-state map are in
 [`reviews/2026-11-18-course-structure/`](reviews/2026-11-18-course-structure/).
 

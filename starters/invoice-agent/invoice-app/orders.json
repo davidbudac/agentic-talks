@@ -1,0 +1,6 @@
+{
+  "INV-1042": {"customer": "Acme", "net": "100.00", "vat_rate": "0.21"},
+  "INV-1043": {"customer": "Beta", "net": "100.00", "vat_rate": "0.00"},
+  "INV-1044": {"customer": "Tiny", "net": "0.05", "vat_rate": "0.10"},
+  "INV-1045": {"customer": "ACME, Ltd", "net": "100.00", "vat_rate": "0.21"}
+}
